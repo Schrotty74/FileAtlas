@@ -84,6 +84,11 @@ jobs:
             -ov -format UDZO \
             FileAtlas.dmg
 
+      - name: Generate and verify checksums
+        run: |
+          shasum -a 256 FileAtlas.dmg FileAtlas.zip > SHA256SUMS.txt
+          shasum -a 256 -c SHA256SUMS.txt
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
@@ -91,3 +96,4 @@ jobs:
           files: |
             FileAtlas.dmg
             FileAtlas.zip
+            SHA256SUMS.txt

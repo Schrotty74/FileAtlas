@@ -156,6 +156,7 @@ CHECKSUM_PATH="$BUILD_DIR/SHA256SUMS.txt"
   cd "$BUILD_DIR"
   shasum -a 256 "$(basename "$DMG_PATH")" "$(basename "$ZIP_PATH")"
 ) > "$CHECKSUM_PATH"
+(cd "$BUILD_DIR" && shasum -a 256 -c "$(basename "$CHECKSUM_PATH")")
 echo "SHA-256: $CHECKSUM_PATH"
 
 # --- GitHub Release ---
