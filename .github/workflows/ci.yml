@@ -1,15 +1,21 @@
 name: CI
 
-# Reiner Build-Check bei jedem Push/PR — erstellt kein Release, keine
+# Reiner Build-Check bei Push/PR (reine .gitignore-Änderungen ausgenommen) — erstellt kein Release, keine
 # Artefakte. Getrennt von release.yml (das nur manuell per workflow_dispatch
 # laeuft), damit sich beide nicht gegenseitig stoeren.
 on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '.gitignore'
+      - '**/.gitignore'
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - '.gitignore'
+      - '**/.gitignore'
 
 jobs:
   build:
