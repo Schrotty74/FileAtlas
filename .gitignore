@@ -9,3 +9,11 @@ Pods/
 .build-debug/
 .build-release/
 Build/
+
+# Secrets & certificates
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.p8
