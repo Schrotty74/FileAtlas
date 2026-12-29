@@ -37,6 +37,9 @@ struct PresetsSection: View {
                         ui.editingPreset = preset
                         ui.isPresentingPresetEditor = true
                     } label: { Label("Edit…", systemImage: "pencil") }
+                    Divider()
+                    PresetBackupMenuItems(preset: preset)
+                    Divider()
                     Button(role: .destructive) {
                         vm.deletePreset(preset)
                     } label: { Label("Delete", systemImage: "trash") }

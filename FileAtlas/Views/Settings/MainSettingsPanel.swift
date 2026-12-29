@@ -18,8 +18,7 @@ struct MainSettingsPanel: View {
     @State private var selectedSection: SettingsSection? = .appearance
     @State private var newIgnoredFolder = ""
     @State private var filterByDate = false
-    @State private var backupSettingsLocation: URL?
-    @State private var showBackupSettings = false
+    @State private var backupSettingsTarget: BackupSettingsTarget?
     @State private var editingPreset: FilterPreset?
     @State private var showPresetEditor = false
     @State private var showClearCacheConfirmation = false
@@ -73,10 +72,10 @@ struct MainSettingsPanel: View {
             }
         }
         .frame(minWidth: 720, idealWidth: 760, minHeight: 500, idealHeight: 540)
-        .sheet(isPresented: $showBackupSettings) {
-            if let backupSettingsLocation {
-                BackupSettingsView(location: backupSettingsLocation)
-            }
+        // `item` übergibt den Ort direkt. Mit `isPresented` und getrenntem Zustand
+        // blieb das Sheet beim ersten Öffnen leer.
+        .sheet(item: $backupSettingsTarget) { target in
+            BackupSettingsView(location: target.location)
         }
         .sheet(isPresented: $showPresetEditor) {
             PresetEditorView(original: editingPreset)
@@ -110,8 +109,12 @@ struct MainSettingsPanel: View {
             snapshotsSection
         case .backup:
             backupSection
+        case .settingsBackup:
+            SettingsBackupSection()
         case .export:
             exportSection
+        case .aiAgents:
+            MCPSettingsSection()
         case .infoContact:
             infoContactSection
         }
@@ -312,6 +315,8 @@ struct MainSettingsPanel: View {
                             }
                             .buttonStyle(.plain)
                         }
+                        .contentShape(Rectangle())
+                        .contextMenu { PresetBackupMenuItems(preset: preset) }
                     }
                 }
 
@@ -519,7 +524,7 @@ struct MainSettingsPanel: View {
 
     private var backupSection: some View {
         Form {
-            Section(text("Backup", "Backup")) {
+            Section(text("Ordner-Backup", "Folder Backup")) {
                 if vm.scanRoots.isEmpty {
                     Text(text("Keine Scan-Orte konfiguriert", "No scan locations configured"))
                         .foregroundStyle(AppTheme.theme.textSecondary)
@@ -536,8 +541,7 @@ struct MainSettingsPanel: View {
                             }
                             Spacer()
                             Button(text("Einstellungen", "Settings")) {
-                                backupSettingsLocation = url
-                                showBackupSettings = true
+                                backupSettingsTarget = BackupSettingsTarget(location: url)
                             }
                         }
                     }
@@ -645,6 +649,11 @@ struct MainSettingsPanel: View {
     }
 }
 
+private struct BackupSettingsTarget: Identifiable {
+    let location: URL
+    var id: URL { location }
+}
+
 private enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
     case appearance
     case language
@@ -656,7 +665,9 @@ private enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
     case smartCollections
     case snapshots
     case backup
+    case settingsBackup
     case export
+    case aiAgents
     case infoContact
 
     var id: String { rawValue }
@@ -672,8 +683,10 @@ private enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
         case .rules: return isGerman ? "Regeln" : "Rules"
         case .smartCollections: return isGerman ? "Intelligente Sammlungen" : "Smart Collections"
         case .snapshots: return "Snapshots"
-        case .backup: return "Backup"
+        case .backup: return isGerman ? "Ordner-Backup" : "Folder Backup"
+        case .settingsBackup: return isGerman ? "Einstellungen sichern" : "Back Up Settings"
         case .export: return "Export"
+        case .aiAgents: return isGerman ? "KI-Agenten (MCP)" : "AI Agents (MCP)"
         case .infoContact: return isGerman ? "Info & Kontakt" : "Info & Contact"
         }
     }
@@ -690,7 +703,9 @@ private enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
         case .smartCollections: return "folder.badge.gearshape"
         case .snapshots: return "camera"
         case .backup: return "externaldrive"
+        case .settingsBackup: return "gearshape.arrow.triangle.2.circlepath"
         case .export: return "square.and.arrow.up"
+        case .aiAgents: return "sparkles"
         case .infoContact: return "info.circle"
         }
     }

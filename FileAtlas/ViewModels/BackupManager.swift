@@ -356,6 +356,72 @@ final class BackupManager {
         }
     }
 
+    // MARK: - Einstellungen sichern und importieren
+
+    func exportedFolderSettings() -> [SettingsBackup.FolderBackup] {
+        configs.values.sorted { $0.locationPath < $1.locationPath }.map { config in
+            SettingsBackup.FolderBackup(
+                locationPath: config.locationPath,
+                kind: config.kind,
+                schedule: config.schedule,
+                passwordEnabled: config.passwordEnabled,
+                compressionEnabled: config.compressionEnabled,
+                hashManifestEnabled: config.hashManifestEnabled,
+                incrementalEnabled: config.incrementalEnabled,
+                retentionCount: config.retentionCount,
+                sourcePath: config.sourceBookmark == nil
+                    ? nil : resolveSource(config, fallback: URL(filePath: config.locationPath)).path(percentEncoded: false),
+                destinationPath: resolveDestination(config)?.path(percentEncoded: false)
+            )
+        }
+    }
+
+    /// Übernimmt Backup-Einstellungen. Verlauf und Datum des letzten Backups bleiben erhalten.
+    func importFolderSettings(_ settings: [SettingsBackup.FolderBackup]) -> SettingsBackup.ImportReport {
+        var report = SettingsBackup.ImportReport()
+
+        func bookmark(for path: String) -> Data? {
+            guard FileManager.default.fileExists(atPath: path) else {
+                if !report.missingFolders.contains(path) { report.missingFolders.append(path) }
+                return nil
+            }
+            return try? URL(filePath: path).bookmarkData(
+                options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        }
+
+        for item in settings {
+            var config = configs[item.locationPath] ?? BackupConfig(locationPath: item.locationPath)
+            config.kind = item.kind
+            config.schedule = item.schedule
+            config.passwordEnabled = item.passwordEnabled
+            config.compressionEnabled = item.compressionEnabled
+            config.hashManifestEnabled = item.hashManifestEnabled
+            config.incrementalEnabled = item.incrementalEnabled
+            config.retentionCount = max(0, item.retentionCount)
+
+            var sourceIsMissing = false
+            if let path = item.sourcePath {
+                config.sourceBookmark = bookmark(for: path)
+                sourceIsMissing = config.sourceBookmark == nil
+            } else {
+                config.sourceBookmark = nil
+            }
+            config.destinationBookmark = item.destinationPath.flatMap(bookmark(for:))
+
+            // Ohne Passwort liefe ein geplantes Backup unverschlüsselt, ohne die gewählte
+            // Quelle würde der ganze Ort gesichert.
+            let passwordIsMissing = config.passwordEnabled
+                && !KeychainStore.hasPassword(for: item.locationPath)
+            if config.schedule != .off, passwordIsMissing || sourceIsMissing {
+                config.schedule = .off
+                report.pausedSchedules.append(item.locationPath)
+            }
+            configs[item.locationPath] = config
+        }
+        store.saveAll(configs)
+        return report
+    }
+
     // MARK: - Helpers
 
     private func resolveDestination(_ config: BackupConfig) -> URL? {

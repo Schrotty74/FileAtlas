@@ -52,6 +52,8 @@ struct FileListView: View {
         .animation(motionEnabled ? FileAtlasMotion.standard : nil, value: vm.displayedEntries.map(\.id))
         .navigationTitle("FileAtlas")
         .onAppear(perform: restoreColumnCustomization)
+        // Übernimmt ein importiertes Spaltenlayout sofort.
+        .onChange(of: columnCustomizationData) { restoreColumnCustomization() }
         .onChange(of: columnCustomization) { _, newValue in
             persistColumnCustomization(newValue)
         }
@@ -360,7 +362,8 @@ struct FileListView: View {
 
     private func restoreColumnCustomization() {
         guard !columnCustomizationData.isEmpty,
-              let restored = try? JSONDecoder().decode(TableColumnCustomization<FileEntry>.self, from: columnCustomizationData)
+              let restored = try? JSONDecoder().decode(TableColumnCustomization<FileEntry>.self, from: columnCustomizationData),
+              restored != columnCustomization
         else { return }
         columnCustomization = restored
     }

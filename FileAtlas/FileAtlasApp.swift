@@ -6,7 +6,23 @@
 import SwiftUI
 import AppKit
 
+/// Startet die App oder, mit dem Argument `mcp`, nur den Nur-Lese-MCP für KI-Agenten.
 @main
+enum FileAtlasMain {
+    static func main() {
+        guard CommandLine.arguments.dropFirst().first == "mcp" else {
+            FileAtlasApp.main()
+            return
+        }
+        // Ab hier verhindert macOS jedes Schreiben. Ohne diese Sperre kein Start.
+        guard mcp_enable_write_lock() == 0 else {
+            FileHandle.standardError.write(Data("Schreibsperre nicht aktivierbar, FileAtlas-MCP wird beendet.\n".utf8))
+            exit(1)
+        }
+        MCPServer().run()
+    }
+}
+
 struct FileAtlasApp: App {
     @NSApplicationDelegateAdaptor(FileAtlasApplicationDelegate.self) private var appDelegate
     @State private var vm = IndexViewModel()

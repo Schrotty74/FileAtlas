@@ -111,7 +111,7 @@ nonisolated struct DuplicateDetector {
         return candidatePath == rootPath || candidatePath.hasPrefix(rootPath + "/")
     }
 
-    private static let nonHashablePackageExtensions: Set<String> = [
+    static let nonHashablePackageExtensions: Set<String> = [
         "app", "bundle", "framework", "xcodeproj", "xcworkspace", "playground",
         "plugin", "kext", "appex", "xpc", "qlgenerator", "prefpane", "component",
         "mdimporter", "photoslibrary", "fcpbundle", "tvlibrary", "rtfd", "scptd",

@@ -1614,6 +1614,95 @@ final class IndexViewModel {
         try? data.write(to: smartCollectionsURL, options: .atomic)
     }
 
+    // MARK: - Einstellungen importieren
+
+    /// Ersetzt Filtersets, Regeln, Sammlungen, Tags und ignorierte Ordner. Fehlende
+    /// Teile bleiben unverändert. Importierte Regeln wirken erst ab dem nächsten Scan,
+    /// damit ein Import nichts in die Aufräumwarteschlange legt.
+    func replaceUserDefinitions(from backup: SettingsBackup) throws {
+        // Erst alles schreiben: Schlägt das fehl, bleibt die laufende App unverändert.
+        let encoder = JSONEncoder()
+        if let new = backup.presets { try encoder.encode(new).write(to: presetsURL, options: .atomic) }
+        if let new = backup.alertRules { try encoder.encode(new).write(to: alertRulesURL, options: .atomic) }
+        if let new = backup.smartCollections { try encoder.encode(new).write(to: smartCollectionsURL, options: .atomic) }
+
+        if let new = backup.presets {
+            presets = new
+            if activePreset == nil { activePresetID = nil }
+        }
+        if let new = backup.alertRules {
+            alertRules = new
+            latestAlertRuleMatches = []
+        }
+        if let new = backup.smartCollections {
+            smartCollections = new
+            if activeSmartCollection == nil { activeSmartCollectionID = nil }
+        }
+        if let new = backup.customTags {
+            customTags = new.map { FileTag($0) }.filter { !$0.title.isEmpty }.uniquedByTitle()
+            persistCustomTags()
+        }
+        if let new = backup.extensionTags {
+            extensionTags = Self.loadedExtensionTags(from: new)
+            persistExtensionTags()
+        }
+        if let new = backup.skippedFolders {
+            skippedFolderNames = Self.sanitize(new)
+        }
+        if let selectedTagFilter, !availableTags.contains(selectedTagFilter) {
+            self.selectedTagFilter = nil
+        }
+        recomputeDisplayedEntries()
+    }
+
+    /// Ergänzt Filtersets. Eines mit gleicher ID oder gleichem Namen wird ersetzt.
+    func mergePresets(_ imported: [FilterPreset]) throws {
+        var merged = presets
+        var newActiveID = activePresetID
+        for preset in imported {
+            if let index = Self.matchingPresetIndex(for: preset, in: merged) {
+                if merged[index].id == newActiveID { newActiveID = preset.id }
+                merged[index] = preset
+            } else {
+                merged.append(preset)
+            }
+        }
+        try JSONEncoder().encode(merged).write(to: presetsURL, options: .atomic)
+        presets = merged
+        if newActiveID != activePresetID { activePresetID = newActiveID }
+    }
+
+    /// Namen der vorhandenen Filtersets, die ein Import ersetzen würde.
+    func presetNamesReplaced(by imported: [FilterPreset]) -> [String] {
+        imported.compactMap { Self.matchingPresetIndex(for: $0, in: presets).map { presets[$0].name } }
+    }
+
+    private static func matchingPresetIndex(for preset: FilterPreset, in presets: [FilterPreset]) -> Int? {
+        presets.firstIndex { $0.id == preset.id }
+            ?? presets.firstIndex { $0.name.caseInsensitiveCompare(preset.name) == .orderedSame }
+    }
+
+    /// Ergänzt gespeicherte Orte und gibt die Pfade zurück, die gerade nicht vorhanden sind.
+    func addSavedLocations(_ paths: [String]) -> [String] {
+        var missing: [String] = []
+        for path in paths {
+            let url = URL(filePath: path, directoryHint: .isDirectory)
+            guard !scanRoots.contains(where: { sameFilePath($0, url) }) else { continue }
+            guard FileManager.default.fileExists(atPath: path) else {
+                missing.append(path)
+                continue
+            }
+            scanRoots.append(url)
+            storeBookmark(for: url)
+        }
+        return missing
+    }
+
+    func replaceQuickAccess(_ paths: [String]) {
+        recentScanRoots = Array(paths.map { URL(filePath: $0, directoryHint: .isDirectory) }.prefix(5))
+        persistRecentScanRoots()
+    }
+
     private func evaluateAlertRules(in entries: [FileEntry]) {
         let now = Date()
         latestAlertRuleMatches = alertRules

@@ -420,6 +420,7 @@
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				PRODUCT_NAME = FileAtlas;
+				SWIFT_OBJC_BRIDGING_HEADER = FileAtlas/MCP/MCPWriteLock.h;
 			};
 			name = Debug;
 		};
@@ -430,6 +431,7 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				PRODUCT_NAME = FileAtlas;
+				SWIFT_OBJC_BRIDGING_HEADER = FileAtlas/MCP/MCPWriteLock.h;
 			};
 			name = Release;
 		};
