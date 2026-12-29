@@ -27,6 +27,8 @@ nonisolated struct SettingsBackup: Codable, Equatable, Sendable {
         var restoreActiveFilterOnLaunch: Bool?
         var automaticUpdateChecksEnabled: Bool?
         var updateReleaseChannel: String?
+        var activePresetIDs: [UUID]?
+        /// Nur in älteren Sicherungen mit einem einzigen aktiven Filterset.
         var activePresetID: UUID?
         var columnLayout: Data?
     }
@@ -151,7 +153,7 @@ extension SettingsBackup {
                 restoreActiveFilterOnLaunch: vm.restoreActiveFilterOnLaunch,
                 automaticUpdateChecksEnabled: vm.automaticUpdateChecksEnabled,
                 updateReleaseChannel: vm.updateReleaseChannel.rawValue,
-                activePresetID: vm.activePresetID,
+                activePresetIDs: vm.activeFilterSets.ids,
                 columnLayout: UserDefaults.standard.data(forKey: Self.columnLayoutKey)
             )
         )
@@ -197,8 +199,8 @@ extension SettingsBackup {
         if let value = preferences.automaticUpdateChecksEnabled { vm.automaticUpdateChecksEnabled = value }
         if let value = preferences.updateReleaseChannel.flatMap(UpdateReleaseChannel.init(rawValue:)) { vm.updateReleaseChannel = value }
         if let value = preferences.columnLayout { UserDefaults.standard.set(value, forKey: Self.columnLayoutKey) }
-        if let id = preferences.activePresetID {
-            vm.activePresetID = vm.presets.contains { $0.id == id } ? id : nil
+        if let ids = preferences.activePresetIDs ?? preferences.activePresetID.map({ [$0] }) {
+            vm.setActivePresets(ids)
         }
         return report
     }

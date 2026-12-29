@@ -27,7 +27,7 @@ struct LocationStats: Sendable {
 private struct CachedLocationStats {
     let values: LocationStats
     let entryCount: Int
-    let presetID: FilterPreset.ID?
+    let preset: FilterPreset?
 }
 
 enum UpdateReleaseChannel: String, CaseIterable, Sendable {
@@ -167,15 +167,10 @@ final class IndexViewModel {
     private(set) var presets: [FilterPreset] = [] {
         didSet { recomputeDisplayedEntries() }
     }
-    var activePresetID: FilterPreset.ID? = nil {
+    private(set) var activeFilterSets = ActiveFilterSets() {
         didSet {
-            if restoreActiveFilterOnLaunch {
-                if let activePresetID {
-                    UserDefaults.standard.set(activePresetID.uuidString, forKey: Self.activePresetIDKey)
-                } else {
-                    UserDefaults.standard.removeObject(forKey: Self.activePresetIDKey)
-                }
-            }
+            guard activeFilterSets != oldValue else { return }
+            persistActiveFilterSets()
             recomputeDisplayedEntries()
         }
     }
@@ -183,17 +178,8 @@ final class IndexViewModel {
     var restoreActiveFilterOnLaunch: Bool {
         didSet {
             UserDefaults.standard.set(restoreActiveFilterOnLaunch, forKey: Self.restoreActiveFilterOnLaunchKey)
-            if restoreActiveFilterOnLaunch, let activePresetID {
-                UserDefaults.standard.set(activePresetID.uuidString, forKey: Self.activePresetIDKey)
-            } else if !restoreActiveFilterOnLaunch {
-                UserDefaults.standard.removeObject(forKey: Self.activePresetIDKey)
-            }
+            persistActiveFilterSets()
         }
-    }
-
-    var activePreset: FilterPreset? {
-        guard let id = activePresetID else { return nil }
-        return presets.first { $0.id == id }
     }
 
     // MARK: - Intelligente Sammlungen
@@ -235,7 +221,9 @@ final class IndexViewModel {
     private static let automaticUpdateChecksEnabledKey = "FileAtlas.automaticUpdateChecksEnabled"
     private static let updateReleaseChannelKey = "FileAtlas.updateReleaseChannel"
     private static let restoreActiveFilterOnLaunchKey = "FileAtlas.restoreActiveFilterOnLaunch"
-    private static let activePresetIDKey = "FileAtlas.activePresetID"
+    private static let activePresetIDsKey = "FileAtlas.activePresetIDs"
+    /// Bis 1.11.0 war nur ein Filterset gleichzeitig aktiv.
+    private static let legacyActivePresetIDKey = "FileAtlas.activePresetID"
     private static let updateLatestChannelKey = "FileAtlas.updateLatestChannel"
     private static let dismissedUpdateTagKey = "FileAtlas.dismissedUpdateTag"
     private static let dismissedUpdateChannelKey = "FileAtlas.dismissedUpdateChannel"
@@ -413,11 +401,11 @@ final class IndexViewModel {
         }
 
         loadPresets()
-        if restoreActiveFilterOnLaunch,
-           let rawID = defaults.string(forKey: Self.activePresetIDKey),
-           let savedID = FilterPreset.ID(uuidString: rawID),
-           presets.contains(where: { $0.id == savedID }) {
-            activePresetID = savedID
+        if restoreActiveFilterOnLaunch {
+            let savedIDs = defaults.stringArray(forKey: Self.activePresetIDsKey)
+                ?? defaults.string(forKey: Self.legacyActivePresetIDKey).map { [$0] }
+                ?? []
+            setActivePresets(savedIDs.compactMap(FilterPreset.ID.init(uuidString:)))
         }
         restoreSavedLocations()
         loadRecentScanRoots()
@@ -651,7 +639,7 @@ final class IndexViewModel {
             list = list.filter { Self.isPath($0.path, inside: selectedScanRoot) }
         }
 
-        if let preset = activePreset, activePresetAppliesToCurrentFolder(preset) {
+        if let preset = activePreset(for: selectedScanRoot) {
             list = list.filter { preset.allows($0) }
         }
         if let collection = activeSmartCollection {
@@ -790,10 +778,8 @@ final class IndexViewModel {
     }
     var hasExportableContent: Bool { currentDiff != nil || !entries.isEmpty }
     var hasActiveDisplayFilter: Bool {
-        if let preset = activePreset, activePresetAppliesToCurrentFolder(preset) {
-            return true
-        }
-        return showOnlyDuplicates
+        return activePreset(for: selectedScanRoot) != nil
+            || showOnlyDuplicates
             || activeSmartCollection != nil
             || selectedTagFilter != nil
             || !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -836,9 +822,9 @@ final class IndexViewModel {
 
         let key = Self.normalizedPath(for: root)
         let currentEntryCount = entries.count
-        let currentPresetID = activePresetID
+        let currentPreset = activePreset(for: root)
 
-        if let cached = cachedLocationStats[key], cached.presetID == currentPresetID {
+        if let cached = cachedLocationStats[key], cached.preset == currentPreset {
             if cached.entryCount == currentEntryCount {
                 return cached.values
             }
@@ -849,7 +835,7 @@ final class IndexViewModel {
 
         let visible: [FileEntry]
         let isFiltered: Bool
-        if let preset = activePreset, activePreset(preset, appliesTo: root) {
+        if let preset = currentPreset {
             visible = indexed.filter { preset.allows($0) }
             isFiltered = true
         } else {
@@ -866,7 +852,7 @@ final class IndexViewModel {
         cachedLocationStats[key] = CachedLocationStats(
             values: values,
             entryCount: currentEntryCount,
-            presetID: currentPresetID
+            preset: currentPreset
         )
         return values
     }
@@ -1103,17 +1089,6 @@ final class IndexViewModel {
 
     func securityScopedAccessRoot(for url: URL) -> URL {
         scanRoots.first { Self.isPath(url, inside: $0) } ?? url
-    }
-
-    private func activePresetAppliesToCurrentFolder(_ preset: FilterPreset) -> Bool {
-        guard let selectedScanRoot else { return preset.appliesToAllFolders }
-        return activePreset(preset, appliesTo: selectedScanRoot)
-    }
-
-    /// Der aktive Zustand bleibt beim Ortswechsel erhalten. Die konfigurierte
-    /// Ortsbegrenzung entscheidet aber weiterhin, wo das Filterset wirkt.
-    private func activePreset(_ preset: FilterPreset, appliesTo root: URL) -> Bool {
-        preset.applies(to: root)
     }
 
     private func loadRecentScanRoots() {
@@ -1481,12 +1456,38 @@ final class IndexViewModel {
 
     // MARK: - Presets
 
-    func applyPreset(_ preset: FilterPreset) {
-        activePresetID = preset.id
+    /// Das im Ordner wirksame Filterset. Ohne Ordner zählen nur Filtersets für alle Ordner.
+    func activePreset(for root: URL?) -> FilterPreset? {
+        activeFilterSets.preset(for: root, in: presets)
     }
 
-    func clearPreset() {
-        activePresetID = nil
+    func isPresetActive(_ preset: FilterPreset) -> Bool {
+        activeFilterSets.contains(preset.id)
+    }
+
+    func setPreset(_ preset: FilterPreset, active: Bool) {
+        if active {
+            activeFilterSets.activate(preset.id, in: presets)
+        } else {
+            activeFilterSets.deactivate(preset.id)
+        }
+    }
+
+    /// Ersetzt alle eingeschalteten Filtersets. Unbekannte IDs werden übersprungen.
+    func setActivePresets(_ ids: [FilterPreset.ID]) {
+        var updated = ActiveFilterSets(ids: ids)
+        updated.removeReplaced(in: presets)
+        activeFilterSets = updated
+    }
+
+    private func persistActiveFilterSets() {
+        let defaults = UserDefaults.standard
+        if restoreActiveFilterOnLaunch {
+            defaults.set(activeFilterSets.ids.map(\.uuidString), forKey: Self.activePresetIDsKey)
+        } else {
+            defaults.removeObject(forKey: Self.activePresetIDsKey)
+        }
+        defaults.removeObject(forKey: Self.legacyActivePresetIDKey)
     }
 
     func savePreset(_ preset: FilterPreset) {
@@ -1495,12 +1496,13 @@ final class IndexViewModel {
         } else {
             presets.append(preset)
         }
+        activeFilterSets.removeReplaced(in: presets)
         persistPresets()
     }
 
     func deletePreset(_ preset: FilterPreset) {
         presets.removeAll { $0.id == preset.id }
-        if activePresetID == preset.id { activePresetID = nil }
+        activeFilterSets.deactivate(preset.id)
         persistPresets()
     }
 
@@ -1629,7 +1631,7 @@ final class IndexViewModel {
 
         if let new = backup.presets {
             presets = new
-            if activePreset == nil { activePresetID = nil }
+            activeFilterSets.removeReplaced(in: presets)
         }
         if let new = backup.alertRules {
             alertRules = new
@@ -1659,10 +1661,10 @@ final class IndexViewModel {
     /// Ergänzt Filtersets. Eines mit gleicher ID oder gleichem Namen wird ersetzt.
     func mergePresets(_ imported: [FilterPreset]) throws {
         var merged = presets
-        var newActiveID = activePresetID
+        var newActive = activeFilterSets
         for preset in imported {
             if let index = Self.matchingPresetIndex(for: preset, in: merged) {
-                if merged[index].id == newActiveID { newActiveID = preset.id }
+                newActive.replace(merged[index].id, with: preset.id)
                 merged[index] = preset
             } else {
                 merged.append(preset)
@@ -1670,7 +1672,8 @@ final class IndexViewModel {
         }
         try JSONEncoder().encode(merged).write(to: presetsURL, options: .atomic)
         presets = merged
-        if newActiveID != activePresetID { activePresetID = newActiveID }
+        newActive.removeReplaced(in: merged)
+        activeFilterSets = newActive
     }
 
     /// Namen der vorhandenen Filtersets, die ein Import ersetzen würde.

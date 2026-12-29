@@ -19,16 +19,9 @@ struct FilterSetsSettingsSection: View {
 
         return Form {
             Section(language.text("Filtersets", "Filter Sets")) {
-                Picker(language.text("Aktives Filterset", "Active filter set"), selection: activePresetBinding) {
-                    Text(language.text("Keine", "None")).tag(FilterPreset.ID?.none)
-                    ForEach(vm.presets) { preset in
-                        Text(preset.name).tag(FilterPreset.ID?.some(preset.id))
-                    }
-                }
-
-                Toggle(language.text("Aktiven Filter beim Start wiederherstellen", "Restore active filter on launch"), isOn: $vm.restoreActiveFilterOnLaunch)
+                Toggle(language.text("Aktive Filter beim Start wiederherstellen", "Restore active filters on launch"), isOn: $vm.restoreActiveFilterOnLaunch)
                     .tint(AppTheme.theme.accentColor)
-                Text(language.text("Wenn aktiviert, bleibt das zuletzt ausgewählte Filterset auch nach dem Beenden und Neustart aktiv.", "When enabled, the last selected filter set remains active after quitting and restarting."))
+                Text(language.text("Wenn aktiviert, bleiben die eingeschalteten Filtersets auch nach dem Beenden und Neustart aktiv. Pro Ordner wirkt immer nur ein Filterset.", "When enabled, active filter sets stay on after quitting and restarting. Only one filter set applies to each folder."))
                     .font(.caption)
                     .foregroundStyle(AppTheme.theme.textSecondary)
 
@@ -40,6 +33,9 @@ struct FilterSetsSettingsSection: View {
                         HStack {
                             Text(preset.name)
                             Spacer()
+                            Toggle(preset.name, isOn: activeBinding(for: preset))
+                                .labelsHidden()
+                                .tint(AppTheme.theme.accentColor)
                             Button(language.text("Bearbeiten…", "Edit…")) {
                                 edit(preset)
                             }
@@ -65,10 +61,10 @@ struct FilterSetsSettingsSection: View {
         .formStyle(.grouped)
     }
 
-    private var activePresetBinding: Binding<FilterPreset.ID?> {
+    private func activeBinding(for preset: FilterPreset) -> Binding<Bool> {
         Binding(
-            get: { vm.activePresetID },
-            set: { vm.activePresetID = $0 }
+            get: { vm.isPresetActive(preset) },
+            set: { vm.setPreset(preset, active: $0) }
         )
     }
 }

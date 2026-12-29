@@ -107,14 +107,15 @@ nonisolated struct FilterPreset: Identifiable, Codable, Hashable, Sendable {
     }
 
     /// Prüft, ob dieses Filterset für den ausgewählten Scan-Ort gilt.
-    /// Ein aktives, begrenztes Filterset bleibt beim Ortswechsel ausgewählt,
+    /// Ein aktives, begrenztes Filterset bleibt beim Ortswechsel eingeschaltet,
     /// wirkt außerhalb seines Bereichs aber absichtlich nicht.
     func applies(to root: URL) -> Bool {
         guard !appliesToAllFolders else { return true }
-        let normalizedRoot = Self.normalizedFolderPath(root.path(percentEncoded: false))
-        return scopedFolderPaths.contains {
-            Self.normalizedFolderPath($0) == normalizedRoot
-        }
+        return normalizedScopedFolders.contains(Self.normalizedFolderPath(root.path(percentEncoded: false)))
+    }
+
+    var normalizedScopedFolders: Set<String> {
+        Set(scopedFolderPaths.map(Self.normalizedFolderPath))
     }
 
     private static func normalizedFolderPath(_ path: String) -> String {

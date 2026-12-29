@@ -68,11 +68,14 @@ struct FilterPanel: View {
                     .pickerStyle(.segmented)
                 }
 
-                Section("Active filter set") {
-                    Picker("Filter set", selection: $vm.activePresetID) {
-                        Text("None").tag(FilterPreset.ID?.none)
+                if !vm.presets.isEmpty {
+                    Section("Filter Sets") {
                         ForEach(vm.presets) { preset in
-                            Text(preset.name).tag(FilterPreset.ID?.some(preset.id))
+                            Toggle(preset.name, isOn: Binding(
+                                get: { vm.isPresetActive(preset) },
+                                set: { vm.setPreset(preset, active: $0) }
+                            ))
+                            .tint(AppTheme.theme.accentColor)
                         }
                     }
                 }

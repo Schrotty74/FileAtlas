@@ -12,15 +12,12 @@ struct PresetsSection: View {
     var body: some View {
         Section {
             ForEach(vm.presets) { preset in
+                let isActive = vm.isPresetActive(preset)
                 Button {
-                    if vm.activePresetID == preset.id {
-                        vm.clearPreset()
-                    } else {
-                        vm.applyPreset(preset)
-                    }
+                    vm.setPreset(preset, active: !isActive)
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: vm.activePresetID == preset.id
+                        Image(systemName: isActive
                               ? "line.3.horizontal.decrease.circle.fill"
                               : "line.3.horizontal.decrease.circle")
                         Text(preset.name)
@@ -30,7 +27,7 @@ struct PresetsSection: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(vm.activePresetID == preset.id
+                .foregroundStyle(isActive
                                  ? AppTheme.theme.accentColor : AppTheme.theme.textPrimary)
                 .contextMenu {
                     Button {
