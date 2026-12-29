@@ -15,11 +15,9 @@ struct MainSettingsPanel: View {
     @State private var newIgnoredFolder = ""
     @State private var filterByDate = false
     @State private var backupSettingsTarget: BackupSettingsTarget?
-    @State private var editingPreset: FilterPreset?
-    @State private var showPresetEditor = false
+    @State private var presetEditorTarget: EditorTarget<FilterPreset>?
     @State private var cacheClearMessage: String?
-    @State private var editingAlertRule: AlertRule?
-    @State private var showAlertRuleEditor = false
+    @State private var alertRuleEditorTarget: EditorTarget<AlertRule>?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -63,16 +61,16 @@ struct MainSettingsPanel: View {
             }
         }
         .frame(minWidth: 720, idealWidth: 760, minHeight: 500, idealHeight: 540)
-        // `item` übergibt den Ort direkt. Mit `isPresented` und getrenntem Zustand
-        // blieb das Sheet beim ersten Öffnen leer.
+        // `item` übergibt den Inhalt direkt. Mit `isPresented` und getrenntem Zustand
+        // blieben die Sheets beim ersten Öffnen leer.
         .sheet(item: $backupSettingsTarget) { target in
             BackupSettingsView(location: target.location)
         }
-        .sheet(isPresented: $showPresetEditor) {
-            PresetEditorView(original: editingPreset)
+        .sheet(item: $presetEditorTarget) { target in
+            PresetEditorView(original: target.original)
         }
-        .sheet(isPresented: $showAlertRuleEditor) {
-            AlertRuleEditorView(original: editingAlertRule)
+        .sheet(item: $alertRuleEditorTarget) { target in
+            AlertRuleEditorView(original: target.original)
         }
         .onAppear { filterByDate = vm.dateFrom != nil || vm.dateTo != nil }
     }
@@ -90,15 +88,13 @@ struct MainSettingsPanel: View {
             IgnoredFoldersSettingsSection(newIgnoredFolder: $newIgnoredFolder)
         case .filterSets:
             FilterSetsSettingsSection { preset in
-                editingPreset = preset
-                showPresetEditor = true
+                presetEditorTarget = EditorTarget(original: preset)
             }
         case .filter:
             FilterSettingsSection(filterByDate: $filterByDate)
         case .rules:
             RulesSettingsSection { rule in
-                editingAlertRule = rule
-                showAlertRuleEditor = true
+                alertRuleEditorTarget = EditorTarget(original: rule)
             }
         case .smartCollections:
             SmartCollectionsSettingsSection()
@@ -168,4 +164,10 @@ struct MainSettingsPanel: View {
 private struct BackupSettingsTarget: Identifiable {
     let location: URL
     var id: URL { location }
+}
+
+/// `original` ist `nil`, wenn ein neuer Eintrag angelegt wird.
+private struct EditorTarget<Value>: Identifiable {
+    let id = UUID()
+    let original: Value?
 }
