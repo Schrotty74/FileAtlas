@@ -356,6 +356,7 @@ final class IndexViewModel {
 
     private let engine = IndexEngine()
     private let snapshotStore = SnapshotStore()
+    private let savedLocationStore = SavedLocationStore()
     private var searchDebounceTask: Task<Void, Never>? = nil
     private var scanTask: Task<Void, Never>? = nil
     private var autoScanLaunchTask: Task<Void, Never>? = nil
@@ -812,7 +813,7 @@ final class IndexViewModel {
 
         for url in panel.urls where !scanRoots.contains(where: { sameFilePath($0, url) }) {
             scanRoots.append(url)
-            storeBookmark(for: url)
+            savedLocationStore.add(url)
         }
     }
 
@@ -824,7 +825,7 @@ final class IndexViewModel {
         indexedEntriesByRootPath.removeValue(forKey: Self.normalizedPath(for: url))
         persistCachedRootPathsForAutoScan()
         removeRecentScanRoot(url)
-        removeBookmark(for: url)
+        savedLocationStore.remove(url)
     }
 
     func locationStats(for root: URL) -> LocationStats? {
@@ -1000,7 +1001,7 @@ final class IndexViewModel {
         recentScanRoots.removeAll { sameFilePath($0, root) }
         persistRecentScanRoots()
         if !scanRoots.contains(where: { sameFilePath($0, root) }) {
-            removeBookmark(for: root)
+            savedLocationStore.remove(root)
         }
     }
 
@@ -1693,7 +1694,7 @@ final class IndexViewModel {
                 continue
             }
             scanRoots.append(url)
-            storeBookmark(for: url)
+            savedLocationStore.add(url)
         }
         return missing
     }
@@ -1975,81 +1976,9 @@ final class IndexViewModel {
         alert.runModal()
     }
 
-    // MARK: - Security-Scoped Bookmarks
-
-    private static let bookmarksKey = "FileAtlas.bookmarks"
-
-    private func storeBookmark(for url: URL) {
-        guard let data = try? url.bookmarkData(
-            options: .withSecurityScope,
-            includingResourceValuesForKeys: nil,
-            relativeTo: nil
-        ) else { return }
-        var all = UserDefaults.standard.array(forKey: Self.bookmarksKey) as? [Data] ?? []
-        all.append(data)
-        UserDefaults.standard.set(all, forKey: Self.bookmarksKey)
-    }
-
-    private func removeBookmark(for url: URL) {
-        let all = UserDefaults.standard.array(forKey: Self.bookmarksKey) as? [Data] ?? []
-        let filtered = all.filter { data in
-            var stale = false
-            let resolved = try? URL(
-                resolvingBookmarkData: data,
-                options: .withSecurityScope,
-                relativeTo: nil,
-                bookmarkDataIsStale: &stale
-            )
-            guard let resolved else { return true }
-            return !sameFilePath(resolved, url)
-        }
-        UserDefaults.standard.set(filtered, forKey: Self.bookmarksKey)
-    }
-
     private func restoreSavedLocations() {
-        let all = UserDefaults.standard.array(forKey: Self.bookmarksKey) as? [Data] ?? []
-        var refreshed: [Data] = []
-        var changed = false
-
-        for data in all {
-            var stale = false
-            guard let url = try? URL(
-                resolvingBookmarkData: data,
-                options: .withSecurityScope,
-                relativeTo: nil,
-                bookmarkDataIsStale: &stale
-            ) else {
-                // Nicht mehr auflösbar → verwerfen.
-                changed = true
-                continue
-            }
-
-            if stale {
-                // macOS hat das Bookmark als veraltet markiert: erneuern, solange
-                // der Sicherheitsbereich noch gewährt ist.
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                if let fresh = try? url.bookmarkData(
-                    options: .withSecurityScope,
-                    includingResourceValuesForKeys: nil,
-                    relativeTo: nil
-                ) {
-                    refreshed.append(fresh)
-                    changed = true
-                } else {
-                    refreshed.append(data)
-                }
-            } else {
-                refreshed.append(data)
-            }
-
-            if !scanRoots.contains(where: { sameFilePath($0, url) }) {
-                scanRoots.append(url)
-            }
-        }
-
-        if changed {
-            UserDefaults.standard.set(refreshed, forKey: Self.bookmarksKey)
+        for url in savedLocationStore.load() where !scanRoots.contains(where: { sameFilePath($0, url) }) {
+            scanRoots.append(url)
         }
     }
 }
