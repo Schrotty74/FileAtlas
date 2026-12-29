@@ -6,8 +6,6 @@ Through its built-in MCP server, you can ask Claude, Codex, Antigravity, and oth
 
 Access is read-only: AI apps cannot use it to delete, move, or change files. macOS also blocks the server from writing files, using the network, or starting other programs.
 
-> **Note:** The published version 1.11.0 does not include the MCP server yet. It will come with a later version.
-
 ## Requirements
 
 - A FileAtlas version that has an **AI Agents (MCP)** section in Settings

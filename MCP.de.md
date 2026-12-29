@@ -6,8 +6,6 @@
 
 Der Zugriff ist nur lesend: Dateien löschen, verschieben oder ändern ist darüber nicht möglich. Zusätzlich sperrt macOS dabei das Schreiben, den Netzwerkzugriff und den Start anderer Programme.
 
-> **Hinweis:** Die veröffentlichte Version 1.11.0 enthält den MCP noch nicht. Er kommt mit einer späteren Version.
-
 ## Voraussetzungen
 
 - eine FileAtlas-Version, die in den Einstellungen den Bereich **KI-Agenten (MCP)** hat

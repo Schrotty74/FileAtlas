@@ -34,7 +34,9 @@ When FileAtlas has no saved locations or indexed entries yet, a start screen off
 - Exports to Excel, PDF, and CSV.
 - English and German interface, light/dark/system appearance, six themes, Reduce Motion, and configurable tooltips.
 - First-launch help and optional update checks are privacy-conscious; an available release opens only after a click. FileAtlas uses no external dependencies.
-- The last cached index can be restored immediately on launch, and the active Filter Set can optionally be restored after relaunch.
+- The last cached index can be restored immediately on launch, and active filter sets can optionally be restored after relaunch.
+- Several filter sets can be active at once, such as a different one for each folder.
+- Back up all settings or only your filter sets to a file and import them again.
 
 See the complete, grouped [feature overview](FEATURES.md).
 

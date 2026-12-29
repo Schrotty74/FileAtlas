@@ -200,6 +200,22 @@
         ],
         "height" : 841.8898,
         "width" : 595.2756
+      },
+      {
+        "digest" : "339ac9d7809cf9c6dc0ead266c0d17c2a2b21c2092d8235ef1add7533c950e3c",
+        "fonts" : [
+          "Helvetica"
+        ],
+        "height" : 841.8898,
+        "width" : 595.2756
+      },
+      {
+        "digest" : "d0a5438f68da8182d2f9f9b59748d66bb853e5369c3d82b383ba0296048cac9c",
+        "fonts" : [
+          "Helvetica"
+        ],
+        "height" : 841.8898,
+        "width" : 595.2756
       }
     ],
     "FileAtlas-Manual-EN.pdf" : [
@@ -402,12 +418,28 @@
         ],
         "height" : 841.8898,
         "width" : 595.2756
+      },
+      {
+        "digest" : "0f35c348d163558a27c1382d44b1446adc11551e843f4c2910780f7e4161a250",
+        "fonts" : [
+          "Helvetica"
+        ],
+        "height" : 841.8898,
+        "width" : 595.2756
+      },
+      {
+        "digest" : "c0db82cffe2cfb9de57f9908e114fddc5b02cc21e80bddfe783ff6c4f0353cb2",
+        "fonts" : [
+          "Helvetica"
+        ],
+        "height" : 841.8898,
+        "width" : 595.2756
       }
     ]
   },
   "schema" : 1,
   "sources" : {
-    "FileAtlas-Handbuch.pdf" : "8566105f6673490d10d56c357f50833055b5578499e441410730b11c38dfc805",
-    "FileAtlas-Manual-EN.pdf" : "2c12d2d76a4acb54e6323b690c9457a7a0d2f75352b78ac70fbc05232d1f55fb"
+    "FileAtlas-Handbuch.pdf" : "8c0ae54d3a0e6cae957acbebde989285a5004cdce8136769b42e958c949b6796",
+    "FileAtlas-Manual-EN.pdf" : "ebf7e7ca314575aea8490d8e3c61c2a6e03f898868347db3079b19bbb79782f3"
   }
 }

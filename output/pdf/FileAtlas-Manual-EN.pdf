@@ -9,8 +9,8 @@ endobj
 2 0 obj
 <<
 /Type /Pages
-/Count 25
-/Kids [ 3 0 R 9 0 R 12 0 R 15 0 R 18 0 R 21 0 R 24 0 R 27 0 R 30 0 R 33 0 R 36 0 R 39 0 R 42 0 R 45 0 R 48 0 R 51 0 R 54 0 R 57 0 R 60 0 R 63 0 R 66 0 R 100 0 R 104 0 R 80 0 R 89 0 R ]
+/Count 27
+/Kids [ 3 0 R 9 0 R 12 0 R 15 0 R 18 0 R 21 0 R 24 0 R 27 0 R 30 0 R 33 0 R 36 0 R 39 0 R 42 0 R 45 0 R 48 0 R 51 0 R 54 0 R 57 0 R 60 0 R 63 0 R 66 0 R 69 0 R 73 0 R 77 0 R 86 0 R 97 0 R 104 0 R ]
 >>
 endobj
 3 0 obj
@@ -1644,165 +1644,30 @@ endobj
 69 0 obj
 <<
 /Contents 70 0 R
-/Type /Page
+/MediaBox [ 0 0 595.276 841.89 ]
 /Resources <<
 /Font 71 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
+/Rotate 0
 /Trans <<
 >>
-/MediaBox [ 0 0 595.2756 841.8898 ]
-/TrimBox [ 0 0 595.2756 841.8898 ]
-/Rotate 0
+/Type /Page
 /Parent 2 0 R
 >>
 endobj
 70 0 obj
 <<
-/Length 2345
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 2839
 >>
 stream
-1 0 0 1 0 0 cm
-BT
-/F1 12 Tf
-14.4 TL
-ET
-0.086275 0.486275 0.462745 rg
-n
-0 737.0079 595.2756 104.8819 re
-f*
-1 1 1 rg
-BT
-/F2 24 Tf
-28.8 TL
-ET
-BT
-1 0 0 1 62.3622 782.3622 Tm
-(FileAtlas) Tj
-T*
-ET
-BT
-/F1 11 Tf
-13.2 TL
-ET
-BT
-1 0 0 1 62.3622 762.5197 Tm
-(Feature Update) Tj
-T*
-ET
-q
-1 0 0 1 62.3622 674.4882 cm
-q
-0.109804 0.152941 0.192157 rg
-BT
-1 0 0 1 0 5 Tm
-/F2 15 Tf
-20 TL
-(Safe Renaming and Verified Backups) Tj
-T*
-ET
-Q
-Q
-q
-1 0 0 1 62.3622 610.4882 cm
-q
-BT
-1 0 0 1 0 53.5 Tm
-16 TL
-/F2 10.5 Tf
-0.109804 0.152941 0.192157 rg
-(Batch Rename\056) Tj
-/F1 10.5 Tf
-( Select files or folders in the list\054 then choose ) Tj
-/F3 10.5 Tf
-(Rename Selection\056\056\056) Tj
-/F1 10.5 Tf
-( from the context) Tj
-T*
-(menu or File menu\056 You can set a prefix\054 suffix\054 and sequential numbering\056 FileAtlas previews every) Tj
-T*
-(resulting name\054 prevents collisions\054 and never overwrites an existing file\056 Renaming happens only) Tj
-T*
-(after your explicit confirmation\073 the index is then scanned again\056) Tj
-T*
-ET
-Q
-Q
-q
-1 0 0 1 62.3622 553.9843 cm
-q
-BT
-1 0 0 1 0 37.5 Tm
-16 TL
-/F2 10.5 Tf
-0.109804 0.152941 0.192157 rg
-(Archive Integrity\056) Tj
-/F1 10.5 Tf
-( When inspecting a ZIP backup\054 FileAtlas continues to validate the ZIP structure\056 If) Tj
-T*
-(an optional SHA\055256 manifest is stored beside the archive\054 the app now also checks every archived) Tj
-T*
--0.112201 Tw
-(file against its recorded hash\056 The result clearly distinguishes verified\054 failed\054 and no manifest present\056) Tj
-T*
-0 Tw
-ET
-Q
-Q
-0.917647 0.952941 0.94902 rg
-n
-70.86614 460.4409 m
-524.4094 460.4409 l
-529.1104 460.4409 532.9134 464.2439 532.9134 468.9449 c
-532.9134 522.8031 l
-532.9134 527.5041 529.1104 531.3071 524.4094 531.3071 c
-70.86614 531.3071 l
-66.16517 531.3071 62.3622 527.5041 62.3622 522.8031 c
-62.3622 468.9449 l
-62.3622 464.2439 66.16517 460.4409 70.86614 460.4409 c
-h
-f*
-q
-1 0 0 1 79.37008 503.1339 cm
-q
-0.388235 0.439216 0.478431 rg
-BT
-1 0 0 1 0 4.5 Tm
-/F1 9.5 Tf
-14 TL
-(Note\072 Batch Rename changes the file system and cannot be undone in FileAtlas\056) Tj
-T*
-ET
-Q
-Q
-0.847059 0.878431 0.894118 RG
-n
-62.3622 56.69291 m
-532.9134 56.69291 l
-S
-0.388235 0.439216 0.478431 rg
-BT
-/F1 8.5 Tf
-10.2 TL
-ET
-BT
-1 0 0 1 62.3622 36.85039 Tm
-(FileAtlas Manual \174 Feature Update) Tj
-T*
-ET
-BT
-1 0 0 1 489.4444 36.85039 Tm
-(2026\05508\05525) Tj
-T*
-ET
-
+Gatn(h2gSe'uf)%=4AIrH7uGi.X7DE=BGmVC8V*KRjW3ebpH1!-hAMOa)fBpSC;.WN3o@G\t-3hIB2f7<S_/#e_iqn^Xmh/hEIssI&E5fl>`l3';loOUji?RP"'dEpf_c;a/@HA.=Chu@Sj'%4*l&9eFoBrgo0&roZ!e3'!EZ8$A1/1-I`rH>_NH[Z+;-t%IG^*_;Bo89B2bG.?ffOV6Sn&8t6dcZ48WQla"tuSb:FL<#]@+.GU0=A&)0B1X]gC/2T;Je+YE'/6Xut!Leb+iF4UhW=SbZ/F,.S!`?Ou/m-Lr<sE=H,m2gZF8?iTVV`657<!7<dhkMD>8sB7CrF?>F.+)_aNHV7\VRcW9p`7)'MdbM1Cp<sAm#aVR[T+s!TcGC\q.X$Z`I[o:i>m#C2LoaMNH3+G>T+h@]ZNrWQ:#P8k'63G$.CEjAuao.jjFjU^Vg:).MtOWR3p@O87<YMRC_"&1rHqR:,EQ=;NI],;_.hXFh96EI!A+d)_0N%S:J1'd;[k.0bT;Z`PV^NQ`APfb2otatO-^bT*AX`RS_KhVcIK0g:H31bYmX+UkViX>h:OW?aGY@r-63e`G[D*DEcd;-Y"1ZB?u[-l_3b2f;d>J2#*bC@R+0=a:7*6qP&ab9O[FW+hW.j1KW?QUg6,E0uA/7bX])$?p+b6JdQI(8"8hH"Y#OYBJn:`91);iZ/LWM.@:%"9c*5]Yf:E,Ebc9UpBm03uZ`uLguXC"Qq;1oWsK)7aMc7AVkK"o"c$p7LL"&aq+Y$KIO?(P#,;A?)2j%a&n3F2JIHYEKTh.+Br>$RS&Lu''4a3[O+Xh9dNtPULB7d%2/V[T/5Y_)7Ig_N-[LDT(ucMX`(#hrcnQuR`6`^Mu9l<i6Y.QQ9Ild\\msUL1ZOPnk$-i1.5S=1W`bp,l('!j,"8j,\-)&'ImCKpTof_l>39)'RPF!1W;7b8\*:3G_/;tC9*gH=]a;s:NU8>fkDsM-^H:5'-3N=G,CC*s6g7(bp5@a-&6(M85F2<7bLol3EB=S=iD4f':54>D,)371h5l[=.2aSJ`1!oZ2L"A^S57((hEreJt95'6mdRa7TN0!<JF(uO:!U!/pB=,i%Rj1K3)bbASV`63"0lp?ra320G#7Z3Hf?l./D$\L^q<B"+JX@\]"jXLLH@nEkjg"8fA!G_^M97&fiHM:*;S+U[6rAFK4soJ`nek*&8L,XWO#7AVrXp$C7mW+\%($0ZG/oV-)Ye-.--<@h6Uh>c#c'7#,384WI,V+[@;2%"mp*=%r7O;)0(a1/<E1XL($N!F_/=4UOkeAX"tnN3S.BZ'E9X&g-iTLKCahdc3`)__T44B#XVh1*-`3b9R=['cWXbp]qAQ,R9\ORjr+t2CsJ#i)O#\l#S&R@@?0VZVl2YP\qtJ35DXUCR:6I#S,#lUT&un>jcYGZ!eO0!5me_V9_`OL4/`f$]`3&8tV<'%a-+&3#7i2rZMjoQ:VR*/2^e##S,$##8e4p.]lJ:Z]$jRn13?qqOGKG0ZO3[`VW9"PF)pD35VuN*Wm_nKLpp_J.\kFdRaS_rH>CqTrIZDM<Jo^*`p7^"B/Ga'%,YTjTrI2.c!^g77;-K;[M;5%keS9N\QQu.j7l<S4n#a`]1i<@-:cI\4h!(7N'Ar>i9XpP6h`>,bt8_l:R\4#nG!(A*&s?A)L%&3(=c9-gY?^6=`=(pjk=#$GrpD-m>c8=MqD^=D8d2_;UdA#g3j%V9d7OLLZP^/5+EV[3IIJN,jM]WBHZk$j`&ei)n-Z[&de'(hMJ4*cegC\_ZZp,Fh@mSM(8O0<Pl/itdqf_X5;WOpUTU,YtZ&1jsf6Kkc?V1+:144mpk(^?^"!S("M\J#sdlV&mB#lJ(VY5J7P"?Z8`#76#kZlSZ<JF@Le1IG)!*mUn-lV@.#ks7as?_UACKX1iAYSbfT1g3l1JWHQpm^NISGgNOV0[U&oTIegMt@*+u-KhR!D]riT)gRd!BQ^`,lhK?GJI8X9CeYisJ[6<k7h/QEmTMEh(g@aLjTc=MVrHpS`f-n83Y!3==U:/+[IQDn*(f&nbdoQej&=-_uh/FuTPuOdS6.A+/B=2U^20L@tWg@5)m6<b4n[tFlQFRsHJ"O@3e@.LsSG2J,PJ`T_\Jg@f6f3;3<VN1KIfAHFHFTR[m'.MU]2QgZRA,K$5)<^e[-TK/R&ofji)"<m%f#_efUjkf(f'f3;dHaV'lks^kP"#6)j$OtpGG:V5>.sBp4N]8+3mC3pgr'\qbp)C[Qj37P1AGal0O1"pIY&<V#X!/qLFH>TA"aUY7O>4-'hn_&V$eF2okT4s.NBKUB$o?WLlWX]`d.%j%CiNJsH2qpHPVN'2K-<%]*k9iJ]U`%dHEnlO2CppriKnl$-MNj@+L3r<e1cQbl53%khLk;5E[[puYf@KA*e%^[9$>RITfh3+B&JG@SCu"Og[Hpi-&untLlV8(I%I"3Bi[5@(>cG1u(/KW6\:>mg.coF`(bq:Me[`snbiDT?BeO,2ssqJ*_0g>hV-g0ACgglKdKedpB?lp5Jm>\eD7i,Bbl8/X]#(KK-AarB#LHa8O3]\ZQ`PrF"Mg9&M-J?h)":YqCU6[:P23R1*r=60_b><0/4GrqRHe!XZgNLp-Pb72V1D?V+eY#7Fd2iGhP/*Gla>^SIN>jlp&PX)BkY#irMq^)LdGaWl!ho;lt8_J`+qOaaB)I@BOqS+"Fh/=%3fLU0I4EV=#do)mZcf;"Z:K(Es4e,>*l9&km6NQsgkH?3K)nqsX`>S@/+'&[8,IZY>-afT/%gON,>PuqkSA-1i>iJrFGJ=(3%VJc:J(3et'47-HKQ!?5i\)A^"fPK%"ZpFp%K~>
 endstream
 endobj
 71 0 obj
 <<
 /F1 72 0 R
-/F2 73 0 R
-/F3 74 0 R
 >>
 endobj
 72 0 obj
@@ -1816,28 +1681,10 @@ endobj
 endobj
 73 0 obj
 <<
-/BaseFont /Helvetica-Bold
-/Encoding /WinAnsiEncoding
-/Name /F2
-/Subtype /Type1
-/Type /Font
->>
-endobj
-74 0 obj
-<<
-/BaseFont /Helvetica-Oblique
-/Encoding /WinAnsiEncoding
-/Name /F3
-/Subtype /Type1
-/Type /Font
->>
-endobj
-75 0 obj
-<<
-/Contents 76 0 R
-/MediaBox [ 0 0 595.2756 841.8898 ]
+/Contents 74 0 R
+/MediaBox [ 0 0 595.276 841.89 ]
 /Resources <<
-/Font 77 0 R
+/Font 75 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
 /Rotate 0
@@ -1847,22 +1694,21 @@ endobj
 /Parent 2 0 R
 >>
 endobj
-76 0 obj
+74 0 obj
 <<
 /Filter [ /ASCII85Decode /FlateDecode ]
-/Length 1246
+/Length 3400
 >>
 stream
-GatUr?Z4[W'ZJu$.IQ4sfU=4FP)MOMCRQ#@JKjVjL:ts^Q-GVh<)H7+?lsiQnt4!U%2?5[6rk]VhYZ?HLD1H^/&o=m9m!k?h`_;Y&M5LG8W_<i:V'oi"CW(g4JtFq+sA`LU.$IG.<XqqMc[55%e>"0P?c0Ob%++2jO>namr"eQ0-2+@,Dm,;*T]T$e&MF,/e".EQD[rdAPKped"ZIcUYN&[r(>.V]>qr'jVZtp&\49d=Cp^"[T#CcF9:DWMNC`)Viab(aq?^oe;GPL&Ypd%8TSkq;A'NN_@ls.?lO,Kc$Z&EjN(c,S5MA8koZ%!5HDNMaO4RX4&pYI>2!ZA2r,u5>@Oj`[_6Q0.BK"b<naL;@;<=tdhKq8c0.Uj)erQ+j/?n[)fnZp(g;oVNgfAq[V5lLI#FZT0GuEtlRAEfSDcm<\,RiL1N5a(4e/Lk;m!X&MT-Jc`^FIh%>Jlm5o59@"hX4*%m1fY3VCVXHk0r;:)i$(dKX3g@^]pSaMjt5q*tf]/h[5KZhS8H7iLiOen?=_UmnqqST`)Wj@TlY+'7@kE2mMrb8iPLAToGP_KanMMioR$`jt[XAG.qQ?I)oq+\o3'0\,sqe!EFMqrCdOg(k^\BG`^eWd=;nB2Rn'oiqr]IL,/:fPl]4.1ZdA@-M5)]/Yj<jJRr*UUs^<^/Kt//;-l`[cn*.C6W(Lc/@oM]4YF=-1$eK]UIZ=`Y)BQ=)@N8LZVdIP`Hp+"."r>SqASc\^QgUGGlI,qKP)_Y`I;VlAGPhC98W*n(#_39<sEK^J2!+3:D'Y`j+uL/.0BXb^0pOR9kqhWc=s5@RH2mI7L[c5AP^fr^Wf7bfC7DGkH>%-om"k_6rg^%eU/Cm2Bl]?]j1?<_JTp9#tBt[PkU+oR5)X&^[5Cl`gsRiZkbpq+NZ;Y]ad+FGn@M*P+P%V6Be(*A[(j>=Pm)1YT&gfVGl+]lu?i0!E:?9D33g:=o!uDQ[cRSVInSp.MfcZ9n)ur8E'd$u&\NW-I;Q^DbC[`Y8)0(>lqH<c!jR)J;lYQi,nBmJG6(<&V]LRato>pZ?:ro)ffbgGLHhj'Oc=,u,g,jTD8?m-jS>qiAXPrqM/1J8;g63?#!ea`$W<G_.crng((Tc(eD#R`/DT,s=G"LgG%d`47@SW5_hR&!FGT)r(SdmbjM/pu!W3s#HV#"Q_^M@1\tlY5*/%Oe7(D$.6LE4Wr`B$DV\ak4:PpNBr;W+;M06.t7"W)9%epl/k5!+o!;~>
+Gatn(h/D>n'uf)/=3P.nfMg)i%/R>F2Oa[U;!bbHIA8+2Ag1*05.k$kIs_bUOucR/isff-)q1\Pjij7jh)Ug"U;28Yqu:+M`:s#cDa,_F[('HLAYg.9rtOqjDe,Q3OSH.];=#BCRP)H'-["o&[^Ul&qb!s(lTQ8P*Bmf>3/3+cK<p-cl8/VnKhq>l(eS49-4g\E@pneD#h2H^2X"CVFCC!T`gJOoTCc_Z%Uj+293)LA`lTFCga&)DIY]fj'CI*IQ:8+NJU.U-lCrl);Q1ir6!]Qh2AG2?3fcN%q)CfH@$Ghjo0t411)&0+`.7]1PeW;_q6_P$]FEniL*0JM\Od];,8>$#dqJ9,1`p@%Mh";-ECi`]NK\YIa@!RT`ipl!/ojf7"sV)V<<WG_fCP,`#.E9rW(Ld'>pbZ[8=,tp[1=DoFcdk&_UpVAA)#:!&f>?"YVB%R1lmkJ0G6aSCa!llO4.TfPmu0/@Xa2h^dq/'E`O+E1X@:&&eh@ZOq;V^MMBJKN3VqNRLh9+U^'g,&>_rF'1lj_jqqZ&g*1+*8T5s;(`Q<*gn$;(*/Q,aDpi*_kG(QZL0,6]>3@\>&fc`_euFhbno'm*-<[AlD*-qV85b+<f%N_tf_Ic:KLs`a8Vci^7pZ1hTI?@No/#`7<#865[SAl]k%A<[E9Mm&L?pZCKtX^A5X($1OtQ#njFn%K9MT'cV+WO!`=!ZA,a*:(dUPQ6OV^!]abXIJ$^j$Rm0*q='?%/96$hiPZZK[o;2de6mkZ983mrX02MI;BjI%HC&qh\l7?fu7Nbon%Qt)@i)2^C\Eblj](hBDL$p%m<Ca;.\A>>=s[`FDnfI.SIA%W4fhWKiD0Z1mK)1n<Dd4l^OZ#PKAg-8)XOD,+YU<(YN&KH["7d6+6brZn8Ca]K*PtskZ1K,PW'U+Ku-_nkp*(P*!-5iXU7\=Z\cAc7KWKWXY;X=Z!`>"f+A5!l1is6,PZ.4Pp8S)^u,<?O6CmC-e'D"<9&KQa+[^qP\s6g4'`?\Y.AFd]%OH/6qN3Y<AVNA&D@h`F36X6LQYrSE>:lMYJ]2E/Dl5:)/(rq-lnhZC:#bu4`YMeKc9T]WiPbDj([kcDX67<1HDO>W.T&@shZ:1rp`6?Wo#<4P]Csf7n)aI2@B]dsA>JZWOb`Cu7bVA%Bb04'0:N0to)3tBLA'2k`E+h]Y`^hSOnN!3)d#>7ta.d%_lZf-k:HE$./3,pQ%[8DcBN@sDk,0%%%a>hPF=_8:4<I.:BZA\uA'm3pErsa_).eS`-1_`l&0%'(G3E"LE1'ia)b`"NKJkMoFTMZ^,f;c;1i8X`Ndrh'%c*#a'WXKH>]r)Q'k9!?-P.5O1%o9]N6@IU5]@PefqV\)TubH=i%Rj18$cZ67Rgk)0ZY<KMCgSI-P.5O8bQguZ>Y<R&B,?1F=Yq0GqgMZ@@1MkC,D"C4sps^L*?8(=KKjDS4II`abqcn/2h*f:*_k/PO-]%fTbVB,10hdA<2`sf9\pX__B.Q%?&[QWtX;+7N?dI/'_aS:1QDQ@ulqp\W"jk9F,\Zd'D_="%EKJ8Oh0[7POF+-P@Pga.Zf/7E4@UU;K`4=/0'k3`A'`d:!pSJ9JnEge&K;LuNq[`B,k?]gQgA`]0VsnNPuQ'%(,*j+):V-g1D^914PHPYj?d"j["86uZ6T);@pkQ16kki38.q.]:M)##7RAAX$%Pd6;/GLucQ0IUS4b"iJSQOW]i(f'$4&aB43cE*26^TOeEYj)Yj\@2\0_Q6iP)m79nUUE%[ejPJ*+#)#R.kZHPr1`shi0ZnV[HH:B81Hb(\7W^*lqg9``s5FAQ\R2&lQ[\_h$=]`R'Jag8i+&eeapYg!9p<S?/B%KVr8ktF?+i>&bJR]+rNG5[]/G!13m;_RLW,U$3r%_.rI6Lgd\^9-J+&]bZ2.(!hrRR1^R,n.d%aK4"tEg:0+5qWS[p3W3!m0=]0S+0g-\qXL.cb7S?\H(pTmSQEs",j(Q4dNPo1LmiJsL_krp1QGJ<_:ViA2S);"';0(?FA8`r0D&f/K7(D2pqkO0K%:Abo0-L!F0[kcj-Mr.8knPgTjg\hpc2G<CsA(;RbD'MYhPk)AdfB'o]'"_m3f%WXHhRXGolf42]mb2"Xij]`<<Rjj/la;!$1*4AWrtY5+oJ#r`;]MDZZ,VMX*/1p<mM=IZKR?WeGg\lJQbo#J%aA7fmcOu+Z+m%]@Cje:lfd'sNtWORZ4HcT<6+u5R"U/Jh^`ebh*ek?T/Pg1-l1S1\ls3Egku&E?/\;cFGk9A2N[b/;g#*X4-^?<F1&Y"oGhDEfCeZlGeuW6:fYaZ.-O"a#$Ci/_dfb/2e_@?W#:K1Q"J>9CYW4"B'27%&uPPRK4ZgG=.2-,jAT-KSaV5'=;^YC7PgsR-2HN,>Luu,kd0+3b'e\g&BefgT%:rBWE-St\Z*M9-7H>ORiX]Mp8*fRW/LWJn?kmdVh\o42n\+CLMr7_#L=M1SoZ3GZMbD[(G+88Nh1pg52RJ#0Y`dP8:A5?JgEM9$'VSIk'N(uYb1<Or9*6mN<QK8iLpm,Ze/=u<(rfcjm%XGfugb'pS_)mdo[0Xpp>:GQ=+_nB%W^onbEK(di54iX)N42eYp<rWbG,f\i_ip3iYKP4UTsp].lG9\#6YK<;Yj);8"M:>h:)SN8'WA[Z`5Ordn\Kn*!?1mdp*,>9C%Z[Qa?Z\dO\3^Cqr&@EeHQR?>$a`-Wn7mMA[lF0"b<LRQr"+q@2c^2;Tq&Sq2ImH[bX*C^sdVk;i%Bnmq2D!G$NI_'nXOl/30HOHMj8NXr836m;&H[oTWLT3K<YfUj&O266sWd=:u0\G!WRbmA#03D41HC[]rmdgmfl>*S5FmjIu(TaVX^!7oTN;6eTWZJguEUb;<<_ZdrGPg[9Y!*r]McK_rXZ2hOh9U7%7mRY#N_Gf`>W/M)!sEN`EO&W[@ZB9>ell)G@]luJcKFn(cJME?.jn:c.G8fspgko/(L!<eo%NN!f\;tg"\ID)d??9?kNes$n_3DuBSLn9G,N(g-=L?,pBi@3q.t8ZfuqE.]Rra^%]FL2EnOL$'rp0In]S':K"G7W<0_7Oe@JekkNmBLYO8j0>?5U_'8Ll9gU"Yq2ot[sH5_9V4680!($Z!^(CkNR$IM$!)iun"Zp;W;>9IF&$Zs*j*URNk/n)?;2s=qY/Wd5PaEM3HqE&*u(<1a*dF"O;d&6/R"B#Jp:_2(pnt:#pb&so:a7o%OpuT1kDAT5=J/t,Bf(5ujVEe;S^3KiB:L1bk$E,e2Ig[Fmf`Z`%O$B0V`'8]?DfaR>-h]irReeGd?=^&]H@0GrcYE"?_[TZ21V3)L9o'H%R&\_7$60YqOLhk^?+OqGeZsU7&E<`aZ0(n!s.rpHnR',g14Ic-p3/s<6SFF+$k6"fr!t-G;BP~>
 endstream
 endobj
-77 0 obj
+75 0 obj
 <<
-/F1 78 0 R
-/F2 79 0 R
+/F1 76 0 R
 >>
 endobj
-78 0 obj
+76 0 obj
 <<
 /BaseFont /Helvetica
 /Encoding /WinAnsiEncoding
@@ -1871,24 +1717,15 @@ endobj
 /Type /Font
 >>
 endobj
-79 0 obj
+77 0 obj
 <<
-/BaseFont /Helvetica-Bold
-/Encoding /WinAnsiEncoding
-/Name /F2
-/Subtype /Type1
-/Type /Font
->>
-endobj
-80 0 obj
-<<
-/Contents 81 0 R
+/Contents 78 0 R
 /MediaBox [ 0 0 595.2756 841.8898 ]
 /Resources <<
-/Font 82 0 R
+/Font 79 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 /Shading <<
-/Sh0 85 0 R
+/Sh0 82 0 R
 >>
 >>
 /Rotate 0
@@ -1898,7 +1735,7 @@ endobj
 /Parent 2 0 R
 >>
 endobj
-81 0 obj
+78 0 obj
 <<
 /Filter [ /ASCII85Decode /FlateDecode ]
 /Length 965
@@ -1907,13 +1744,13 @@ stream
 Gatn$9lnc;&;KZL'mhK*E%P;ni^O/V3jd@&IH%-VE\(ru7Zu5dl&TIg4!?$ubWs/ccc!HC^AI9/%KRY)1>Id'i%0Z4ErmV;]E1D_$MbEaaChDp[1B.+:%?_e1G>>o?CV4.'S;Ys5t!NudP)&"%!q/e5c,H>$8d@IKp-T*n9;<L#-OB\=Tcu84@2.PcF@GQq@!CQ"o1*u?b>pEcdl_S'L0N/dk!r$(r0#p9X&W-;*n1MZ4Jl]01u*Q]>@<h5b7VqGLB'GG]A7(iO<i#f"1LCh#p^J)6Y&<E>JP+)EOl)&Ff`]F_\@hm*OAdnU()m(Q=\(Rf3gF63_#CTId:#JV@#Ig.n[`2kYF@fKqF350^nX9ObYH/"uSTQn4q>]e!nl1KJ4%Kp(</7`'CW,>f6V6R+nla%dUaW0D1f28D%=JV@9"nUm0)C"7g;\^8,!l[2hAM0Jr4\MVsT>@:_AMdD\Y&o_-j^V6)QmAGm<]!mm,Qa\2ibI\_krK)hHKIlpDf"g5_+dXU/9</4T#H:*?h+NIMj&,V-9SqfVN.liu[A0FaP%t/Z@\n'HTN)gt?DtM^!lJ'+2=uU*BR)%ojnN*&C%`Jk&&Qnt[pUc9(7RfV^j<&##,6&H62)A=&-dJ9pt=&"No%!FKAgJQB5#gUgTh$Qd_'-X3a7CT#?JAtB5MGjd:h&`CKNroP,e&Z%??&]dOa)'+cVZF%Jj[O$2UgCE</hG\0&<tZ=s)t:S,W"k00KDQ#nh4j7YQAn&@l$X,bBJ\=HVPK`0OV&BU";*F&+)U_+W"U(PBC@3d\`Mo:[:LZD49cI<2LYM,"N@?`Sk(&D5hLFIESL[6A/n3OVABnSB-Gc8.U.p?S@[N!eG_d[QfVVhZOY6oub3ntidrq8Ma\,KH8L(aN"QG6>:n8?8.HTAbO93uW*<0t:)DsM*$iAGQ'\F_C1Y(ca/0HFW?SAS&ikuL_:q[!]a4jO~>
 endstream
 endobj
-82 0 obj
+79 0 obj
 <<
-/F1 83 0 R
-/F2 84 0 R
+/F1 80 0 R
+/F2 81 0 R
 >>
 endobj
-83 0 obj
+80 0 obj
 <<
 /BaseFont /Helvetica
 /Encoding /WinAnsiEncoding
@@ -1922,7 +1759,7 @@ endobj
 /Type /Font
 >>
 endobj
-84 0 obj
+81 0 obj
 <<
 /BaseFont /Helvetica-Bold
 /Encoding /WinAnsiEncoding
@@ -1931,25 +1768,25 @@ endobj
 /Type /Font
 >>
 endobj
-85 0 obj
+82 0 obj
 <<
 /ColorSpace /DeviceRGB
 /Coords [ 0 0 595.2756 841.8898 ]
 /Extend [ true true ]
-/Function 86 0 R
+/Function 83 0 R
 /ShadingType 2
 >>
 endobj
-86 0 obj
+83 0 obj
 <<
 /Bounds [ 0.5 ]
 /Domain [ 0.0 1 ]
 /Encode [ 0 1 0 1 ]
 /FunctionType 3
-/Functions [ 87 0 R 88 0 R ]
+/Functions [ 84 0 R 85 0 R ]
 >>
 endobj
-87 0 obj
+84 0 obj
 <<
 /C0 [ 0.027451 0.286275 0.345098 ]
 /C1 [ 0.035294 0.082353 0.152941 ]
@@ -1958,7 +1795,7 @@ endobj
 /N 1
 >>
 endobj
-88 0 obj
+85 0 obj
 <<
 /C0 [ 0.035294 0.082353 0.152941 ]
 /C1 [ 0.145098 0.137255 0.301961 ]
@@ -1967,15 +1804,15 @@ endobj
 /N 1
 >>
 endobj
-89 0 obj
+86 0 obj
 <<
-/Contents 90 0 R
+/Contents 87 0 R
 /MediaBox [ 0 0 595.2756 841.8898 ]
 /Resources <<
-/Font 91 0 R
+/Font 88 0 R
 /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 /Shading <<
-/Sh0 95 0 R
+/Sh0 92 0 R
 >>
 >>
 /Rotate 0
@@ -1985,7 +1822,7 @@ endobj
 /Parent 2 0 R
 >>
 endobj
-90 0 obj
+87 0 obj
 <<
 /Filter [ /ASCII85Decode /FlateDecode ]
 /Length 877
@@ -1994,14 +1831,20 @@ stream
 Gatn#9lJc?%#46H'g-Y,W`oDqYm"<=^kQ9u00:YL;JVOD=-B$gfT.,NI(!g2#_iH_'[#L[LG)@F_%2O?h#MEC_UTY1RR4UhRZe`FYAi7AY3u/i>X-u]lO[r)\VZKT:9u,H;H7Fn2aHZ08SJM)+Zr"K29Hj.!nmZ-m\CKI?82]BR%B[s5<oOO,_6on)5MLPMbh_!LA#]0s"rKmW,hf6;V+X&H80rHBNAR+]#cD'JM\6Z.,L4aTF?O,oJ@*4ZQr)><CP%E;rNQTaP)roI!YmZr4pVt2._uBTdF-I8J,qF>mE4l=PhCa!:b"'C(K?Q-nikBQEHKa3t"GfpL7[!GlaG/U8>-!5\Y:A8r_;0RKFAP-ZpbKM932)UGT!MJssl9,dbZ4%'EEqB@]`S!%[;\3.c,KO^;-`;K2qnFZoB`=b,spZsZoQSF@]$Rr=cg@PNYI3%36109(,uU%6'TlZeM[M\kS2S\UH<CimA\0%O72mVs.RABq<9jc5k*<A[4D=qp/0s'q-,h_dsS\!5Hh:i+Qc5=Z"-79mWfE1i0q2L.)db8jOH($%%elShkKAlpjd>InL."#F2`+VVBJ*+$m#p[iu!0W?9;f.e<0%q'K,#lG#G`J\hXZE]Q-"5\2,fsAtr`g9]GnE!C;s7"hKj)dH5=t"V0@WW2pPfoB/(YCE(:!s^MU7Ff#TcJkYHONXo%kD4WTlY0h&DL_WGXj)g"W@lC@d>J5KTXm>;&F"mcFYV&&4UGc9/e?o\nNO.b'G;n0F0;9=-RUpc=gL%N"b\Z3,bn6^X7^SGrWNH'GiY9H\Wdlm/e?@gWjIH#i7kB-j;rDL"^0-T1Ic&c&V3Aj5]I7=n$I=h6+hJSbG!:_PQJt>aYHnm1/fJ~>
 endstream
 endobj
-91 0 obj
+88 0 obj
 <<
-/F1 92 0 R
-/F2 93 0 R
-/F3 94 0 R
+/F1 89 0 R
+/F1-0 99 0 R
+/F1-1 106 0 R
+/F2 90 0 R
+/F2-0 100 0 R
+/F2-1 107 0 R
+/F3 91 0 R
+/F3-0 101 0 R
+/F3-1 108 0 R
 >>
 endobj
-92 0 obj
+89 0 obj
 <<
 /BaseFont /Helvetica
 /Encoding /WinAnsiEncoding
@@ -2010,7 +1853,7 @@ endobj
 /Type /Font
 >>
 endobj
-93 0 obj
+90 0 obj
 <<
 /BaseFont /Helvetica-Bold
 /Encoding /WinAnsiEncoding
@@ -2019,7 +1862,7 @@ endobj
 /Type /Font
 >>
 endobj
-94 0 obj
+91 0 obj
 <<
 /BaseFont /Helvetica-BoldOblique
 /Encoding /WinAnsiEncoding
@@ -2028,25 +1871,25 @@ endobj
 /Type /Font
 >>
 endobj
-95 0 obj
+92 0 obj
 <<
 /ColorSpace /DeviceRGB
 /Coords [ 0 0 595.2756 841.8898 ]
 /Extend [ true true ]
-/Function 96 0 R
+/Function 93 0 R
 /ShadingType 2
 >>
 endobj
-96 0 obj
+93 0 obj
 <<
 /Bounds [ 0.5 ]
 /Domain [ 0.0 1 ]
 /Encode [ 0 1 0 1 ]
 /FunctionType 3
-/Functions [ 97 0 R 98 0 R ]
+/Functions [ 94 0 R 95 0 R ]
 >>
 endobj
-97 0 obj
+94 0 obj
 <<
 /C0 [ 0.027451 0.286275 0.345098 ]
 /C1 [ 0.035294 0.082353 0.152941 ]
@@ -2055,7 +1898,7 @@ endobj
 /N 1
 >>
 endobj
-98 0 obj
+95 0 obj
 <<
 /C0 [ 0.035294 0.082353 0.152941 ]
 /C1 [ 0.145098 0.137255 0.301961 ]
@@ -2064,18 +1907,21 @@ endobj
 /N 1
 >>
 endobj
-99 0 obj
+96 0 obj
 <<
 /Producer (pypdf)
 >>
 endobj
-100 0 obj
+97 0 obj
 <<
-/Contents 101 0 R
-/MediaBox [ 0 0 595.276 841.89 ]
+/Contents 98 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
 /Resources <<
-/Font 102 0 R
-/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+/Font 88 0 R
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+/Shading <<
+/Sh0 92 0 R
+>>
 >>
 /Rotate 0
 /Trans <<
@@ -2084,21 +1930,10 @@ endobj
 /Parent 2 0 R
 >>
 endobj
-101 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ]
-/Length 2839
->>
-stream
-Gatn(h2gSe'uf)%=4AIrH7uGi.X7DE=BGmVC8V*KRjW3ebpH1!-hAMOa)fBpSC;.WN3o@G\t-3hIB2f7<S_/#e_iqn^Xmh/hEIssI&E5fl>`l3';loOUji?RP"'dEpf_c;a/@HA.=Chu@Sj'%4*l&9eFoBrgo0&roZ!e3'!EZ8$A1/1-I`rH>_NH[Z+;-t%IG^*_;Bo89B2bG.?ffOV6Sn&8t6dcZ48WQla"tuSb:FL<#]@+.GU0=A&)0B1X]gC/2T;Je+YE'/6Xut!Leb+iF4UhW=SbZ/F,.S!`?Ou/m-Lr<sE=H,m2gZF8?iTVV`657<!7<dhkMD>8sB7CrF?>F.+)_aNHV7\VRcW9p`7)'MdbM1Cp<sAm#aVR[T+s!TcGC\q.X$Z`I[o:i>m#C2LoaMNH3+G>T+h@]ZNrWQ:#P8k'63G$.CEjAuao.jjFjU^Vg:).MtOWR3p@O87<YMRC_"&1rHqR:,EQ=;NI],;_.hXFh96EI!A+d)_0N%S:J1'd;[k.0bT;Z`PV^NQ`APfb2otatO-^bT*AX`RS_KhVcIK0g:H31bYmX+UkViX>h:OW?aGY@r-63e`G[D*DEcd;-Y"1ZB?u[-l_3b2f;d>J2#*bC@R+0=a:7*6qP&ab9O[FW+hW.j1KW?QUg6,E0uA/7bX])$?p+b6JdQI(8"8hH"Y#OYBJn:`91);iZ/LWM.@:%"9c*5]Yf:E,Ebc9UpBm03uZ`uLguXC"Qq;1oWsK)7aMc7AVkK"o"c$p7LL"&aq+Y$KIO?(P#,;A?)2j%a&n3F2JIHYEKTh.+Br>$RS&Lu''4a3[O+Xh9dNtPULB7d%2/V[T/5Y_)7Ig_N-[LDT(ucMX`(#hrcnQuR`6`^Mu9l<i6Y.QQ9Ild\\msUL1ZOPnk$-i1.5S=1W`bp,l('!j,"8j,\-)&'ImCKpTof_l>39)'RPF!1W;7b8\*:3G_/;tC9*gH=]a;s:NU8>fkDsM-^H:5'-3N=G,CC*s6g7(bp5@a-&6(M85F2<7bLol3EB=S=iD4f':54>D,)371h5l[=.2aSJ`1!oZ2L"A^S57((hEreJt95'6mdRa7TN0!<JF(uO:!U!/pB=,i%Rj1K3)bbASV`63"0lp?ra320G#7Z3Hf?l./D$\L^q<B"+JX@\]"jXLLH@nEkjg"8fA!G_^M97&fiHM:*;S+U[6rAFK4soJ`nek*&8L,XWO#7AVrXp$C7mW+\%($0ZG/oV-)Ye-.--<@h6Uh>c#c'7#,384WI,V+[@;2%"mp*=%r7O;)0(a1/<E1XL($N!F_/=4UOkeAX"tnN3S.BZ'E9X&g-iTLKCahdc3`)__T44B#XVh1*-`3b9R=['cWXbp]qAQ,R9\ORjr+t2CsJ#i)O#\l#S&R@@?0VZVl2YP\qtJ35DXUCR:6I#S,#lUT&un>jcYGZ!eO0!5me_V9_`OL4/`f$]`3&8tV<'%a-+&3#7i2rZMjoQ:VR*/2^e##S,$##8e4p.]lJ:Z]$jRn13?qqOGKG0ZO3[`VW9"PF)pD35VuN*Wm_nKLpp_J.\kFdRaS_rH>CqTrIZDM<Jo^*`p7^"B/Ga'%,YTjTrI2.c!^g77;-K;[M;5%keS9N\QQu.j7l<S4n#a`]1i<@-:cI\4h!(7N'Ar>i9XpP6h`>,bt8_l:R\4#nG!(A*&s?A)L%&3(=c9-gY?^6=`=(pjk=#$GrpD-m>c8=MqD^=D8d2_;UdA#g3j%V9d7OLLZP^/5+EV[3IIJN,jM]WBHZk$j`&ei)n-Z[&de'(hMJ4*cegC\_ZZp,Fh@mSM(8O0<Pl/itdqf_X5;WOpUTU,YtZ&1jsf6Kkc?V1+:144mpk(^?^"!S("M\J#sdlV&mB#lJ(VY5J7P"?Z8`#76#kZlSZ<JF@Le1IG)!*mUn-lV@.#ks7as?_UACKX1iAYSbfT1g3l1JWHQpm^NISGgNOV0[U&oTIegMt@*+u-KhR!D]riT)gRd!BQ^`,lhK?GJI8X9CeYisJ[6<k7h/QEmTMEh(g@aLjTc=MVrHpS`f-n83Y!3==U:/+[IQDn*(f&nbdoQej&=-_uh/FuTPuOdS6.A+/B=2U^20L@tWg@5)m6<b4n[tFlQFRsHJ"O@3e@.LsSG2J,PJ`T_\Jg@f6f3;3<VN1KIfAHFHFTR[m'.MU]2QgZRA,K$5)<^e[-TK/R&ofji)"<m%f#_efUjkf(f'f3;dHaV'lks^kP"#6)j$OtpGG:V5>.sBp4N]8+3mC3pgr'\qbp)C[Qj37P1AGal0O1"pIY&<V#X!/qLFH>TA"aUY7O>4-'hn_&V$eF2okT4s.NBKUB$o?WLlWX]`d.%j%CiNJsH2qpHPVN'2K-<%]*k9iJ]U`%dHEnlO2CppriKnl$-MNj@+L3r<e1cQbl53%khLk;5E[[puYf@KA*e%^[9$>RITfh3+B&JG@SCu"Og[Hpi-&untLlV8(I%I"3Bi[5@(>cG1u(/KW6\:>mg.coF`(bq:Me[`snbiDT?BeO,2ssqJ*_0g>hV-g0ACgglKdKedpB?lp5Jm>\eD7i,Bbl8/X]#(KK-AarB#LHa8O3]\ZQ`PrF"Mg9&M-J?h)":YqCU6[:P23R1*r=60_b><0/4GrqRHe!XZgNLp-Pb72V1D?V+eY#7Fd2iGhP/*Gla>^SIN>jlp&PX)BkY#irMq^)LdGaWl!ho;lt8_J`+qOaaB)I@BOqS+"Fh/=%3fLU0I4EV=#do)mZcf;"Z:K(Es4e,>*l9&km6NQsgkH?3K)nqsX`>S@/+'&[8,IZY>-afT/%gON,>PuqkSA-1i>iJrFGJ=(3%VJc:J(3et'47-HKQ!?5i\)A^"fPK%"ZpFp%K~>
-endstream
+98 0 obj
+[ 102 0 R 103 0 R ]
 endobj
-102 0 obj
-<<
-/F1 103 0 R
->>
-endobj
-103 0 obj
+99 0 obj
 <<
 /BaseFont /Helvetica
 /Encoding /WinAnsiEncoding
@@ -2107,13 +1942,249 @@ endobj
 /Type /Font
 >>
 endobj
+100 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+101 0 obj
+<<
+/BaseFont /Helvetica-BoldOblique
+/Encoding /WinAnsiEncoding
+/Name /F3
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+102 0 obj
+<<
+/Length 53
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+/Sh0 sh
+
+Q
+
+endstream
+endobj
+103 0 obj
+<<
+/Length 2801
+>>
+stream
+q
+0.0 0.0 595.276 841.89 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+0.682353 0.772549 0.839216 rg
+BT
+/F1-0 8 Tf
+9.6 TL
+ET
+BT
+1 0 0 1 68 45 Tm
+(FileAtlas Manual \174 New features \174 2026\05512\05529 \174 26) Tj
+T*
+ET
+q
+1 0 0 1 74 741.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 6 Tm
+/F1-0 24 Tf
+30 TL
+177.63 0 Td
+(FileAtlas) Tj
+T*
+-177.63 0 Td
+ET
+Q
+Q
+q
+1 0 0 1 74 719.89 cm
+Q
+q
+1 0 0 1 74 701.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 4 Tm
+/F2-0 14 Tf
+18 TL
+(New features) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 685.89 cm
+Q
+q
+1 0 0 1 74 671.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 2 Tm
+/F3-0 12 Tf
+14 TL
+(Filter sets for several folders) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 631.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 23 Tm
+/F1-0 11 Tf
+17 TL
+(Several filter sets can be active at once\054 such as a different one for each folder\056 They stay) Tj
+T*
+(on when you switch folders\056 Turn them on in the sidebar or under Settings \076 Filter Sets\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 587.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 23 Tm
+/F1-0 11 Tf
+17 TL
+(Only one filter set applies to each folder\054 and one for specific folders takes priority over one) Tj
+T*
+(for all folders\056 Turn on \223Restore active filters on launch\224 to keep them on after a restart\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 571.89 cm
+Q
+q
+1 0 0 1 74 557.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 2 Tm
+/F3-0 12 Tf
+14 TL
+(Back up and import settings) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 500.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 40 Tm
+/F1-0 11 Tf
+17 TL
+(Settings \076 Back Up Settings saves all settings to a file\054 including filter sets\054 rules\054 tags\054 and) Tj
+T*
+(saved locations\056 Your files\054 scans\054 backup history\054 and passwords are not included\056 The file) Tj
+T*
+(contains folder paths\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 456.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 23 Tm
+/F1-0 11 Tf
+17 TL
+(Importing replaces your current settings and cannot be undone\056 Saved locations are only) Tj
+T*
+(added\056 If a folder is missing\054 FileAtlas lists it afterwards\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 412.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 23 Tm
+/F1-0 11 Tf
+17 TL
+(You can also back up only your filter sets\056 To back up a single one\054 right\055click it\056 Importing) Tj
+T*
+(keeps your other filter sets\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 396.89 cm
+Q
+q
+1 0 0 1 74 382.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 2 Tm
+/F3-0 12 Tf
+14 TL
+(Unreachable locations) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 342.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 23 Tm
+/F1-0 11 Tf
+17 TL
+(If a drive or folder cannot be reached at launch\054 its location stays saved\056 It reappears when) Tj
+T*
+(FileAtlas finds it at a later launch\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 326.89 cm
+Q
+Q
+
+endstream
+endobj
 104 0 obj
 <<
 /Contents 105 0 R
-/MediaBox [ 0 0 595.276 841.89 ]
+/MediaBox [ 0 0 595.2756 841.8898 ]
 /Resources <<
-/Font 106 0 R
-/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+/Font 88 0 R
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+/Shading <<
+/Sh0 92 0 R
+>>
 >>
 /Rotate 0
 /Trans <<
@@ -2123,20 +2194,9 @@ endobj
 >>
 endobj
 105 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ]
-/Length 3400
->>
-stream
-Gatn(h/D>n'uf)/=3P.nfMg)i%/R>F2Oa[U;!bbHIA8+2Ag1*05.k$kIs_bUOucR/isff-)q1\Pjij7jh)Ug"U;28Yqu:+M`:s#cDa,_F[('HLAYg.9rtOqjDe,Q3OSH.];=#BCRP)H'-["o&[^Ul&qb!s(lTQ8P*Bmf>3/3+cK<p-cl8/VnKhq>l(eS49-4g\E@pneD#h2H^2X"CVFCC!T`gJOoTCc_Z%Uj+293)LA`lTFCga&)DIY]fj'CI*IQ:8+NJU.U-lCrl);Q1ir6!]Qh2AG2?3fcN%q)CfH@$Ghjo0t411)&0+`.7]1PeW;_q6_P$]FEniL*0JM\Od];,8>$#dqJ9,1`p@%Mh";-ECi`]NK\YIa@!RT`ipl!/ojf7"sV)V<<WG_fCP,`#.E9rW(Ld'>pbZ[8=,tp[1=DoFcdk&_UpVAA)#:!&f>?"YVB%R1lmkJ0G6aSCa!llO4.TfPmu0/@Xa2h^dq/'E`O+E1X@:&&eh@ZOq;V^MMBJKN3VqNRLh9+U^'g,&>_rF'1lj_jqqZ&g*1+*8T5s;(`Q<*gn$;(*/Q,aDpi*_kG(QZL0,6]>3@\>&fc`_euFhbno'm*-<[AlD*-qV85b+<f%N_tf_Ic:KLs`a8Vci^7pZ1hTI?@No/#`7<#865[SAl]k%A<[E9Mm&L?pZCKtX^A5X($1OtQ#njFn%K9MT'cV+WO!`=!ZA,a*:(dUPQ6OV^!]abXIJ$^j$Rm0*q='?%/96$hiPZZK[o;2de6mkZ983mrX02MI;BjI%HC&qh\l7?fu7Nbon%Qt)@i)2^C\Eblj](hBDL$p%m<Ca;.\A>>=s[`FDnfI.SIA%W4fhWKiD0Z1mK)1n<Dd4l^OZ#PKAg-8)XOD,+YU<(YN&KH["7d6+6brZn8Ca]K*PtskZ1K,PW'U+Ku-_nkp*(P*!-5iXU7\=Z\cAc7KWKWXY;X=Z!`>"f+A5!l1is6,PZ.4Pp8S)^u,<?O6CmC-e'D"<9&KQa+[^qP\s6g4'`?\Y.AFd]%OH/6qN3Y<AVNA&D@h`F36X6LQYrSE>:lMYJ]2E/Dl5:)/(rq-lnhZC:#bu4`YMeKc9T]WiPbDj([kcDX67<1HDO>W.T&@shZ:1rp`6?Wo#<4P]Csf7n)aI2@B]dsA>JZWOb`Cu7bVA%Bb04'0:N0to)3tBLA'2k`E+h]Y`^hSOnN!3)d#>7ta.d%_lZf-k:HE$./3,pQ%[8DcBN@sDk,0%%%a>hPF=_8:4<I.:BZA\uA'm3pErsa_).eS`-1_`l&0%'(G3E"LE1'ia)b`"NKJkMoFTMZ^,f;c;1i8X`Ndrh'%c*#a'WXKH>]r)Q'k9!?-P.5O1%o9]N6@IU5]@PefqV\)TubH=i%Rj18$cZ67Rgk)0ZY<KMCgSI-P.5O8bQguZ>Y<R&B,?1F=Yq0GqgMZ@@1MkC,D"C4sps^L*?8(=KKjDS4II`abqcn/2h*f:*_k/PO-]%fTbVB,10hdA<2`sf9\pX__B.Q%?&[QWtX;+7N?dI/'_aS:1QDQ@ulqp\W"jk9F,\Zd'D_="%EKJ8Oh0[7POF+-P@Pga.Zf/7E4@UU;K`4=/0'k3`A'`d:!pSJ9JnEge&K;LuNq[`B,k?]gQgA`]0VsnNPuQ'%(,*j+):V-g1D^914PHPYj?d"j["86uZ6T);@pkQ16kki38.q.]:M)##7RAAX$%Pd6;/GLucQ0IUS4b"iJSQOW]i(f'$4&aB43cE*26^TOeEYj)Yj\@2\0_Q6iP)m79nUUE%[ejPJ*+#)#R.kZHPr1`shi0ZnV[HH:B81Hb(\7W^*lqg9``s5FAQ\R2&lQ[\_h$=]`R'Jag8i+&eeapYg!9p<S?/B%KVr8ktF?+i>&bJR]+rNG5[]/G!13m;_RLW,U$3r%_.rI6Lgd\^9-J+&]bZ2.(!hrRR1^R,n.d%aK4"tEg:0+5qWS[p3W3!m0=]0S+0g-\qXL.cb7S?\H(pTmSQEs",j(Q4dNPo1LmiJsL_krp1QGJ<_:ViA2S);"';0(?FA8`r0D&f/K7(D2pqkO0K%:Abo0-L!F0[kcj-Mr.8knPgTjg\hpc2G<CsA(;RbD'MYhPk)AdfB'o]'"_m3f%WXHhRXGolf42]mb2"Xij]`<<Rjj/la;!$1*4AWrtY5+oJ#r`;]MDZZ,VMX*/1p<mM=IZKR?WeGg\lJQbo#J%aA7fmcOu+Z+m%]@Cje:lfd'sNtWORZ4HcT<6+u5R"U/Jh^`ebh*ek?T/Pg1-l1S1\ls3Egku&E?/\;cFGk9A2N[b/;g#*X4-^?<F1&Y"oGhDEfCeZlGeuW6:fYaZ.-O"a#$Ci/_dfb/2e_@?W#:K1Q"J>9CYW4"B'27%&uPPRK4ZgG=.2-,jAT-KSaV5'=;^YC7PgsR-2HN,>Luu,kd0+3b'e\g&BefgT%:rBWE-St\Z*M9-7H>ORiX]Mp8*fRW/LWJn?kmdVh\o42n\+CLMr7_#L=M1SoZ3GZMbD[(G+88Nh1pg52RJ#0Y`dP8:A5?JgEM9$'VSIk'N(uYb1<Or9*6mN<QK8iLpm,Ze/=u<(rfcjm%XGfugb'pS_)mdo[0Xpp>:GQ=+_nB%W^onbEK(di54iX)N42eYp<rWbG,f\i_ip3iYKP4UTsp].lG9\#6YK<;Yj);8"M:>h:)SN8'WA[Z`5Ordn\Kn*!?1mdp*,>9C%Z[Qa?Z\dO\3^Cqr&@EeHQR?>$a`-Wn7mMA[lF0"b<LRQr"+q@2c^2;Tq&Sq2ImH[bX*C^sdVk;i%Bnmq2D!G$NI_'nXOl/30HOHMj8NXr836m;&H[oTWLT3K<YfUj&O266sWd=:u0\G!WRbmA#03D41HC[]rmdgmfl>*S5FmjIu(TaVX^!7oTN;6eTWZJguEUb;<<_ZdrGPg[9Y!*r]McK_rXZ2hOh9U7%7mRY#N_Gf`>W/M)!sEN`EO&W[@ZB9>ell)G@]luJcKFn(cJME?.jn:c.G8fspgko/(L!<eo%NN!f\;tg"\ID)d??9?kNes$n_3DuBSLn9G,N(g-=L?,pBi@3q.t8ZfuqE.]Rra^%]FL2EnOL$'rp0In]S':K"G7W<0_7Oe@JekkNmBLYO8j0>?5U_'8Ll9gU"Yq2ot[sH5_9V4680!($Z!^(CkNR$IM$!)iun"Zp;W;>9IF&$Zs*j*URNk/n)?;2s=qY/Wd5PaEM3HqE&*u(<1a*dF"O;d&6/R"B#Jp:_2(pnt:#pb&so:a7o%OpuT1kDAT5=J/t,Bf(5ujVEe;S^3KiB:L1bk$E,e2Ig[Fmf`Z`%O$B0V`'8]?DfaR>-h]irReeGd?=^&]H@0GrcYE"?_[TZ21V3)L9o'H%R&\_7$60YqOLhk^?+OqGeZsU7&E<`aZ0(n!s.rpHnR',g14Ic-p3/s<6SFF+$k6"fr!t-G;BP~>
-endstream
+[ 109 0 R 110 0 R ]
 endobj
 106 0 obj
-<<
-/F1 107 0 R
->>
-endobj
-107 0 obj
 <<
 /BaseFont /Helvetica
 /Encoding /WinAnsiEncoding
@@ -2145,122 +2205,378 @@ endobj
 /Type /Font
 >>
 endobj
+107 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+108 0 obj
+<<
+/BaseFont /Helvetica-BoldOblique
+/Encoding /WinAnsiEncoding
+/Name /F3
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+109 0 obj
+<<
+/Length 53
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+/Sh0 sh
+
+Q
+
+endstream
+endobj
+110 0 obj
+<<
+/Length 2970
+>>
+stream
+q
+0.0 0.0 595.276 841.89 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-1 12 Tf
+14.4 TL
+ET
+0.682353 0.772549 0.839216 rg
+BT
+/F1-1 8 Tf
+9.6 TL
+ET
+BT
+1 0 0 1 68 45 Tm
+(FileAtlas Manual \174 AI agents \050MCP\051 \174 2026\05512\05529 \174 27) Tj
+T*
+ET
+q
+1 0 0 1 74 741.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 6 Tm
+/F1-1 24 Tf
+30 TL
+177.63 0 Td
+(FileAtlas) Tj
+T*
+-177.63 0 Td
+ET
+Q
+Q
+q
+1 0 0 1 74 719.89 cm
+Q
+q
+1 0 0 1 74 701.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 4 Tm
+/F2-1 14 Tf
+18 TL
+(AI agents \050MCP\051) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 685.89 cm
+Q
+q
+1 0 0 1 74 671.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 2 Tm
+/F3-1 12 Tf
+14 TL
+(Ask about your scans) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 614.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 40 Tm
+/F1-1 11 Tf
+17 TL
+(Claude\054 Codex\054 Antigravity\054 and other AI apps can answer questions about your saved) Tj
+T*
+(scans\054 such as\072 Which files are duplicates\077 What takes up the most space\077 What has) Tj
+T*
+(changed since the previous scan\077) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 587.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 6 Tm
+/F1-1 11 Tf
+17 TL
+(Access is read\055only\056 AI apps cannot use it to delete\054 move\054 or change files\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 571.89 cm
+Q
+q
+1 0 0 1 74 557.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 2 Tm
+/F3-1 12 Tf
+14 TL
+(Set it up) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 500.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 40 Tm
+/F1-1 11 Tf
+17 TL
+(Put FileAtlas in the Applications folder and scan at least one folder\056 Then open Settings \076 AI) Tj
+T*
+(Agents \050MCP\051 and copy the command for your AI app\056 Paste it into Terminal\054 press Return\054) Tj
+T*
+(and restart the AI app\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 456.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 23 Tm
+/F1-1 11 Tf
+17 TL
+(For Claude Desktop and other apps\054 copy the entry for the configuration file there\056 FileAtlas) Tj
+T*
+(does not need to be open when you ask\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 440.89 cm
+Q
+q
+1 0 0 1 74 426.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 2 Tm
+/F3-1 12 Tf
+14 TL
+(Good to know) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 369.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 40 Tm
+/F1-1 11 Tf
+17 TL
+(Answers show the state of the last scan\056 Questions about changes need two scans of the) Tj
+T*
+(same folder\056 DMG\054 ZIP\054 and PKG files\054 apps\054 and Office files only appear as possible) Tj
+T*
+(duplicates because their contents are not compared\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 353.89 cm
+Q
+q
+1 0 0 1 74 339.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 2 Tm
+/F3-1 12 Tf
+14 TL
+(Privacy) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 299.89 cm
+q
+0.831373 0.894118 0.937255 rg
+BT
+1 0 0 1 0 23 Tm
+/F1-1 11 Tf
+17 TL
+-0.084667 Tw
+(File and folder names\054 paths\054 sizes\054 and dates in the answers go to the AI app and\054 for cloud) Tj
+T*
+0 Tw
+(services\054 to its provider\056 The contents of your files are not read\056) Tj
+T*
+ET
+Q
+Q
+q
+1 0 0 1 74 283.89 cm
+Q
+Q
+
+endstream
+endobj
 xref
-0 108
+0 111
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
-0000000293 00000 n 
-0000000632 00000 n 
-0000002544 00000 n 
-0000002575 00000 n 
-0000002682 00000 n 
-0000034252 00000 n 
-0000205756 00000 n 
-0000206049 00000 n 
-0000206442 00000 n 
-0000586291 00000 n 
-0000586585 00000 n 
-0000586978 00000 n 
-0001103072 00000 n 
-0001103366 00000 n 
-0001103759 00000 n 
-0001698246 00000 n 
-0001698540 00000 n 
-0001698933 00000 n 
-0002249577 00000 n 
-0002249871 00000 n 
-0002250264 00000 n 
-0002792564 00000 n 
-0002792858 00000 n 
-0002793251 00000 n 
-0003306485 00000 n 
-0003306779 00000 n 
-0003307172 00000 n 
-0003799795 00000 n 
-0003800089 00000 n 
-0003800482 00000 n 
-0004657122 00000 n 
-0004657416 00000 n 
-0004657810 00000 n 
-0004897962 00000 n 
-0004898256 00000 n 
-0004898650 00000 n 
-0005428315 00000 n 
-0005428609 00000 n 
-0005429003 00000 n 
-0005865913 00000 n 
-0005866207 00000 n 
-0005866601 00000 n 
-0006495224 00000 n 
-0006495518 00000 n 
-0006495912 00000 n 
-0006918705 00000 n 
-0006918999 00000 n 
-0006919393 00000 n 
-0007305213 00000 n 
-0007305507 00000 n 
-0007305901 00000 n 
-0007784836 00000 n 
-0007785130 00000 n 
-0007785524 00000 n 
-0008275432 00000 n 
-0008275726 00000 n 
-0008276120 00000 n 
-0008697545 00000 n 
-0008697839 00000 n 
-0008698233 00000 n 
-0009229026 00000 n 
-0009229320 00000 n 
-0009229714 00000 n 
-0009779324 00000 n 
-0009779618 00000 n 
-0009779784 00000 n 
-0010429463 00000 n 
-0010429700 00000 n 
-0010432098 00000 n 
-0010432153 00000 n 
-0010432261 00000 n 
-0010432374 00000 n 
-0010432490 00000 n 
-0010432692 00000 n 
-0010434031 00000 n 
-0010434075 00000 n 
-0010434183 00000 n 
-0010434296 00000 n 
-0010434525 00000 n 
-0010435582 00000 n 
-0010435626 00000 n 
-0010435734 00000 n 
-0010435847 00000 n 
-0010435980 00000 n 
-0010436101 00000 n 
-0010436230 00000 n 
-0010436359 00000 n 
-0010436588 00000 n 
-0010437557 00000 n 
-0010437612 00000 n 
-0010437720 00000 n 
-0010437833 00000 n 
-0010437953 00000 n 
-0010438086 00000 n 
-0010438207 00000 n 
-0010438336 00000 n 
-0010438465 00000 n 
-0010438505 00000 n 
-0010438707 00000 n 
-0010441640 00000 n 
-0010441675 00000 n 
-0010441784 00000 n 
-0010441986 00000 n 
-0010445480 00000 n 
-0010445515 00000 n 
+0000000306 00000 n 
+0000000645 00000 n 
+0000002557 00000 n 
+0000002588 00000 n 
+0000002695 00000 n 
+0000034265 00000 n 
+0000205769 00000 n 
+0000206062 00000 n 
+0000206455 00000 n 
+0000586304 00000 n 
+0000586598 00000 n 
+0000586991 00000 n 
+0001103085 00000 n 
+0001103379 00000 n 
+0001103772 00000 n 
+0001698259 00000 n 
+0001698553 00000 n 
+0001698946 00000 n 
+0002249590 00000 n 
+0002249884 00000 n 
+0002250277 00000 n 
+0002792577 00000 n 
+0002792871 00000 n 
+0002793264 00000 n 
+0003306498 00000 n 
+0003306792 00000 n 
+0003307185 00000 n 
+0003799808 00000 n 
+0003800102 00000 n 
+0003800495 00000 n 
+0004657135 00000 n 
+0004657429 00000 n 
+0004657823 00000 n 
+0004897975 00000 n 
+0004898269 00000 n 
+0004898663 00000 n 
+0005428328 00000 n 
+0005428622 00000 n 
+0005429016 00000 n 
+0005865926 00000 n 
+0005866220 00000 n 
+0005866614 00000 n 
+0006495237 00000 n 
+0006495531 00000 n 
+0006495925 00000 n 
+0006918718 00000 n 
+0006919012 00000 n 
+0006919406 00000 n 
+0007305226 00000 n 
+0007305520 00000 n 
+0007305914 00000 n 
+0007784849 00000 n 
+0007785143 00000 n 
+0007785537 00000 n 
+0008275445 00000 n 
+0008275739 00000 n 
+0008276133 00000 n 
+0008697558 00000 n 
+0008697852 00000 n 
+0008698246 00000 n 
+0009229039 00000 n 
+0009229333 00000 n 
+0009229727 00000 n 
+0009779337 00000 n 
+0009779631 00000 n 
+0009779797 00000 n 
+0010429476 00000 n 
+0010429675 00000 n 
+0010432607 00000 n 
+0010432640 00000 n 
+0010432748 00000 n 
+0010432947 00000 n 
+0010436440 00000 n 
+0010436473 00000 n 
+0010436581 00000 n 
+0010436810 00000 n 
+0010437867 00000 n 
+0010437911 00000 n 
+0010438019 00000 n 
+0010438132 00000 n 
+0010438265 00000 n 
+0010438386 00000 n 
+0010438515 00000 n 
+0010438644 00000 n 
+0010438873 00000 n 
+0010439842 00000 n 
+0010439980 00000 n 
+0010440088 00000 n 
+0010440201 00000 n 
+0010440321 00000 n 
+0010440454 00000 n 
+0010440575 00000 n 
+0010440704 00000 n 
+0010440833 00000 n 
+0010440873 00000 n 
+0010441102 00000 n 
+0010441138 00000 n 
+0010441246 00000 n 
+0010441360 00000 n 
+0010441481 00000 n 
+0010441586 00000 n 
+0010444441 00000 n 
+0010444672 00000 n 
+0010444709 00000 n 
+0010444818 00000 n 
+0010444932 00000 n 
+0010445053 00000 n 
+0010445158 00000 n 
 trailer
 <<
-/Size 108
+/Size 111
 /Root 1 0 R
-/Info 99 0 R
+/Info 96 0 R
 >>
 startxref
-10445624
+10448182
 %%EOF

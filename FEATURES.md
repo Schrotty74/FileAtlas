@@ -12,6 +12,7 @@ This page lists the stable features in detail. For installation and everyday use
 - Offers a compact list view and a table view, QuickLook with the Space bar, and an inline detail preview.
 - Searches names, extensions, and sizes, including queries such as `> 10 MB` and `< 500 KB`.
 - Saves include/exclude filter sets, supports ignored folders, bundle recognition, extension whitelists, and subfolder expansion without blocking the interface.
+- Keeps several filter sets active at once, such as a different one for each folder. Only one applies to each folder, and a filter set for specific folders takes priority over one for all folders.
 - Provides manually managed quick access to the five most recently scanned folders.
 
 ## Analysis and comparison
@@ -29,7 +30,7 @@ This page lists the stable features in detail. For installation and everyday use
 - Provides rules for file type, minimum size, and file age, with scan-time notifications and an optional addition to the cleanup queue.
 - Uses a reviewable cleanup queue; selected items move to the macOS Trash only after confirmation.
 - Renames batches safely with a preview, prefix, suffix, optional sequential numbering, collision checks, and explicit confirmation.
-- Shows unavailable saved locations when a drive or folder cannot currently be reached.
+- Shows unavailable saved locations when a drive or folder cannot currently be reached. Locations missing at launch stay saved and reappear when FileAtlas finds them at a later launch.
 
 ## Backups and restore
 
@@ -48,6 +49,15 @@ This page lists the stable features in detail. For installation and everyday use
 - Provides optional tooltips, a Reduce Motion preference that respects macOS accessibility settings, and an optional scan on app launch.
 - Uses the system language by default and offers English and German. The DACH language rule selects German for `de_AT`, `de_DE`, and `de_CH`.
 - Includes a Settings window with sidebar navigation, appearance controls, cache clearing, generic-icon fallback, and an Info & Contact section.
+- Backs up all settings to a JSON file and imports them again. The file contains folder paths, but no files, scans, backup history, or passwords.
+- Backs up all filter sets or a single one separately. Importing them keeps your other filter sets.
+
+## AI agents (MCP)
+
+- Includes an MCP server that lets Claude, Codex, Antigravity, and other AI apps answer questions about saved scans: scanned folders, duplicates, storage use, and changes between two scans.
+- Allows read-only access. macOS blocks the server from writing files, using the network, or starting other programs.
+- Copies finished setup commands from **Settings → AI Agents (MCP)**. FileAtlas does not change the settings of other apps and does not need to be open when you ask.
+- Passes file and folder names, paths, sizes, and dates to the AI app you use and, for cloud services, to its provider. File contents are not read. See the [MCP guide](MCP.md) for setup and examples.
 
 ## Privacy and safety
 
@@ -55,6 +65,6 @@ This page lists the stable features in detail. For installation and everyday use
 - Stores scan data and preferences locally on the Mac.
 - Optional startup update checks can be enabled for Final-only or Beta-and-Final GitHub Releases; a visible in-app notice opens an available release only after a click.
 - When a filter set is active, location rows show matching files out of the complete indexed total and identify the applied filter.
-- Restore last cached folders immediately shows the most recently saved local index on launch without an automatic rescan. Filter Sets can optionally restore the last active set after relaunch.
+- Restore last cached folders immediately shows the most recently saved local index on launch without an automatic rescan. Active filter sets can optionally be restored after relaunch too.
 - Shows first-launch help only when no saved locations, recents, or indexed entries exist. Its AI-help buttons copy a fixed, data-minimal prompt with a public manual link and open the selected service only after a click; local file data is never sent automatically.
 - Does not publish or require private data, API keys, certificates, accounts, analytics, or cloud sync.

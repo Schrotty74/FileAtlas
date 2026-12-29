@@ -12,6 +12,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Bietet eine kompakte Listenansicht und eine Tabellenansicht, QuickLook mit der Leertaste sowie eine Inline-Vorschau im Detailbereich.
 - Durchsucht Namen, Endungen und Größen, einschließlich Abfragen wie `> 10 MB` und `< 500 KB`.
 - Speichert Filter mit Ein- und Ausschlusslisten und unterstützt ignorierte Ordner, Bundle-Erkennung, Endungs-Whitelists und Unterordneranzeige ohne die Oberfläche zu blockieren.
+- Hält mehrere Filtersets gleichzeitig aktiv, zum Beispiel für jeden Ordner ein eigenes. Pro Ordner wirkt immer nur eines: Ein Filterset für bestimmte Ordner hat Vorrang vor einem für alle Ordner.
 - Bietet einen manuell verwalteten Schnellzugriff auf die fünf zuletzt gescannten Ordner.
 
 ## Analyse und Vergleich
@@ -29,7 +30,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Bietet Regeln für Dateityp, Mindestgröße und Dateialter mit Benachrichtigungen beim Scan und optionaler Aufnahme in die Aufräumwarteschlange.
 - Verwendet eine prüfbare Aufräumwarteschlange; ausgewählte Elemente werden erst nach Bestätigung in den macOS-Papierkorb verschoben.
 - Benennt Stapel sicher mit Vorschau, Präfix, Suffix, optionaler fortlaufender Nummerierung, Kollisionsprüfung und ausdrücklicher Bestätigung um.
-- Kennzeichnet gespeicherte Orte als nicht verfügbar, wenn ein Laufwerk oder Ordner momentan nicht erreichbar ist.
+- Kennzeichnet gespeicherte Orte als nicht verfügbar, wenn ein Laufwerk oder Ordner momentan nicht erreichbar ist. Orte, die beim Start fehlen, bleiben gespeichert und erscheinen wieder, wenn FileAtlas sie bei einem späteren Start findet.
 
 ## Backups und Wiederherstellung
 
@@ -48,6 +49,15 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Bietet optionale Tooltips, eine Reduce-Motion-Einstellung mit Beachtung der macOS-Bedienungshilfen und optionales Scannen beim App-Start.
 - Verwendet standardmäßig die Systemsprache und bietet Deutsch und Englisch. Die DACH-Sprachregel wählt Deutsch für `de_AT`, `de_DE` und `de_CH`.
 - Enthält ein Einstellungsfenster mit Seitenleistennavigation, Darstellungsoptionen, Cache-Leerung, Umschalter für generische Icons sowie einem Info-&-Kontakt-Bereich.
+- Sichert alle Einstellungen in einer JSON-Datei und importiert sie wieder. Dateien, Scans, Backup-Verlauf und Passwörter sind nicht enthalten, Ordnerpfade schon.
+- Sichert alle oder einzelne Filtersets getrennt. Beim Import bleiben die anderen Filtersets erhalten.
+
+## KI-Agenten (MCP)
+
+- Enthält einen MCP-Server, über den Claude, Codex, Antigravity und andere KI-Apps Fragen zu gespeicherten Scans beantworten: gescannte Ordner, Duplikate, Speicherbelegung und Änderungen zwischen zwei Scans.
+- Erlaubt nur Lesezugriff. macOS sperrt dem Server das Schreiben von Dateien, den Netzwerkzugriff und den Start anderer Programme.
+- Kopiert die fertigen Einrichtungsbefehle unter **Einstellungen → KI-Agenten (MCP)**. FileAtlas ändert die Einstellungen anderer Apps nicht und muss bei einer Abfrage nicht geöffnet sein.
+- Gibt Datei- und Ordnernamen, Pfade, Größen und Datumsangaben an die verwendete KI-App weiter, bei Cloud-Diensten auch an deren Anbieter. Dateiinhalte werden nicht gelesen. Einrichtung und Beispiele stehen in der [MCP-Anleitung](MCP.de.md).
 
 ## Datenschutz und Sicherheit
 
@@ -55,6 +65,6 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Speichert Scan-Daten und Einstellungen lokal auf dem Mac.
 - Die optionale Startpruefung kann fuer nur Final oder Beta und Final aktiviert werden; ein sichtbarer Hinweis oeffnet ein gefundenes Release erst nach einem Klick.
 - Bei aktivem Filterset zeigen Ortszeilen die passenden Dateien aus der gesamten Indexanzahl und nennen den angewendeten Filter.
-- „Zuletzt zwischengespeicherte Ordner wiederherstellen“ zeigt beim Start sofort den zuletzt gespeicherten lokalen Index ohne automatischen erneuten Scan. Filtersets können optional das zuletzt aktive Set nach einem Neustart wiederherstellen.
+- „Zuletzt zwischengespeicherte Ordner wiederherstellen“ zeigt beim Start sofort den zuletzt gespeicherten lokalen Index ohne automatischen erneuten Scan. Aktive Filtersets lassen sich nach einem Neustart auf Wunsch ebenfalls wiederherstellen.
 - Zeigt Erststart-Hilfe nur ohne gespeicherte Orte, zuletzt verwendete Orte und indizierte Einträge. Die KI-Hilfe kopiert eine feste, datensparsame Frage mit einem öffentlichen Handbuch-Link und öffnet den gewählten Dienst erst nach einem Klick; lokale Dateidaten werden nie automatisch übertragen.
 - Veröffentlicht und benötigt keine privaten Daten, API-Keys, Zertifikate, Konten, Analysedienste oder Cloud-Synchronisation.
