@@ -34,6 +34,8 @@ Solange FileAtlas noch keine gespeicherten Orte oder indizierten Eintraege hat, 
 
 Siehe die vollständige, gruppierte [Funktionsübersicht](FEATURES.de.md).
 
+🤖 **[FileAtlas mit KI-Agenten nutzen (MCP)](MCP.de.md)** – Claude, Codex, Antigravity und andere KI-Apps nur lesend nach deinen Scans fragen.
+
 ## Voraussetzungen
 
 - macOS 26.5+
