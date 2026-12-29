@@ -1,9 +1,0 @@
-.DS_Store
-._*
-.build/
-.env
-.env.*
-*.key
-*.pem
-*.p12
-*.p8

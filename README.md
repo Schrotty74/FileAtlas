@@ -38,8 +38,6 @@ When FileAtlas has no saved locations or indexed entries yet, a start screen off
 
 See the complete, grouped [feature overview](FEATURES.md).
 
-🤖 **[Use FileAtlas with AI agents (MCP)](MCP/README.md)** – ask Claude, Codex, Antigravity, and other AI apps about your scans, read-only.
-
 ## Requirements
 
 - macOS 26.5+
