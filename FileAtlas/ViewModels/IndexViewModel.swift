@@ -55,6 +55,8 @@ final class IndexViewModel {
 
     private(set) var entries: [FileEntry] = [] {
         didSet {
+            // Gleiche Dateianzahl heißt nicht gleicher Inhalt.
+            if !cachedLocationStats.isEmpty { cachedLocationStats = [:] }
             guard !isUpdatingSelectionEntries else { return }
             recomputeDisplayedEntries()
         }
@@ -350,7 +352,7 @@ final class IndexViewModel {
     private var autoScanLaunchTask: Task<Void, Never>? = nil
     private var didStartAutoScanOnLaunch = false
     private var didScheduleUpdateCheckOnLaunch = false
-    private var folderMonitor: FolderChangeMonitor? = nil
+    private(set) var folderMonitor: FolderChangeMonitor? = nil
     private var pendingAutoRescanTask: Task<Void, Never>? = nil
     private var suppressAutoRescanUntil: Date? = nil
 
@@ -491,7 +493,11 @@ final class IndexViewModel {
                 return
             }
             let releaseURL = release.htmlURL.flatMap(URL.init(string:)) ?? Self.latestReleaseWebURL
-            let updateAvailable = updateCachedRelease(tag: release.tagName, releaseURL: releaseURL)
+            let updateAvailable = updateCachedRelease(
+                tag: release.tagName,
+                releaseURL: releaseURL,
+                includingDismissed: force
+            )
             if force, !updateAvailable {
                 updateCheckStatusMessage = NSLocalizedString("FileAtlas is up to date.", comment: "Manual update check success status message when no update is available.")
             }
@@ -534,8 +540,9 @@ final class IndexViewModel {
         }
     }
 
+    /// Ein ausgeblendetes Update erscheint nur bei der Suche von Hand wieder.
     @discardableResult
-    private func updateCachedRelease(tag: String, releaseURL: URL) -> Bool {
+    func updateCachedRelease(tag: String, releaseURL: URL, includingDismissed: Bool = false) -> Bool {
         let defaults = UserDefaults.standard
         defaults.set(Date(), forKey: Self.updateLastCheckKey)
         defaults.set(tag, forKey: Self.updateLatestTagKey)
@@ -544,7 +551,9 @@ final class IndexViewModel {
 
         let updateAvailable = Self.isVersion(tag, newerThan: Self.currentAppVersion())
         if updateAvailable {
-            availableUpdate = isUpdateDismissed(tag) ? nil : AvailableUpdate(versionTag: tag, releaseURL: releaseURL)
+            availableUpdate = includingDismissed || !isUpdateDismissed(tag)
+                ? AvailableUpdate(versionTag: tag, releaseURL: releaseURL)
+                : nil
             updateCheckStatusMessage = nil
             return true
         } else {
@@ -812,6 +821,8 @@ final class IndexViewModel {
         persistCachedRootPathsForAutoScan()
         removeRecentScanRoot(url)
         savedLocationStore.remove(url)
+        // Der entfernte Ordner darf keinen Neuscan der übrigen mehr auslösen.
+        if folderMonitor != nil { restartFolderMonitor() }
     }
 
     func locationStats(for root: URL) -> LocationStats? {
@@ -1332,7 +1343,7 @@ final class IndexViewModel {
                 }
 
                 await MainActor.run { [weak self] in
-                    guard let self, self.isScanning else { return }
+                    guard let self, self.isScanning, !Task.isCancelled else { return }
                     self.currentScanPath = latestPath
                     self.scanProgressCount = latestCount
                     if !entriesToPublish.isEmpty {
@@ -1386,7 +1397,8 @@ final class IndexViewModel {
             guard !Task.isCancelled else { return }
 
             await MainActor.run { [weak self] in
-                guard let self else { return }
+                // Der Abbruch kann erfolgen, während dieser Block auf den Main Actor wartet.
+                guard let self, !Task.isCancelled else { return }
                 self.entries = marked
                 self.scanProgressCount = marked.count
                 if !pendingFailures.isEmpty {
@@ -2033,7 +2045,12 @@ nonisolated struct SizeQuery: Sendable {
         default:   multiplier = 1
         }
 
-        return SizeQuery(op: opStr == ">" ? .greater : .less, bytes: Int64(value * multiplier))
+        // Zu große Eingaben begrenzen, sonst bricht die Umwandlung in Int64 die App ab.
+        let bytes = value * multiplier
+        return SizeQuery(
+            op: opStr == ">" ? .greater : .less,
+            bytes: bytes < Double(Int64.max) ? Int64(bytes) : .max
+        )
     }
 }
 
@@ -2052,7 +2069,7 @@ private extension Array where Element == FileTag {
 }
 
 final class FolderChangeMonitor {
-    private let roots: [URL]
+    let roots: [URL]
     private let onChange: @MainActor () -> Void
     private var stream: FSEventStreamRef?
     private let queue = DispatchQueue(label: "FileAtlas.FolderChangeMonitor")
