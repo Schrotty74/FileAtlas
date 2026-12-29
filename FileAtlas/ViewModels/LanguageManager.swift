@@ -34,6 +34,11 @@ final class LanguageManager {
         }
     }
 
+    /// Wählt den Text passend zur angewandten Sprache.
+    func text(_ german: String, _ english: String) -> String {
+        effectiveLanguage == .de ? german : english
+    }
+
     /// Locale, das die Views über `\.locale` erhalten.
     var locale: Locale {
         Locale(identifier: effectiveLanguage == .de ? "de" : "en")
