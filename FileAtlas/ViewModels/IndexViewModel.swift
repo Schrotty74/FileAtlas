@@ -90,6 +90,13 @@ final class IndexViewModel {
     var autoScanOnLaunchMode: AutoScanOnLaunchMode {
         didSet { UserDefaults.standard.set(autoScanOnLaunchMode.rawValue, forKey: Self.autoScanOnLaunchModeKey) }
     }
+    /// Standard aus: Gescannt wird nur auf Wunsch oder beim Start.
+    var rescansOnFolderChange: Bool {
+        didSet {
+            UserDefaults.standard.set(rescansOnFolderChange, forKey: Self.rescansOnFolderChangeKey)
+            restartFolderMonitor()
+        }
+    }
     /// Standard: Duplikate nur innerhalb desselben gespeicherten Orts vergleichen.
     var compareDuplicatesAcrossLocations: Bool {
         didSet { UserDefaults.standard.set(compareDuplicatesAcrossLocations, forKey: Self.compareDuplicatesAcrossLocationsKey) }
@@ -183,6 +190,7 @@ final class IndexViewModel {
     private static let rowDensityKey = "FileAtlas.rowDensity"
     private static let iconDisplayModeKey = "FileAtlas.iconDisplayMode"
     private static let autoScanOnLaunchModeKey = "FileAtlas.autoScanOnLaunchMode"
+    private static let rescansOnFolderChangeKey = "FileAtlas.rescansOnFolderChange"
     private static let compareDuplicatesAcrossLocationsKey = "FileAtlas.compareDuplicatesAcrossLocations"
     private static let cachedRootPathsOnQuitKey = "FileAtlas.cachedRootPathsOnQuit"
     private static let recentScanRootsKey = "FileAtlas.recentScanRoots"
@@ -331,6 +339,7 @@ final class IndexViewModel {
             .flatMap(IconDisplayMode.init(rawValue:)) ?? .real
         self.autoScanOnLaunchMode = defaults.string(forKey: Self.autoScanOnLaunchModeKey)
             .flatMap(AutoScanOnLaunchMode.init(rawValue:)) ?? .off
+        self.rescansOnFolderChange = defaults.bool(forKey: Self.rescansOnFolderChangeKey)
         self.compareDuplicatesAcrossLocations = defaults.bool(forKey: Self.compareDuplicatesAcrossLocationsKey)
         self.automaticUpdateChecksEnabled = defaults.object(forKey: Self.automaticUpdateChecksEnabledKey) as? Bool ?? true
         self.updateReleaseChannel = defaults.string(forKey: Self.updateReleaseChannelKey)
@@ -1273,6 +1282,12 @@ final class IndexViewModel {
     private func restartFolderMonitor() {
         folderMonitor?.stop()
         folderMonitor = nil
+        guard rescansOnFolderChange else {
+            pendingAutoRescanTask?.cancel()
+            pendingAutoRescanTask = nil
+            lastAutoRescanMessage = nil
+            return
+        }
         guard !scanRoots.isEmpty else { return }
         folderMonitor = FolderChangeMonitor(roots: scanRoots) { [weak self] in
             Task { @MainActor [weak self] in

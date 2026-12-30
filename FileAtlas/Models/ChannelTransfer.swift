@@ -68,6 +68,7 @@ nonisolated struct ChannelTransfer: Sendable {
         static let reduceMotion = "FileAtlas.reduceMotion"
         static let showTooltips = "FileAtlas.showTooltips"
         static let autoScanOnLaunchMode = "FileAtlas.autoScanOnLaunchMode"
+        static let rescansOnFolderChange = "FileAtlas.rescansOnFolderChange"
         static let compareDuplicates = "FileAtlas.compareDuplicatesAcrossLocations"
         static let restoreActiveFilter = "FileAtlas.restoreActiveFilterOnLaunch"
         static let automaticUpdateChecks = "FileAtlas.automaticUpdateChecksEnabled"
@@ -120,6 +121,7 @@ nonisolated struct ChannelTransfer: Sendable {
                 reduceMotion: bool(Key.reduceMotion),
                 showTooltips: bool(Key.showTooltips),
                 autoScanOnLaunchMode: defaults.string(forKey: Key.autoScanOnLaunchMode),
+                rescansOnFolderChange: bool(Key.rescansOnFolderChange),
                 compareDuplicatesAcrossLocations: bool(Key.compareDuplicates),
                 restoreActiveFilterOnLaunch: bool(Key.restoreActiveFilter),
                 automaticUpdateChecksEnabled: bool(Key.automaticUpdateChecks),

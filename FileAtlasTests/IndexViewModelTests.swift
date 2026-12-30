@@ -37,6 +37,8 @@ struct IndexViewModelTests {
             try? FileManager.default.removeItem(at: removed)
         }
         let vm = IndexViewModel()
+        vm.rescansOnFolderChange = true
+        defer { UserDefaults.standard.removeObject(forKey: "FileAtlas.rescansOnFolderChange") }
         vm.scanRoots = [kept, removed]
         try await scan(kept, with: vm)
         #expect(vm.folderMonitor?.roots == [kept, removed])
@@ -131,6 +133,29 @@ struct IndexViewModelTests {
         vm.startScan()
         try await finishScan(vm)
         #expect(vm.displayedEntries.count == 2)
+    }
+
+    @Test
+    func foldersAreOnlyWatchedWhenTheSettingIsOn() async throws {
+        let key = "FileAtlas.rescansOnFolderChange"
+        UserDefaults.standard.removeObject(forKey: key)
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data(count: 1).write(to: root.appendingPathComponent("a.bin"))
+        let vm = IndexViewModel()
+        #expect(!vm.rescansOnFolderChange)
+        vm.scanRoots = [root]
+        vm.startScan()
+        try await finishScan(vm)
+        #expect(vm.folderMonitor == nil)
+
+        vm.rescansOnFolderChange = true
+        #expect(vm.folderMonitor != nil)
+        #expect(IndexViewModel().rescansOnFolderChange)
+
+        vm.rescansOnFolderChange = false
+        #expect(vm.folderMonitor == nil)
     }
 
     @Test

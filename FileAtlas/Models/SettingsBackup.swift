@@ -23,6 +23,7 @@ nonisolated struct SettingsBackup: Codable, Equatable, Sendable {
         var reduceMotion: Bool?
         var showTooltips: Bool?
         var autoScanOnLaunchMode: String?
+        var rescansOnFolderChange: Bool?
         var compareDuplicatesAcrossLocations: Bool?
         var restoreActiveFilterOnLaunch: Bool?
         var automaticUpdateChecksEnabled: Bool?
@@ -149,6 +150,7 @@ extension SettingsBackup {
                 reduceMotion: motion.reduceMotion,
                 showTooltips: tooltips.showTooltips,
                 autoScanOnLaunchMode: vm.autoScanOnLaunchMode.rawValue,
+                rescansOnFolderChange: vm.rescansOnFolderChange,
                 compareDuplicatesAcrossLocations: vm.compareDuplicatesAcrossLocations,
                 restoreActiveFilterOnLaunch: vm.restoreActiveFilterOnLaunch,
                 automaticUpdateChecksEnabled: vm.automaticUpdateChecksEnabled,
@@ -194,6 +196,7 @@ extension SettingsBackup {
         if let value = preferences.reduceMotion { motion.reduceMotion = value }
         if let value = preferences.showTooltips { tooltips.showTooltips = value }
         if let value = preferences.autoScanOnLaunchMode.flatMap(AutoScanOnLaunchMode.init(rawValue:)) { vm.autoScanOnLaunchMode = value }
+        if let value = preferences.rescansOnFolderChange { vm.rescansOnFolderChange = value }
         if let value = preferences.compareDuplicatesAcrossLocations { vm.compareDuplicatesAcrossLocations = value }
         if let value = preferences.restoreActiveFilterOnLaunch { vm.restoreActiveFilterOnLaunch = value }
         if let value = preferences.automaticUpdateChecksEnabled { vm.automaticUpdateChecksEnabled = value }

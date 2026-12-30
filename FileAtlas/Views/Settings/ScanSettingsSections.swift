@@ -26,6 +26,12 @@ struct ScanSettingsSection: View {
                 }
                 .pickerStyle(.radioGroup)
 
+                Toggle(language.text("Bei Änderungen automatisch scannen", "Scan automatically when files change"), isOn: $vm.rescansOnFolderChange)
+                    .tint(AppTheme.theme.accentColor)
+                Text(language.text("Scannt alle Orte neu, sobald sich in einem davon etwas ändert. Ist das aus, siehst du Änderungen erst nach dem nächsten Scan.", "Rescans all locations as soon as something changes in one of them. When this is off, changes appear after the next scan."))
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.theme.textSecondary)
+
                 Toggle(language.text("Duplikate über alle Orte vergleichen", "Compare duplicates across all locations"), isOn: $vm.compareDuplicatesAcrossLocations)
                     .tint(AppTheme.theme.accentColor)
                 Text(language.text("Aus vergleicht Duplikate nur innerhalb desselben gespeicherten Orts. Aktivieren, um Kopien zwischen Orten wie iCloud und einem lokalen Backup zu vergleichen. Gilt ab dem nächsten Scan.", "Off compares duplicates only within the same saved location. Turn this on to compare copies between locations such as iCloud and a local backup. Applies on the next scan."))
