@@ -119,6 +119,8 @@ struct IndexViewModelTests {
         try await finishScan(vm)
         vm.selectOrScanRoot(first)
 
+        // Nur der betroffene Ort wird gescannt, diese Datei bleibt deshalb vorerst unbekannt.
+        try Data(count: 1).write(to: second.appendingPathComponent("later.bin"))
         let entry = try #require(vm.displayedEntries.first)
         let result = await vm.applyBatchRename(
             [BatchRenamePlan(source: entry.path, destination: first.appendingPathComponent("renamed.bin"))])
@@ -127,12 +129,22 @@ struct IndexViewModelTests {
         #expect(result.failures.isEmpty)
         #expect(vm.selectedScanRoot == first)
         #expect(vm.displayedEntries.map(\.name) == ["renamed.bin"])
-        #expect(vm.entries.count == 2)
+        #expect(Set(vm.entries.map(\.name)) == ["renamed.bin", "second.bin"])
 
         // Ein ausdrücklicher Scan aller Orte zeigt weiterhin alle.
         vm.startScan()
         try await finishScan(vm)
-        #expect(vm.displayedEntries.count == 2)
+        #expect(vm.displayedEntries.count == 3)
+
+        // Auch aus der Ansicht aller Orte heraus bleiben die übrigen sichtbar.
+        try Data(count: 1).write(to: second.appendingPathComponent("latest.bin"))
+        _ = await vm.applyBatchRename([BatchRenamePlan(
+            source: first.appendingPathComponent("renamed.bin"),
+            destination: first.appendingPathComponent("again.bin")
+        )])
+        try await finishScan(vm)
+        #expect(vm.selectedScanRoot == nil)
+        #expect(Set(vm.displayedEntries.map(\.name)) == ["again.bin", "second.bin", "later.bin"])
     }
 
     @Test

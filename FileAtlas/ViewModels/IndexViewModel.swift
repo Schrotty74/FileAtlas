@@ -279,12 +279,23 @@ final class IndexViewModel {
             }
         }
 
+        // Vor dem Umbenennen ermitteln, solange die alten Pfade noch existieren.
+        let affectedRoots = rootsToRescan(afterRenaming: plans)
         let result = await Task.detached { BatchRenameExecutor.apply(plans) }.value
         if result.renamedCount > 0 {
             selection = []
-            startScan(keepsSelectedLocation: true)
+            startScan(roots: affectedRoots, keepsSelectedLocation: true)
         }
         return result
+    }
+
+    /// Nur die Orte, in denen umbenannt wird. Der Duplikatvergleich über alle Orte braucht alle.
+    private func rootsToRescan(afterRenaming plans: [BatchRenamePlan]) -> [URL] {
+        guard !compareDuplicatesAcrossLocations else { return scanRoots }
+        let affected = scanRoots.filter { root in
+            plans.contains { Self.isPath($0.source, inside: root) || Self.isPath(root, inside: $0.source) }
+        }
+        return affected.isEmpty ? scanRoots : affected
     }
 
     private func removingNestedBackupEntries(from entries: [FileEntry]) -> [FileEntry] {
@@ -1134,10 +1145,14 @@ final class IndexViewModel {
         guard !roots.isEmpty, !isScanning else { return }
         cancelScan()
         let baselineSnapshots = latestAutomaticSnapshots(for: roots)
-        let keptLocation = keepsSelectedLocation
-            ? selectedScanRoot.flatMap { selected in roots.contains { Self.isPath(selected, inside: $0) } ? selected : nil }
-            : nil
-        selectedScanRoot = keptLocation ?? (roots.count == 1 ? roots[0] : nil)
+        // Beim Scan einzelner Orte bleibt auch die Ansicht aller oder eines anderen Orts erhalten.
+        let keepsOtherLocations = keepsSelectedLocation && roots.count < scanRoots.count
+        if !keepsOtherLocations {
+            let keptLocation = keepsSelectedLocation
+                ? selectedScanRoot.flatMap { selected in roots.contains { Self.isPath(selected, inside: $0) } ? selected : nil }
+                : nil
+            selectedScanRoot = keptLocation ?? (roots.count == 1 ? roots[0] : nil)
+        }
 
         if rememberInQuickAccess {
             rememberRecentScanRoots(roots)
@@ -1265,6 +1280,7 @@ final class IndexViewModel {
                     self.scanErrors.append(contentsOf: pendingFailures)
                 }
                 self.storeIndexedEntries(for: scannedRoots, entries: marked)
+                if keepsOtherLocations { self.entries = self.entriesAcrossIndexedRoots() }
                 self.saveAutomaticSnapshots(entries: marked, roots: scannedRoots, baselines: baselineSnapshots)
                 self.evaluateAlertRules(in: marked)
                 self.isScanning = false
