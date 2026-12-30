@@ -8,7 +8,6 @@
 
 import SwiftUI
 import AppKit
-import UniformTypeIdentifiers
 
 struct LocationStats: Sendable {
     let visibleCount: Int
@@ -296,7 +295,7 @@ final class IndexViewModel {
     // MARK: - Snapshots / Vergleich
 
     var currentDiff: SnapshotDiff? = nil
-    private(set) var latestScanSummary: ScanChangeSummary? = nil
+    var latestScanSummary: ScanChangeSummary? = nil
 
     // MARK: - Regeln
 
@@ -306,13 +305,13 @@ final class IndexViewModel {
 
     // MARK: - Aufräumwarteschlange
 
-    private(set) var cleanupQueue: [FileEntry] = []
+    var cleanupQueue: [FileEntry] = []
     var cleanupResultMessage: String? = nil
 
     // MARK: - Abhängigkeiten
 
     private let engine = IndexEngine()
-    private let snapshotStore = SnapshotStore()
+    let snapshotStore = SnapshotStore()
     private let savedLocationStore = SavedLocationStore()
     private var searchDebounceTask: Task<Void, Never>? = nil
     private var scanTask: Task<Void, Never>? = nil
@@ -469,7 +468,7 @@ final class IndexViewModel {
         displayedEntries = list.sorted(by: comparator)
     }
 
-    private func entriesAcrossIndexedRoots() -> [FileEntry] {
+    func entriesAcrossIndexedRoots() -> [FileEntry] {
         var seen = Set<String>()
         var result: [FileEntry] = []
 
@@ -810,7 +809,7 @@ final class IndexViewModel {
         Self.normalizedPath(for: lhs) == Self.normalizedPath(for: rhs)
     }
 
-    private nonisolated static func normalizedPath(for url: URL) -> String {
+    nonisolated static func normalizedPath(for url: URL) -> String {
         var path = url.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
         while path.count > 1 && path.hasSuffix("/") {
             path.removeLast()
@@ -857,7 +856,7 @@ final class IndexViewModel {
         return nil
     }
 
-    private static func isPath(_ url: URL, inside root: URL) -> Bool {
+    static func isPath(_ url: URL, inside root: URL) -> Bool {
         let path = normalizedPath(for: url)
         let rootPath = normalizedPath(for: root)
         return normalizedPath(path, isInsideNormalizedPath: rootPath)
@@ -1522,187 +1521,9 @@ final class IndexViewModel {
         }
     }
 
-    // MARK: - Snapshots
+    // MARK: - Indexzustand
 
-    func saveSnapshot() {
-        let snapshot = Snapshot(
-            date: Date(),
-            rootPaths: snapshotRootsForCurrentEntries().map { $0.path(percentEncoded: false) },
-            entries: entries
-        )
-        _ = try? snapshotStore.save(snapshot)
-    }
-
-    func availableSnapshots() -> [Snapshot] {
-        snapshotStore.loadAll()
-    }
-
-    func deleteSnapshot(_ snapshot: Snapshot) {
-        try? snapshotStore.delete(snapshot)
-        if currentDiff != nil {
-            currentDiff = nil
-        }
-    }
-
-    func compare(with snapshot: Snapshot) {
-        currentDiff = snapshotStore.diff(current: entries, baseline: snapshot)
-    }
-
-    func clearDiff() {
-        currentDiff = nil
-    }
-
-    func showLatestScanChanges() {
-        guard let latestScanSummary else { return }
-        currentDiff = latestScanSummary.diff
-    }
-
-    func dismissLatestScanSummary() {
-        latestScanSummary = nil
-    }
-
-    private func latestAutomaticSnapshots(for roots: [URL]) -> [String: Snapshot] {
-        let snapshots = snapshotStore.loadAll()
-        return Dictionary(uniqueKeysWithValues: roots.compactMap { root in
-            guard let snapshot = SnapshotStore.latestAutomaticSnapshot(for: root, from: snapshots) else {
-                return nil
-            }
-            return (Self.normalizedPath(for: root), snapshot)
-        })
-    }
-
-    private func snapshotRootsForCurrentEntries() -> [URL] {
-        selectedScanRoot.map { [$0] } ?? scanRoots
-    }
-
-    private func saveAutomaticSnapshots(entries: [FileEntry], roots: [URL], baselines: [String: Snapshot]) {
-        var diffs: [SnapshotDiff] = []
-
-        for root in roots {
-            let rootEntries = entries.filter { Self.isPath($0.path, inside: root) }
-            let rootKey = Self.normalizedPath(for: root)
-            let snapshot = Snapshot(
-                date: Date(),
-                rootPaths: [root.path(percentEncoded: false)],
-                entries: rootEntries,
-                source: .automatic
-            )
-
-            guard (try? snapshotStore.save(snapshot)) != nil,
-                  let baseline = baselines[rootKey]
-            else { continue }
-            diffs.append(snapshotStore.diff(current: rootEntries, baseline: baseline))
-        }
-
-        guard diffs.count == roots.count else { return }
-        latestScanSummary = ScanChangeSummary(
-            diff: SnapshotDiff(
-                added: diffs.flatMap(\.added).sorted { $0.entry.name < $1.entry.name },
-                removed: diffs.flatMap(\.removed).sorted { $0.entry.name < $1.entry.name },
-                changed: diffs.flatMap(\.changed).sorted { $0.entry.name < $1.entry.name }
-            )
-        )
-    }
-
-    // MARK: - Aufräumwarteschlange
-
-    func addToCleanupQueue(_ entry: FileEntry) {
-        guard !cleanupQueue.contains(where: { $0.pathKey == entry.pathKey }) else { return }
-        cleanupQueue.append(entry)
-    }
-
-    func removeFromCleanupQueue(_ entry: FileEntry) {
-        cleanupQueue.removeAll { $0.pathKey == entry.pathKey }
-    }
-
-    func clearCleanupQueue() {
-        cleanupQueue.removeAll()
-    }
-
-    func isInCleanupQueue(_ entry: FileEntry) -> Bool {
-        cleanupQueue.contains { $0.pathKey == entry.pathKey }
-    }
-
-    @discardableResult
-    func queueDuplicateSiblings(keeping entry: FileEntry) -> Int {
-        guard let groupID = entry.duplicateGroupID else { return 0 }
-        let siblings = entriesAcrossIndexedRoots().filter {
-            $0.duplicateGroupID == groupID && $0.id != entry.id
-        }
-        for sibling in siblings { addToCleanupQueue(sibling) }
-        return siblings.count
-    }
-
-    enum LocationAvailability {
-        case available
-        case unavailable
-    }
-
-    func availability(for location: URL) -> LocationAvailability {
-        FileManager.default.fileExists(atPath: location.path(percentEncoded: false)) ? .available : .unavailable
-    }
-
-    func moveCleanupQueueToTrash() {
-        let queuedEntries = cleanupQueue
-        var movedPaths = Set<String>()
-        var failures = 0
-
-        for entry in queuedEntries {
-            let accessRoot = securityScopedAccessRoot(for: entry.path)
-            let didStartAccess = accessRoot.startAccessingSecurityScopedResource()
-
-            do {
-                try FileManager.default.trashItem(at: entry.path, resultingItemURL: nil)
-                movedPaths.insert(entry.pathKey)
-            } catch {
-                failures += 1
-            }
-
-            if didStartAccess {
-                accessRoot.stopAccessingSecurityScopedResource()
-            }
-        }
-
-        cleanupQueue.removeAll { movedPaths.contains($0.pathKey) }
-        removeIndexedEntries(at: movedPaths)
-        let moved = movedPaths.count
-        cleanupResultMessage = failures == 0
-            ? "Moved \(moved) item(s) to Trash."
-            : "Moved \(moved) item(s) to Trash. \(failures) item(s) could not be moved."
-    }
-
-    private func removeIndexedEntries(at paths: Set<String>) {
-        guard !paths.isEmpty else { return }
-        entries.removeAll { paths.contains($0.pathKey) }
-        for key in indexedEntriesByRootPath.keys {
-            indexedEntriesByRootPath[key]?.removeAll { paths.contains($0.pathKey) }
-        }
-        selection.removeAll()
-    }
-
-    // MARK: - Export
-
-    func export(format: ExportFormat) {
-        let preservedState = makeIndexStateSnapshot()
-        defer { restoreIndexState(from: preservedState) }
-
-        do {
-            if let diff = currentDiff {
-                let data = try ExportManager.exportDiff(diff, format: format)
-                presentSavePanel(data: data, format: format)
-            } else {
-                guard let options = presentExportSavePanel(format: format) else { return }
-                restoreIndexState(from: preservedState)
-                let exportEntries = options.visibleEntriesOnly ? displayedEntries : entries
-                let data = try ExportManager.export(exportEntries, format: format, roots: scanRoots)
-                writeExportData(data, to: options.url)
-            }
-        } catch {
-            presentError(error.localizedDescription)
-        }
-    }
-
-    private struct IndexStateSnapshot {
+    struct IndexStateSnapshot {
         let entries: [FileEntry]
         let displayedEntries: [FileEntry]
         let selectedScanRoot: URL?
@@ -1710,7 +1531,7 @@ final class IndexViewModel {
         let currentDiff: SnapshotDiff?
     }
 
-    private func makeIndexStateSnapshot() -> IndexStateSnapshot {
+    func makeIndexStateSnapshot() -> IndexStateSnapshot {
         IndexStateSnapshot(
             entries: entries,
             displayedEntries: displayedEntries,
@@ -1720,7 +1541,7 @@ final class IndexViewModel {
         )
     }
 
-    private func restoreIndexState(from snapshot: IndexStateSnapshot) {
+    func restoreIndexState(from snapshot: IndexStateSnapshot) {
         isUpdatingSelectionEntries = true
         entries = snapshot.entries
         selectedScanRoot = snapshot.selectedScanRoot
@@ -1730,48 +1551,22 @@ final class IndexViewModel {
         currentDiff = snapshot.currentDiff
     }
 
-    private func presentSavePanel(data: Data, format: ExportFormat) {
-        let panel = configuredSavePanel(format: format)
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        writeExportData(data, to: url)
-    }
-
-    private func presentExportSavePanel(format: ExportFormat) -> (url: URL, visibleEntriesOnly: Bool)? {
-        let panel = configuredSavePanel(format: format)
-        let visibleOnlyCheckbox = NSButton(
-            checkboxWithTitle: NSLocalizedString("Visible entries only", comment: "Export option to include only currently displayed entries."),
-            target: nil,
-            action: nil
-        )
-        visibleOnlyCheckbox.state = .on
-        panel.accessoryView = visibleOnlyCheckbox
-        guard panel.runModal() == .OK, let url = panel.url else { return nil }
-        return (url, visibleOnlyCheckbox.state == .on)
-    }
-
-    private func configuredSavePanel(format: ExportFormat) -> NSSavePanel {
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = ExportManager.suggestedFilename(format: format)
-        if let type = UTType(filenameExtension: format.fileExtension) {
-            panel.allowedContentTypes = [type]
+    func removeIndexedEntries(at paths: Set<String>) {
+        guard !paths.isEmpty else { return }
+        entries.removeAll { paths.contains($0.pathKey) }
+        for key in indexedEntriesByRootPath.keys {
+            indexedEntriesByRootPath[key]?.removeAll { paths.contains($0.pathKey) }
         }
-        return panel
+        selection.removeAll()
     }
 
-    private func writeExportData(_ data: Data, to url: URL) {
-        do {
-            try data.write(to: url, options: .atomic)
-        } catch {
-            presentError(error.localizedDescription)
-        }
+    enum LocationAvailability {
+        case available
+        case unavailable
     }
 
-    private func presentError(_ message: String) {
-        let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Export failed", comment: "")
-        alert.informativeText = message
-        alert.alertStyle = .warning
-        alert.runModal()
+    func availability(for location: URL) -> LocationAvailability {
+        FileManager.default.fileExists(atPath: location.path(percentEncoded: false)) ? .available : .unavailable
     }
 
     private func restoreSavedLocations() {
