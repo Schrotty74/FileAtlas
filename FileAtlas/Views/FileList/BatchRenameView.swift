@@ -13,6 +13,8 @@ struct BatchRenameView: View {
     @State private var showsConfirmation = false
     @State private var isRenaming = false
     @State private var statusText: String?
+    /// Nach dem Umbenennen zeigen die Einträge noch auf die alten Namen, ein zweiter Lauf wäre falsch.
+    @State private var isFinished = false
 
     private func text(_ german: String, _ english: String) -> String {
         language.effectiveLanguage == .de ? german : english
@@ -37,7 +39,9 @@ struct BatchRenameView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(text("Stapel umbenennen", "Batch Rename")).font(.headline)
-                    Text(text("\(entries.count) ausgewaehlte Elemente", "\(entries.count) selected items"))
+                    Text(entries.count == 1
+                        ? text("1 ausgewähltes Element", "1 selected item")
+                        : text("\(entries.count) ausgewählte Elemente", "\(entries.count) selected items"))
                         .font(.caption)
                         .foregroundStyle(AppTheme.theme.textSecondary)
                 }
@@ -51,13 +55,14 @@ struct BatchRenameView: View {
 
             Form {
                 Section(text("Namensregel", "Naming Rule")) {
-                    TextField(text("Praefix", "Prefix"), text: $prefix)
+                    TextField(text("Präfix", "Prefix"), text: $prefix)
                     TextField(text("Suffix", "Suffix"), text: $suffix)
-                    Toggle(text("Fortlaufende Nummer hinzufuegen", "Add sequential number"), isOn: $addsNumber)
+                    Toggle(text("Fortlaufende Nummer hinzufügen", "Add sequential number"), isOn: $addsNumber)
                     if addsNumber {
                         Stepper(text("Start bei \(max(1, startingAt))", "Start at \(max(1, startingAt))"), value: $startingAt, in: 1...999_999)
                     }
                 }
+                .disabled(isRenaming || isFinished)
 
                 Section(text("Vorschau", "Preview")) {
                     List(plans) { plan in
@@ -74,24 +79,22 @@ struct BatchRenameView: View {
                         }
                         .font(.caption)
                     }
-                    .frame(minHeight: 210)
+                    .frame(minHeight: 170)
 
-                    if let validationError {
+                    if isRenaming || statusText != nil {
+                        // Die alten Namen gibt es nicht mehr, eine Prüfung würde nur falsch warnen.
+                        Text(statusText ?? text("Wird umbenannt …", "Renaming…")).font(.caption)
+                    } else if let validationError {
                         Label(validationError, systemImage: "exclamationmark.triangle.fill")
                             .font(.caption)
                             .foregroundStyle(.orange)
                     } else {
-                        Text(text("Bestehende Dateien werden nie ueberschrieben.", "Existing files are never overwritten."))
+                        Text(text("Bestehende Dateien werden nie überschrieben.", "Existing files are never overwritten."))
                             .font(.caption)
                             .foregroundStyle(AppTheme.theme.textSecondary)
                     }
                 }
 
-                if let statusText {
-                    Section(text("Ergebnis", "Result")) {
-                        Text(statusText).font(.caption)
-                    }
-                }
             }
             .formStyle(.grouped)
 
@@ -103,15 +106,17 @@ struct BatchRenameView: View {
                 Button {
                     showsConfirmation = true
                 } label: {
-                    Label(text("\(plans.count) Elemente umbenennen", "Rename \(plans.count) items"), systemImage: "pencil")
+                    Label(plans.count == 1
+                        ? text("1 Element umbenennen", "Rename 1 item")
+                        : text("\(plans.count) Elemente umbenennen", "Rename \(plans.count) items"), systemImage: "pencil")
                 }
-                .disabled(validationError != nil || isRenaming)
+                .disabled(validationError != nil || isRenaming || isFinished)
             }
             .padding()
         }
         .frame(width: 680, height: 610)
         .confirmationDialog(
-            text("Umbenennung ausfuehren?", "Apply rename?"),
+            text("Umbenennung ausführen?", "Apply rename?"),
             isPresented: $showsConfirmation,
             titleVisibility: .visible
         ) {
@@ -119,7 +124,7 @@ struct BatchRenameView: View {
                 performRename()
             }
         } message: {
-            Text(text("Die Vorschau wird auf die ausgewaehlten Elemente angewendet. Diese Aktion kann in FileAtlas nicht rueckgaengig gemacht werden.", "The preview will be applied to the selected items. This action cannot be undone in FileAtlas."))
+            Text(text("Die Vorschau wird auf die ausgewählten Elemente angewendet. Diese Aktion kann in FileAtlas nicht rückgängig gemacht werden.", "The preview will be applied to the selected items. This action cannot be undone in FileAtlas."))
         }
     }
 
@@ -129,13 +134,16 @@ struct BatchRenameView: View {
         Task {
             let result = await vm.applyBatchRename(plans)
             if result.failures.isEmpty {
-                statusText = text("\(result.renamedCount) Elemente wurden umbenannt.", "Renamed \(result.renamedCount) items.")
+                statusText = result.renamedCount == 1
+                    ? text("1 Element wurde umbenannt.", "Renamed 1 item.")
+                    : text("\(result.renamedCount) Elemente wurden umbenannt.", "Renamed \(result.renamedCount) items.")
             } else {
                 statusText = text(
                     "\(result.renamedCount) umbenannt. \(result.failures.joined(separator: " "))",
                     "Renamed \(result.renamedCount). \(result.failures.joined(separator: " "))"
                 )
             }
+            isFinished = result.renamedCount > 0
             isRenaming = false
         }
     }

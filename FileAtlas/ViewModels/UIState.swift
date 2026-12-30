@@ -39,6 +39,7 @@ final class UIState {
     var showBatchRename = false
 
     init() {
-        self.fileListViewMode = .list
+        let stored = UserDefaults.standard.string(forKey: Self.fileListViewModeKey)
+        self.fileListViewMode = stored.flatMap(FileListViewMode.init(rawValue:)) ?? .list
     }
 }

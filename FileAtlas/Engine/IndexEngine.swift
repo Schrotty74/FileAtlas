@@ -78,7 +78,7 @@ actor IndexEngine {
                 }
             ) else {
                 continuation.yield(.failed(path: root.path(percentEncoded: false),
-                                           reason: "Ordner nicht lesbar"))
+                                           reason: appText("Ordner nicht lesbar")))
                 continue
             }
 

@@ -24,6 +24,8 @@ nonisolated struct BackupEngine {
     enum BackupError: Error, Sendable {
         case insufficientSpace(needed: Int64, free: Int64)
         case destinationUnavailable
+        case sourceUnavailable
+        case passwordMissing
     }
 
     // MARK: - Index-Backup (nur Metadaten)
@@ -95,12 +97,13 @@ nonisolated struct BackupEngine {
         password: String?,
         shouldCancel: @escaping () -> Bool,
         options: BackupArchiveOptions = BackupArchiveOptions(),
+        onSkipped: @escaping (URL) -> Void = { _ in },
         progress: @escaping (_ fraction: Double, _ currentFiles: Int, _ currentPath: URL) -> Void
     ) throws -> URL {
         try writeFullZip(
             sources: [location], destinationDir: destinationDir, timestamp: timestamp,
             password: password, includeSourceDirectory: false,
-            shouldCancel: shouldCancel, options: options, progress: progress
+            shouldCancel: shouldCancel, options: options, onSkipped: onSkipped, progress: progress
         )
     }
 
@@ -113,6 +116,7 @@ nonisolated struct BackupEngine {
         includeSourceDirectory: Bool = true,
         shouldCancel: @escaping () -> Bool,
         options: BackupArchiveOptions = BackupArchiveOptions(),
+        onSkipped: @escaping (URL) -> Void = { _ in },
         progress: @escaping (_ fraction: Double, _ currentFiles: Int, _ currentPath: URL) -> Void
     ) throws -> URL {
         let total = max(1, ZipArchiver.totalSize(of: sources))
@@ -123,8 +127,7 @@ nonisolated struct BackupEngine {
         }
 
         let sourceName = sources.count == 1 ? sources[0].lastPathComponent : "Selection"
-        let name = "FileAtlas_Backup_\(sourceName)_\(timestamp).zip"
-        let url = destinationDir.appendingPathComponent(name)
+        let url = unusedURL(in: destinationDir, name: "FileAtlas_Backup_\(sourceName)_\(timestamp)")
 
         try ZipArchiver.create(
             sources: sources,
@@ -133,6 +136,7 @@ nonisolated struct BackupEngine {
             options: options,
             includeSourceDirectory: includeSourceDirectory,
             shouldCancel: shouldCancel,
+            onSkipped: onSkipped,
             progress: { bytes, files, currentPath in
                 progress(Double(bytes) / Double(total), files, currentPath)
             }
@@ -149,38 +153,59 @@ nonisolated struct BackupEngine {
         return url
     }
 
-    /// Schreibt nur Dateien, die seit dem letzten erfolgreichen Vollbackup geaendert wurden.
-    /// Die Pfade innerhalb des ZIP bleiben relativ zur gewaehlten Quelle erhalten.
+    /// Schreibt nur Dateien, die seit `date` geändert wurden oder in den bisherigen
+    /// Archiven fehlen. Die Pfade innerhalb des ZIP bleiben relativ zur Quelle.
+    /// - Parameters:
+    ///   - knownFiles: Pfade in der letzten Vollsicherung und den Archiven danach.
+    ///   - retryFiles: Pfade, die beim letzten Mal nicht lesbar waren.
+    /// - Returns: `nil`, wenn es nichts zu sichern gibt.
     static func writeIncrementalZip(
         location: URL,
         destinationDir: URL,
         timestamp: String,
         after date: Date,
+        knownFiles: Set<String>,
+        retryFiles: Set<String> = [],
         password: String?,
         shouldCancel: @escaping () -> Bool,
         options: BackupArchiveOptions = BackupArchiveOptions(),
+        onSkipped: @escaping (URL) -> Void = { _ in },
         progress: @escaping (_ fraction: Double, _ currentFiles: Int, _ currentPath: URL) -> Void
-    ) throws -> URL {
-        let changed = ZipArchiver.regularFiles(in: location).filter { file in
-            let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-            return modified > date
+    ) throws -> URL? {
+        // Manche Dateisysteme speichern Zeiten nur auf zwei Sekunden genau.
+        let reference = date.addingTimeInterval(-2)
+        var unreadable: [URL] = []
+        let changed = ZipArchiver.regularFiles(in: location, onUnreadable: { unreadable.append($0) }).filter { file in
+            let path = ZipArchiver.relativePath(of: file, base: location)
+            return !knownFiles.contains(path) || retryFiles.contains(path) || wasTouched(file, since: reference)
+        }
+        guard !changed.isEmpty else {
+            unreadable.forEach(onSkipped)
+            return nil
         }
         let total = max(1, changed.reduce(Int64(0)) { partial, file in
             partial + Int64((try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
         })
-        let name = "FileAtlas_Incremental_\(location.lastPathComponent)_\(timestamp).zip"
-        let url = destinationDir.appendingPathComponent(name)
-        try ZipArchiver.create(
-            source: location,
-            destination: url,
-            password: password,
-            options: options,
-            includedFilePaths: Set(changed.map { $0.path(percentEncoded: false) }),
-            shouldCancel: shouldCancel,
-            progress: { bytes, files, currentPath in
-                progress(Double(bytes) / Double(total), files, currentPath)
-            }
-        )
+        if let free = freeSpace(at: destinationDir), free < total {
+            throw BackupError.insufficientSpace(needed: total, free: free)
+        }
+        let url = unusedURL(in: destinationDir, name: "FileAtlas_Incremental_\(location.lastPathComponent)_\(timestamp)")
+        do {
+            try ZipArchiver.create(
+                source: location,
+                destination: url,
+                password: password,
+                options: options,
+                includedFilePaths: Set(changed.map { $0.path(percentEncoded: false) }),
+                shouldCancel: shouldCancel,
+                onSkipped: onSkipped,
+                progress: { bytes, files, currentPath in
+                    progress(Double(bytes) / Double(total), files, currentPath)
+                }
+            )
+        } catch ZipArchiver.ZipError.noReadableFiles {
+            return nil
+        }
         if options.hashManifestEnabled {
             try writeHashManifest(forFiles: changed, base: location, zipURL: url, timestamp: timestamp, shouldCancel: shouldCancel)
         }
@@ -188,6 +213,26 @@ nonisolated struct BackupEngine {
     }
 
     // MARK: - Hilfen
+
+    /// Änderungsdatum allein reicht nicht: Kopierte oder ersetzte Dateien behalten ihr altes.
+    private static func wasTouched(_ file: URL, since date: Date) -> Bool {
+        guard let values = try? file.resourceValues(forKeys: [
+            .contentModificationDateKey, .attributeModificationDateKey, .addedToDirectoryDateKey,
+        ]) else { return true }
+        return [values.contentModificationDate, values.attributeModificationDate, values.addedToDirectoryDate]
+            .contains { $0.map { $0 >= date } ?? false }
+    }
+
+    /// Zeitstempel sind minutengenau. Eine vorhandene Sicherung wird nie überschrieben.
+    private static func unusedURL(in directory: URL, name: String) -> URL {
+        var url = directory.appendingPathComponent("\(name).zip")
+        var number = 2
+        while FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
+            url = directory.appendingPathComponent("\(name) \(number).zip")
+            number += 1
+        }
+        return url
+    }
 
     /// Geschätzte Gesamtgröße des Ordners (Bytes).
     static func estimatedSize(of folder: URL) -> Int64 {

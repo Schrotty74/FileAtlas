@@ -10,6 +10,8 @@ struct ArchiveInspectorView: View {
     @State private var selectedEntries = Set<String>()
     @State private var destination: URL?
     @State private var statusText: String?
+    @State private var existingCount = 0
+    @State private var showsOverwriteQuestion = false
 
     private func text(_ de: String, _ en: String) -> String {
         language.effectiveLanguage == .de ? de : en
@@ -19,7 +21,7 @@ struct ArchiveInspectorView: View {
         VStack(spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(text("Archiv pruefen", "Inspect Archive")).font(.headline)
+                    Text(text("Archiv prüfen", "Inspect Archive")).font(.headline)
                     Text(archiveURL.lastPathComponent).font(.caption).foregroundStyle(AppTheme.theme.textSecondary)
                 }
                 Spacer()
@@ -32,9 +34,9 @@ struct ArchiveInspectorView: View {
 
             if let inspection {
                 Form {
-                    Section(text("Integritaet", "Integrity")) {
+                    Section(text("Integrität", "Integrity")) {
                         Label(
-                            inspection.isValid ? text("ZIP-Struktur ist lesbar", "ZIP structure is readable") : text("Archiv konnte nicht bestaetigt werden", "Archive could not be verified"),
+                            inspection.isValid ? text("ZIP-Struktur ist lesbar", "ZIP structure is readable") : text("Archiv konnte nicht bestätigt werden", "Archive could not be verified"),
                             systemImage: inspection.isValid ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
                         )
                         .foregroundStyle(inspection.isValid ? AppTheme.theme.accentColor : .orange)
@@ -44,15 +46,15 @@ struct ArchiveInspectorView: View {
                         case .verified(let fileCount):
                             Label(
                                 text(
-                                    "SHA-256-Manifest mit \(fileCount) Dateien bestaetigt",
-                                    "SHA-256 manifest verified for \(fileCount) files"
+                                    "SHA-256-Manifest mit \(fileCount) \(fileCount == 1 ? "Datei" : "Dateien") bestätigt",
+                                    "SHA-256 manifest verified for \(fileCount) \(fileCount == 1 ? "file" : "files")"
                                 ),
                                 systemImage: "checkmark.shield.fill"
                             )
                             .foregroundStyle(AppTheme.theme.accentColor)
                         case .failed(let reason):
                             Label(
-                                text("SHA-256-Pruefung fehlgeschlagen: \(reason)", "SHA-256 verification failed: \(reason)"),
+                                text("SHA-256-Prüfung fehlgeschlagen: \(reason)", "SHA-256 verification failed: \(reason)"),
                                 systemImage: "exclamationmark.shield.fill"
                             )
                             .foregroundStyle(.orange)
@@ -64,7 +66,7 @@ struct ArchiveInspectorView: View {
 
                     Section(text("Archivinhalt", "Archive Contents")) {
                         if inspection.entries.isEmpty {
-                            Text(text("Keine lesbaren Eintraege", "No readable entries"))
+                            Text(text("Keine lesbaren Einträge", "No readable entries"))
                                 .foregroundStyle(AppTheme.theme.textSecondary)
                         } else {
                             List(inspection.entries, id: \.self, selection: $selectedEntries) { entry in
@@ -77,15 +79,15 @@ struct ArchiveInspectorView: View {
 
                     Section(text("Auswahl wiederherstellen", "Restore Selection")) {
                         HStack {
-                            Text(destination?.lastPathComponent ?? text("Kein Zielordner gewaehlt", "No destination selected"))
+                            Text(destination?.lastPathComponent ?? text("Kein Zielordner gewählt", "No destination selected"))
                                 .foregroundStyle(destination == nil ? AppTheme.theme.textSecondary : AppTheme.theme.textPrimary)
                             Spacer()
-                            Button(text("Auswaehlen…", "Choose…"), action: chooseDestination)
+                            Button(text("Auswählen…", "Choose…"), action: chooseDestination)
                         }
                         Button {
-                            restore()
+                            askBeforeOverwriting()
                         } label: {
-                            Label(text("Ausgewaehlte Eintraege wiederherstellen", "Restore Selected Entries"), systemImage: "arrow.uturn.backward")
+                            Label(text("Ausgewählte Einträge wiederherstellen", "Restore Selected Entries"), systemImage: "arrow.uturn.backward")
                         }
                         .disabled(destination == nil || selectedEntries.isEmpty)
                         if let statusText {
@@ -95,11 +97,24 @@ struct ArchiveInspectorView: View {
                 }
                 .formStyle(.grouped)
             } else {
-                ProgressView(text("Archiv wird geprueft…", "Inspecting archive…"))
+                ProgressView(text("Archiv wird geprüft…", "Inspecting archive…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(width: 620, height: 620)
+        .confirmationDialog(
+            text("Vorhandene Dateien ersetzen?", "Replace existing files?"),
+            isPresented: $showsOverwriteQuestion,
+            titleVisibility: .visible
+        ) {
+            Button(text("Vorhandene behalten", "Keep Existing")) { restore(overwrite: false) }
+            Button(text("Ersetzen", "Replace"), role: .destructive) { restore(overwrite: true) }
+        } message: {
+            Text(text(
+                "Im Zielordner schon vorhanden: \(existingCount). Beim Ersetzen geht die Fassung im Zielordner verloren.",
+                "Already in the destination folder: \(existingCount). Replacing discards the version in the destination folder."
+            ))
+        }
         .task {
             inspection = await Task.detached { ArchiveInspector.inspect(archiveURL) }.value
         }
@@ -110,17 +125,27 @@ struct ArchiveInspectorView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = text("Auswaehlen", "Choose")
+        panel.prompt = text("Auswählen", "Choose")
         guard panel.runModal() == .OK else { return }
         destination = panel.url
     }
 
-    private func restore() {
+    private func askBeforeOverwriting() {
+        guard let destination else { return }
+        existingCount = ArchiveInspector.existingEntries(Array(selectedEntries), in: destination).count
+        if existingCount > 0 {
+            showsOverwriteQuestion = true
+        } else {
+            restore(overwrite: false)
+        }
+    }
+
+    private func restore(overwrite: Bool) {
         guard let destination else { return }
         let entries = Array(selectedEntries)
         Task {
             do {
-                try await Task.detached { try ArchiveInspector.restore(entries, from: archiveURL, to: destination) }.value
+                try await Task.detached { try ArchiveInspector.restore(entries, from: archiveURL, to: destination, overwrite: overwrite) }.value
                 statusText = text("Wiederherstellung abgeschlossen.", "Restore completed.")
                 NSWorkspace.shared.activateFileViewerSelecting([destination])
             } catch {

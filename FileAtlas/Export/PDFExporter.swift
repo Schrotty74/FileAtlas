@@ -18,34 +18,34 @@ nonisolated struct PDFExporter {
 
     static func makeData(for entries: [FileEntry], roots: [URL]) -> Data {
         let columns = [
-            Column(title: "Dateiname", width: 150),
-            Column(title: "Pfad", width: 200),
-            Column(title: "Größe", width: 60),
-            Column(title: "Geändert", width: 70),
-            Column(title: "Typ", width: 52),
+            Column(title: appText("Dateiname"), width: 150),
+            Column(title: appText("Pfad"), width: 200),
+            Column(title: appText("Größe"), width: 60),
+            Column(title: appText("Modified"), width: 70),
+            Column(title: appText("Typ"), width: 52),
         ]
         let rows: [[String]] = entries.map { e in
             [e.name, e.pathKey, e.formattedSize, dateString(e.modified),
-             e.isDirectory ? "Ordner" : e.fileExtension.uppercased()]
+             e.isDirectory ? appText("Ordner") : e.fileExtension.uppercased()]
         }
-        let subtitle = "Ordner: " + (roots.map { $0.lastPathComponent }.joined(separator: ", "))
+        let subtitle = String(format: appText("Ordner: %@"), roots.map { $0.lastPathComponent }.joined(separator: ", "))
         return render(columns: columns, rows: rows, subtitle: subtitle, count: entries.count)
     }
 
     static func makeDiffData(for diff: SnapshotDiff) -> Data {
         let columns = [
             Column(title: "Status", width: 60),
-            Column(title: "Dateiname", width: 140),
-            Column(title: "Pfad", width: 200),
-            Column(title: "Größe", width: 60),
-            Column(title: "Geändert", width: 72),
+            Column(title: appText("Dateiname"), width: 140),
+            Column(title: appText("Pfad"), width: 200),
+            Column(title: appText("Größe"), width: 60),
+            Column(title: appText("Modified"), width: 72),
         ]
         let rows: [[String]] = diff.all.map { change in
             let e = change.entry
             return [CSVExporter.statusLabel(change.status), e.name, e.pathKey,
                     e.formattedSize, dateString(e.modified)]
         }
-        return render(columns: columns, rows: rows, subtitle: "Snapshot-Vergleich", count: diff.all.count)
+        return render(columns: columns, rows: rows, subtitle: appText("Snapshot-Vergleich"), count: diff.all.count)
     }
 
     // MARK: - Rendering
@@ -102,7 +102,7 @@ nonisolated struct PDFExporter {
                    withAttributes: [.font: NSFont.boldSystemFont(ofSize: 20),
                                     .foregroundColor: NSColor.black])
 
-        let info = "\(dateString(Date()))  ·  \(count) Dateien"
+        let info = "\(dateString(Date()))  ·  " + String(format: appText("%lld files"), count)
         info.draw(at: CGPoint(x: margin, y: pageSize.height - margin - 38),
                   withAttributes: [.font: NSFont.systemFont(ofSize: 9),
                                    .foregroundColor: NSColor.darkGray])
@@ -137,7 +137,7 @@ nonisolated struct PDFExporter {
     }
 
     private static func drawFooter(page: Int, totalPages: Int) {
-        let text = "Seite \(page) von \(totalPages)"
+        let text = String(format: appText("Seite %lld von %lld"), page, totalPages)
         let para = NSMutableParagraphStyle()
         para.alignment = .center
         let rect = CGRect(x: margin, y: margin - 14, width: pageSize.width - margin * 2, height: 14)

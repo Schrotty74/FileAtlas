@@ -109,7 +109,7 @@ struct FilterSettingsSection: View {
                 Picker(language.text("Tag-Filter", "Tag filter"), selection: $vm.selectedTagFilter) {
                     Text(language.text("Alle Tags", "All tags")).tag(FileTag?.none)
                     ForEach(vm.availableTags) { tag in
-                        Text(tag.title).tag(FileTag?.some(tag))
+                        tag.label.tag(FileTag?.some(tag))
                     }
                 }
             }

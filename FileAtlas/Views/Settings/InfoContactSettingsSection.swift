@@ -23,7 +23,6 @@ struct InfoContactSettingsSection: View {
                     Text(language.text("Nur Final", "Final releases only")).tag(UpdateReleaseChannel.finalOnly)
                     Text(language.text("Beta und Final", "Beta and final releases")).tag(UpdateReleaseChannel.betaAndFinal)
                 }
-                .disabled(!vm.automaticUpdateChecksEnabled)
 
                 Text(language.text("Die Prüfung kontaktiert ausschließlich GitHub Releases und lädt keine App automatisch herunter.", "The check contacts GitHub Releases only and never downloads the app automatically."))
                     .font(.caption)

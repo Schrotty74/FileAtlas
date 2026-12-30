@@ -19,11 +19,10 @@ nonisolated struct ArchiveInspection: Sendable {
 /// writing archives itself and never sends archive contents anywhere.
 nonisolated enum ArchiveInspector {
     static func inspect(_ archiveURL: URL) -> ArchiveInspection {
-        let entriesResult = run("/usr/bin/unzip", ["-Z1", archiveURL.path(percentEncoded: false)])
-        let entries = entriesResult.output
-            .split(whereSeparator: \.isNewline)
-            .map(String.init)
-            .filter { !$0.isEmpty }
+        let entries = ZipArchiver.entryNames(in: archiveURL)
+            ?? run("/usr/bin/unzip", ["-Z1", archiveURL.path(percentEncoded: false)]).output
+                .split(whereSeparator: \.isNewline)
+                .map(String.init)
         let test = run("/usr/bin/unzip", ["-tqq", archiveURL.path(percentEncoded: false)])
         let manifestURL = archiveURL.deletingPathExtension().appendingPathExtension("sha256")
         let hasManifest = FileManager.default.fileExists(atPath: manifestURL.path(percentEncoded: false))
@@ -33,14 +32,14 @@ nonisolated enum ArchiveInspector {
         if valid {
             switch manifestVerification {
             case .notPresent:
-                message = "Archive structure is valid."
+                message = appText("Archive structure is valid.")
             case .verified(let fileCount):
-                message = "Archive structure and SHA-256 manifest verified for \(fileCount) files."
+                message = String(format: appText("Archive structure and SHA-256 manifest verified for %lld files."), fileCount)
             case .failed(let reason):
-                message = "Archive structure is valid, but SHA-256 verification failed: \(reason)"
+                message = String(format: appText("Archive structure is valid, but SHA-256 verification failed: %@"), reason)
             }
         } else {
-            message = test.output.isEmpty ? "Archive could not be verified." : test.output
+            message = test.output.isEmpty ? appText("Archive could not be verified.") : test.output
         }
         return ArchiveInspection(
             entries: entries,
@@ -51,12 +50,59 @@ nonisolated enum ArchiveInspector {
         )
     }
 
-    static func restore(_ entries: [String], from archiveURL: URL, to destination: URL) throws {
-        guard !entries.isEmpty else { return }
-        let result = run("/usr/bin/unzip", ["-o", archiveURL.path(percentEncoded: false)] + entries + ["-d", destination.path(percentEncoded: false)])
-        guard result.status == 0 else {
-            throw ArchiveError.restoreFailed(result.output)
+    /// Einträge, die am Ziel schon als Datei vorhanden sind.
+    static func existingEntries(_ entries: [String], in destination: URL) -> [String] {
+        entries.filter {
+            !$0.hasSuffix("/")
+                && FileManager.default.fileExists(atPath: destination.appendingPathComponent($0).path(percentEncoded: false))
         }
+    }
+
+    /// - Parameter overwrite: `false` lässt vorhandene Dateien unverändert.
+    static func restore(_ entries: [String], from archiveURL: URL, to destination: URL, overwrite: Bool) throws {
+        let names = Set(ZipArchiver.entryNames(in: archiveURL) ?? [])
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+        let result = extract(
+            entries.map { names.contains($0) ? literalPattern($0) : $0 },
+            from: archiveURL,
+            options: ["-C", destination.path(percentEncoded: false)] + (overwrite ? [] : ["-k"])
+        )
+        guard result.status == 0 else {
+            throw ArchiveError.restoreFailed(String(decoding: result.data, as: UTF8.self))
+        }
+    }
+
+    /// Entpackt mit `bsdtar`. `unzip` findet Namen mit Umlauten in Archiven älterer
+    /// FileAtlas-Versionen nicht. Die Namen stehen in einer Datei, weil `Process`
+    /// Argumente umkodiert und macOS die Länge eines Befehls begrenzt.
+    private static func extract(
+        _ patterns: [String], from archiveURL: URL, options: [String], includesErrors: Bool = true
+    ) -> (status: Int32, data: Data) {
+        let list = FileManager.default.temporaryDirectory.appendingPathComponent("FileAtlas-\(UUID().uuidString).list")
+        defer { try? FileManager.default.removeItem(at: list) }
+        do {
+            // `bsdtar` vergleicht Umlaute in zerlegter Schreibweise.
+            let names = patterns.joined(separator: "\0").decomposedStringWithCanonicalMapping
+            try Data(names.utf8).write(to: list)
+        } catch {
+            return (1, Data(error.localizedDescription.utf8))
+        }
+        return runData(
+            "/usr/bin/bsdtar",
+            ["-x", "-f", archiveURL.path(percentEncoded: false)] + options
+                + ["--null", "-T", list.path(percentEncoded: false)],
+            includesErrors: includesErrors
+        )
+    }
+
+    /// Dateinamen gelten als Muster. Sonderzeichen wörtlich nehmen.
+    private static func literalPattern(_ name: String) -> String {
+        var pattern = ""
+        for character in name {
+            if "\\*?[]".contains(character) { pattern.append("\\") }
+            pattern.append(character)
+        }
+        return pattern
     }
 
     enum ArchiveError: LocalizedError, Sendable {
@@ -64,7 +110,7 @@ nonisolated enum ArchiveInspector {
 
         var errorDescription: String? {
             switch self {
-            case .restoreFailed(let message): return message.isEmpty ? "Archive restore failed." : message
+            case .restoreFailed(let message): return message.isEmpty ? appText("Archive restore failed.") : message
             }
         }
     }
@@ -74,7 +120,7 @@ nonisolated enum ArchiveInspector {
             return .notPresent
         }
         guard let manifest = try? String(contentsOf: manifestURL, encoding: .utf8) else {
-            return .failed(reason: "The manifest could not be read.")
+            return .failed(reason: appText("The manifest could not be read."))
         }
 
         let records = manifest
@@ -93,53 +139,47 @@ nonisolated enum ArchiveInspector {
             }
 
         guard !records.isEmpty else {
-            return .failed(reason: "The manifest has no valid hash records.")
+            return .failed(reason: appText("The manifest has no valid hash records."))
         }
 
         for record in records {
-            let extracted = runData("/usr/bin/unzip", ["-p", archiveURL.path(percentEncoded: false), record.path])
+            let extracted = extract([literalPattern(record.path)], from: archiveURL, options: ["-O", "-q"], includesErrors: false)
             guard extracted.status == 0 else {
-                return .failed(reason: "\(record.path) could not be read from the archive.")
+                return .failed(reason: String(format: appText("%@ could not be read from the archive."), record.path))
             }
             let digest = SHA256.hash(data: extracted.data).map { String(format: "%02x", $0) }.joined()
             guard digest == record.hash else {
-                return .failed(reason: "The hash for \(record.path) does not match.")
+                return .failed(reason: String(format: appText("The hash for %@ does not match."), record.path))
             }
         }
         return .verified(fileCount: records.count)
     }
 
     private static func run(_ executable: String, _ arguments: [String]) -> (status: Int32, output: String) {
-        let process = Process()
-        let pipe = Pipe()
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = arguments
-        process.standardOutput = pipe
-        process.standardError = pipe
-        do {
-            try process.run()
-            process.waitUntilExit()
-        } catch {
-            return (1, error.localizedDescription)
-        }
-        let output = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        return (process.terminationStatus, output)
+        let result = runData(executable, arguments, includesErrors: true)
+        return (result.status, String(decoding: result.data, as: UTF8.self))
     }
 
-    private static func runData(_ executable: String, _ arguments: [String]) -> (status: Int32, data: Data) {
+    private static func runData(
+        _ executable: String,
+        _ arguments: [String],
+        includesErrors: Bool
+    ) -> (status: Int32, data: Data) {
         let process = Process()
         let pipe = Pipe()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
+        process.standardInput = FileHandle.nullDevice
         process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
+        process.standardError = includesErrors ? pipe : FileHandle.nullDevice
         do {
             try process.run()
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            process.waitUntilExit()
-            return (process.terminationStatus, data)
         } catch {
-            return (1, Data())
+            return (1, Data(error.localizedDescription.utf8))
         }
+        // Erst lesen, dann warten: Bei viel Ausgabe wartet `unzip` sonst auf einen Leser.
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return (process.terminationStatus, data)
     }
 }

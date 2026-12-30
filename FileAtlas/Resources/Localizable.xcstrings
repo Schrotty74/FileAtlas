@@ -55,6 +55,7 @@
     },
     "%@ duplicates" : {
       "comment" : "Visible duplicate file count.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -66,6 +67,7 @@
     },
     "%@ files" : {
       "comment" : "Visible file count.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -123,6 +125,7 @@
     },
     "%@ of %@ files" : {
       "comment" : "Visible file count compared to total file count when filters are active.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -162,11 +165,42 @@
       }
     },
     "%lld files" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Dateien"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files"
+                }
+              }
+            }
           }
         }
       }
@@ -175,9 +209,141 @@
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Element"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Elemente"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Backup completed. %lld item(s) could not be read and are missing from it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Objekte"
+            "value" : "Backup abgeschlossen. %lld Element(e) waren nicht lesbar und fehlen darin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup completed. %lld item(s) could not be read and are missing from it."
+          }
+        }
+      }
+    },
+    "Backup stopped: no file could be read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup abgebrochen: Keine Datei war lesbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup stopped: no file could be read."
+          }
+        }
+      }
+    },
+    "Backup stopped: the destination is not available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup abgebrochen: Der Zielordner ist nicht erreichbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup stopped: the destination is not available."
+          }
+        }
+      }
+    },
+    "Backup stopped: the password is missing. Enter it again in the backup settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup abgebrochen: Das Passwort fehlt. Gib es in den Backup-Einstellungen neu ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup stopped: the password is missing. Enter it again in the backup settings."
+          }
+        }
+      }
+    },
+    "Backup stopped: the source is not available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup abgebrochen: Die Quelle ist nicht erreichbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup stopped: the source is not available."
+          }
+        }
+      }
+    },
+    "No files changed since the last backup." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit der letzten Sicherung hat sich keine Datei geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No files changed since the last backup."
           }
         }
       }
@@ -198,6 +364,7 @@
       }
     },
     "Add" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -219,7 +386,15 @@
     },
     "Add a location first to limit this collection to a folder." : {
       "comment" : "A message displayed when the user has not added any locations to a smart collection.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge zuerst einen Ort hinzu, um diese Sammlung auf einen Ordner zu beschränken."
+          }
+        }
+      }
     },
     "Add extension (e.g. jpg)" : {
       "extractionState" : "stale",
@@ -257,7 +432,15 @@
     },
     "Add to Cleanup Queue" : {
       "comment" : "A description of the action of adding a file to the cleanup queue.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Aufräumwarteschlange hinzufügen"
+          }
+        }
+      }
     },
     "Add to Quick Access" : {
       "extractionState" : "stale",
@@ -293,7 +476,15 @@
     },
     "All tags" : {
       "comment" : "A label for a picker that filters files by tag.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Tags"
+          }
+        }
+      }
     },
     "Already in Quick Access" : {
       "extractionState" : "stale",
@@ -312,7 +503,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beruecksichtigt auch die macOS-Bedienungshilfe \"Bewegung reduzieren\"."
+            "value" : "Berücksichtigt auch die macOS-Bedienungshilfe „Bewegung reduzieren“."
           }
         }
       }
@@ -424,35 +615,102 @@
     },
     "Back Up Selection" : {
       "comment" : "The title of the backup selection view.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahl sichern"
+          }
+        }
+      }
     },
     "Backing up %@…" : {
       "comment" : "A label that appears in the backup progress banner, indicating that the backup is in progress. The argument is the name of the source being backed up.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird gesichert…"
+          }
+        }
+      }
     },
     "Backup cancelled." : {
       "comment" : "Text displayed in a status message when a backup is cancelled.",
-      "isCommentAutoGenerated" : true
+      "extractionState" : "manual",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup abgebrochen."
+          }
+        }
+      }
     },
     "Backup completed." : {
       "comment" : "Status message displayed when a backup is successfully completed.",
-      "isCommentAutoGenerated" : true
+      "extractionState" : "manual",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup abgeschlossen."
+          }
+        }
+      }
     },
     "Backup failed: %@" : {
       "comment" : "A generic error message for a backup failure.",
-      "isCommentAutoGenerated" : true
+      "extractionState" : "manual",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup fehlgeschlagen: %@"
+          }
+        }
+      }
     },
     "Backup Settings" : {
       "comment" : "A label displayed above the backup settings form.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Einstellungen"
+          }
+        }
+      }
     },
     "Backup: %@" : {
       "comment" : "A label showing the last time a backup was created for a given location. The argument is the date and time of the last backup.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup: %@"
+          }
+        }
+      }
     },
     "Both" : {
       "comment" : "A label for a backup option that includes both index and full backups.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beides"
+          }
+        }
+      }
     },
     "Bundle ID" : {
       "comment" : "A label displayed in the app metadata view.",
@@ -468,6 +726,7 @@
       }
     },
     "Cache cleared." : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -501,7 +760,16 @@
     },
     "Cancelling…" : {
       "comment" : "Text displayed in the progress label when a backup is being cancelled.",
-      "isCommentAutoGenerated" : true
+      "extractionState" : "manual",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird abgebrochen…"
+          }
+        }
+      }
     },
     "Changed" : {
       "extractionState" : "stale",
@@ -529,7 +797,16 @@
     },
     "Choose" : {
       "comment" : "Button title in a dialog to choose a destination folder.",
-      "isCommentAutoGenerated" : true
+      "extractionState" : "manual",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen"
+          }
+        }
+      }
     },
     "Choose one or more folders to index. FileAtlas never modifies your files." : {
       "localizations" : {
@@ -543,7 +820,15 @@
     },
     "Cleanup Queue" : {
       "comment" : "The title of the cleanup queue.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufräumwarteschlange"
+          }
+        }
+      }
     },
     "Clear" : {
       "comment" : "Tooltip for a button that clears a search field.",
@@ -657,7 +942,15 @@
     },
     "Daily" : {
       "comment" : "A label for a backup schedule of daily backups.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Täglich"
+          }
+        }
+      }
     },
     "Dark" : {
       "extractionState" : "stale",
@@ -801,7 +1094,15 @@
     },
     "Estimated size" : {
       "comment" : "A label displayed under the size of the backup.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätzte Größe"
+          }
+        }
+      }
     },
     "Excluded extensions" : {
       "extractionState" : "stale",
@@ -859,6 +1160,7 @@
       }
     },
     "Export failed" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -887,6 +1189,7 @@
     },
     "FileAtlas is up to date." : {
       "comment" : "Manual update check success status message when no update is available.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -966,7 +1269,15 @@
     },
     "Folders whose name starts with one of these (prefix match, case-insensitive) are shown as a single entry and not scanned — e.g. “Firmware” also matches “Firmware.19.0.1”. Applies on next scan." : {
       "comment" : "A description of how to add folders to be ignored.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner, deren Name so beginnt, erscheinen als einzelner Eintrag und werden nicht durchsucht. Groß- und Kleinschreibung spielt keine Rolle: „Firmware“ gilt auch für „Firmware.19.0.1“. Gilt ab dem nächsten Scan."
+          }
+        }
+      }
     },
     "Formats" : {
       "extractionState" : "stale",
@@ -992,14 +1303,43 @@
     },
     "Full backup (ZIP)" : {
       "comment" : "A backup option that creates a ZIP file of the entire backup.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollständiges Backup (ZIP)"
+          }
+        }
+      }
     },
     "Full backup backs up the selected folder recursively. You can choose a single file instead." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das vollständige Backup sichert den gewählten Ordner mit allen Unterordnern. Du kannst stattdessen auch eine einzelne Datei auswählen."
+          }
+        }
+      }
     },
     "Gefiltert: %@" : {
       "comment" : "A label showing the name of the active preset used to filter the contents of a location.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefiltert: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtered: %@"
+          }
+        }
+      }
     },
     "Glass" : {
       "extractionState" : "stale",
@@ -1051,7 +1391,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignored Folders"
+            "value" : "Ignorierte Ordner"
           }
         }
       }
@@ -1069,7 +1409,15 @@
     },
     "Index only" : {
       "comment" : "A backup option that only backs up the index.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Index"
+          }
+        }
+      }
     },
     "indexed 1,284 files" : {
       "comment" : "A footer that shows the number of files that have been indexed.",
@@ -1087,7 +1435,14 @@
       }
     },
     "Keep all" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle behalten"
+          }
+        }
+      }
     },
     "Kind" : {
       "extractionState" : "stale",
@@ -1116,24 +1471,68 @@
       }
     },
     "Large already-compressed files are streamed for speed and cancellation responsiveness." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Große, bereits komprimierte Dateien werden direkt übernommen. Das geht schneller, und das Backup lässt sich zügig abbrechen."
+          }
+        }
+      }
     },
     "Last 3" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 3"
+          }
+        }
+      }
     },
     "Last 5" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 5"
+          }
+        }
+      }
     },
     "Last 10" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 10"
+          }
+        }
+      }
     },
     "Last backup" : {
       "comment" : "A label displayed under the last backup date.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Backup"
+          }
+        }
+      }
     },
     "Leave empty to apply to every file type." : {
       "comment" : "A description of the file type section of the alert rule editor.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer lassen, damit die Regel für alle Dateitypen gilt."
+          }
+        }
+      }
     },
     "Light" : {
       "extractionState" : "stale",
@@ -1147,7 +1546,7 @@
       }
     },
     "List" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1178,7 +1577,7 @@
       }
     },
     "Modified" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1254,7 +1653,16 @@
     },
     "No backup destination chosen." : {
       "comment" : "Error message when no backup destination has been chosen.",
-      "isCommentAutoGenerated" : true
+      "extractionState" : "manual",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Backup-Ziel ausgewählt."
+          }
+        }
+      }
     },
     "No changes since this snapshot" : {
       "localizations" : {
@@ -1268,7 +1676,16 @@
     },
     "No destination chosen" : {
       "comment" : "A placeholder for the name of a backup destination.",
-      "isCommentAutoGenerated" : true
+      "extractionState" : "manual",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Ziel ausgewählt"
+          }
+        }
+      }
     },
     "No folders available" : {
       "localizations" : {
@@ -1300,7 +1717,15 @@
     },
     "No tags available yet." : {
       "comment" : "A message displayed when there are no tags available for selection.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Tags vorhanden."
+          }
+        }
+      }
     },
     "None" : {
       "localizations" : {
@@ -1314,8 +1739,15 @@
     },
     "Not enough free space: %@ needed, %@ available." : {
       "comment" : "A localized message describing a backup error due to insufficient free space.",
+      "extractionState" : "manual",
       "isCommentAutoGenerated" : true,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht genug freier Speicherplatz: %1$@ benötigt, %2$@ verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1337,7 +1769,14 @@
       }
     },
     "Older FileAtlas backup archives in this destination are removed after a successful backup." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ältere FileAtlas-Backups an diesem Ziel werden nach einem erfolgreichen Backup entfernt."
+          }
+        }
+      }
     },
     "Only duplicates" : {
       "extractionState" : "stale",
@@ -1386,7 +1825,21 @@
     },
     "Ordner vergleichen" : {
       "comment" : "A title for the folder comparison view.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner vergleichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare Folders"
+          }
+        }
+      }
     },
     "Path" : {
       "extractionState" : "stale",
@@ -1416,11 +1869,28 @@
     },
     "Preparing…" : {
       "comment" : "Status message displayed when a backup is in progress.",
-      "isCommentAutoGenerated" : true
+      "extractionState" : "manual",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird vorbereitet…"
+          }
+        }
+      }
     },
     "Ready to scan" : {
       "comment" : "A title displayed when the app is ready to scan.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit zum Scannen"
+          }
+        }
+      }
     },
     "Real icons" : {
       "comment" : "A label for the \"Real icons\" option in the \"Icon display\" picker.",
@@ -1526,7 +1996,15 @@
     },
     "Rule Matches" : {
       "comment" : "A title for the view that lists the results of a rule.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeltreffer"
+          }
+        }
+      }
     },
     "Rules found %@ matching item(s)" : {
       "comment" : "A banner at the bottom of the alert rule view, showing the number of matching items. The argument is the number of matching items.",
@@ -1602,6 +2080,7 @@
     },
     "Scanning folder %lld of %lld…" : {
       "comment" : "Progress message while automatically scanning folders on launch.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1629,11 +2108,33 @@
     },
     "Scheduled backups run on app launch when due (only while FileAtlas is running)." : {
       "comment" : "A description of the backup schedule.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällige Backups starten beim Öffnen der App und nur, solange FileAtlas läuft."
+          }
+        }
+      }
     },
     "Schnellzugriff" : {
       "comment" : "A section header for quick access options.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellzugriff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Access"
+          }
+        }
+      }
     },
     "Search all folders" : {
       "comment" : "A toggle that allows searching in all folders.",
@@ -1702,7 +2203,15 @@
     },
     "Show notification" : {
       "comment" : "A description of the action to show a notification.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinweis anzeigen"
+          }
+        }
+      }
     },
     "Show only these formats" : {
       "extractionState" : "stale",
@@ -1743,7 +2252,15 @@
     },
     "Smart Collections" : {
       "comment" : "A section header for the user's smart collections.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Sammlungen"
+          }
+        }
+      }
     },
     "Snapshot Comparison" : {
       "localizations" : {
@@ -1782,11 +2299,27 @@
     },
     "Storage Analysis" : {
       "comment" : "The title of the storage analysis view.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicheranalyse"
+          }
+        }
+      }
     },
     "Stored in the macOS Keychain. AES-256 ZIPs open with Keka / 7-Zip / WinZip (not Finder or The Unarchiver)." : {
       "comment" : "A description of how the backup password is stored.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird im macOS-Schlüsselbund gespeichert. AES-256-ZIPs lassen sich mit Keka, 7-Zip oder WinZip öffnen, nicht mit dem Finder oder The Unarchiver."
+          }
+        }
+      }
     },
     "Suggested" : {
       "comment" : "Header for automatically suggested file tags.",
@@ -1810,7 +2343,7 @@
       }
     },
     "Table" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1822,15 +2355,39 @@
     },
     "Tags" : {
       "comment" : "A column that displays tags for a file.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        }
+      }
     },
     "The cleanup queue always requires a separate confirmation before anything moves to the Trash." : {
       "comment" : "A description of the action of adding a file to the cleanup queue.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufräumwarteschlange fragt immer noch einmal nach, bevor etwas in den Papierkorb gelegt wird."
+          }
+        }
+      }
     },
     "The selected items will be moved to the macOS Trash. They are not permanently deleted by FileAtlas." : {
       "comment" : "The body of a confirmation dialog that appears when the user tries to move items to the trash.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ausgewählten Elemente kommen in den Papierkorb von macOS. FileAtlas löscht sie nicht endgültig."
+          }
+        }
+      }
     },
     "This clears cached scan results. Files on disk are not changed." : {
       "extractionState" : "stale",
@@ -1855,7 +2412,15 @@
     },
     "Tip: type “> 10 MB” or “< 500 KB” in the search field to filter by size." : {
       "comment" : "A tip that appears in the filter panel.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipp: Gib im Suchfeld „> 10 MB“ oder „< 500 KB“ ein, um nach Größe zu filtern."
+          }
+        }
+      }
     },
     "To" : {
       "extractionState" : "stale",
@@ -1892,6 +2457,7 @@
     },
     "Update check failed." : {
       "comment" : "Manual update check failed status message.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1915,7 +2481,7 @@
       }
     },
     "View Mode" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1927,6 +2493,7 @@
     },
     "Visible entries only" : {
       "comment" : "Export option to include only currently displayed entries.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1938,7 +2505,15 @@
     },
     "Weekly" : {
       "comment" : "A label displayed in a picker view that lets the user choose how often a backup should be created.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wöchentlich"
+          }
+        }
+      }
     },
     "Winter" : {
       "localizations" : {
@@ -1952,7 +2527,2082 @@
     },
     "Wird gescannt…" : {
       "comment" : "A placeholder text that appears when a location is being scanned.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gescannt…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanning…"
+          }
+        }
+      }
+    },
+    "%lld files · %@" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Datei · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Dateien · %2$@"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld file · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld files · %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders skipped (no permission)" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner übersprungen (keine Berechtigung)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner übersprungen (keine Berechtigung)"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder skipped (no permission)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders skipped (no permission)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld item(s) · %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Element(e) · %@"
+          }
+        }
+      }
+    },
+    "%lld items · %@" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Element · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Elemente · %2$@"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld item · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld items · %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld location(s) ready. Start a scan to index their contents." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Ort(e) bereit. Starte einen Scan, um die Inhalte zu erfassen."
+          }
+        }
+      }
+    },
+    "Action" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktion"
+          }
+        }
+      }
+    },
+    "Add folder name (e.g. node_modules)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnername hinzufügen (z. B. node_modules)"
+          }
+        }
+      }
+    },
+    "Age" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alter"
+          }
+        }
+      }
+    },
+    "Archive Options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivoptionen"
+          }
+        }
+      }
+    },
+    "Archive options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivoptionen"
+          }
+        }
+      }
+    },
+    "Back Up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern"
+          }
+        }
+      }
+    },
+    "Back Up Selected Items…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählte Elemente sichern…"
+          }
+        }
+      }
+    },
+    "Back Up This Folder…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Ordner sichern…"
+          }
+        }
+      }
+    },
+    "Back up now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt sichern"
+          }
+        }
+      }
+    },
+    "Backup History" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Verlauf"
+          }
+        }
+      }
+    },
+    "Backup Settings…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Einstellungen…"
+          }
+        }
+      }
+    },
+    "Backup type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Art"
+          }
+        }
+      }
+    },
+    "Choose folders…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner auswählen…"
+          }
+        }
+      }
+    },
+    "Choose…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen…"
+          }
+        }
+      }
+    },
+    "Cleanup Result" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergebnis des Aufräumens"
+          }
+        }
+      }
+    },
+    "Cleanup queue is empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufräumwarteschlange ist leer"
+          }
+        }
+      }
+    },
+    "Collection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammlung"
+          }
+        }
+      }
+    },
+    "Compress files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien komprimieren"
+          }
+        }
+      }
+    },
+    "Create SHA-256 hash manifest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHA-256-Prüfsummenliste erstellen"
+          }
+        }
+      }
+    },
+    "Destination" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        }
+      }
+    },
+    "Dismiss rule notice" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regelhinweis ausblenden"
+          }
+        }
+      }
+    },
+    "Duplicates only" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Duplikate"
+          }
+        }
+      }
+    },
+    "Edit Rule" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit Smart Collection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Sammlung bearbeiten"
+          }
+        }
+      }
+    },
+    "Empty Queue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warteschlange leeren"
+          }
+        }
+      }
+    },
+    "Enabled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviert"
+          }
+        }
+      }
+    },
+    "Encrypt backup with password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup mit Passwort verschlüsseln"
+          }
+        }
+      }
+    },
+    "Exclude file types" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateitypen ausschließen"
+          }
+        }
+      }
+    },
+    "Extension, e.g. dmg" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiendung, z. B. dmg"
+          }
+        }
+      }
+    },
+    "Extension, e.g. tmp" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiendung, z. B. tmp"
+          }
+        }
+      }
+    },
+    "File Types" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateitypen"
+          }
+        }
+      }
+    },
+    "File type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateityp"
+          }
+        }
+      }
+    },
+    "Folder changed — rescanning…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner geändert, wird neu gescannt…"
+          }
+        }
+      }
+    },
+    "Ignored folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorierte Ordner"
+          }
+        }
+      }
+    },
+    "Indexed items" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasste Elemente"
+          }
+        }
+      }
+    },
+    "Indexed size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasste Größe"
+          }
+        }
+      }
+    },
+    "Keep This Copy and Queue Other Duplicates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Kopie behalten und andere Duplikate vormerken"
+          }
+        }
+      }
+    },
+    "Keep backups" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups behalten"
+          }
+        }
+      }
+    },
+    "Largest Items" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größte Elemente"
+          }
+        }
+      }
+    },
+    "Last %lld days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte %lld Tage"
+          }
+        }
+      }
+    },
+    "Maximum size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale Größe"
+          }
+        }
+      }
+    },
+    "Minimum size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestgröße"
+          }
+        }
+      }
+    },
+    "Modified before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt geändert"
+          }
+        }
+      }
+    },
+    "Modified within" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geändert im Zeitraum"
+          }
+        }
+      }
+    },
+    "More than %lld days ago" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor mehr als %lld Tagen"
+          }
+        }
+      }
+    },
+    "Move %lld items to Trash?" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Element in den Papierkorb legen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Elemente in den Papierkorb legen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld item to Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld items to Trash?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Move to Trash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Papierkorb legen"
+          }
+        }
+      }
+    },
+    "Moved %lld item(s) to Trash." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Element(e) in den Papierkorb gelegt."
+          }
+        }
+      }
+    },
+    "Moved %lld item(s) to Trash. %lld item(s) could not be moved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Element(e) in den Papierkorb gelegt. %2$lld Element(e) konnten nicht verschoben werden."
+          }
+        }
+      }
+    },
+    "New Rule" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Regel"
+          }
+        }
+      }
+    },
+    "New Smart Collection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue intelligente Sammlung"
+          }
+        }
+      }
+    },
+    "New Smart Collection…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue intelligente Sammlung…"
+          }
+        }
+      }
+    },
+    "No changes since the last scan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Änderungen seit dem letzten Scan"
+          }
+        }
+      }
+    },
+    "No extension" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Dateiendung"
+          }
+        }
+      }
+    },
+    "No indexed items" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine erfassten Elemente"
+          }
+        }
+      }
+    },
+    "No rule matches" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Regeltreffer"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Overview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersicht"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort"
+          }
+        }
+      }
+    },
+    "Password protection (AES-256)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwortschutz (AES-256)"
+          }
+        }
+      }
+    },
+    "Remove from Cleanup Queue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der Aufräumwarteschlange entfernen"
+          }
+        }
+      }
+    },
+    "Remove from cleanup queue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der Aufräumwarteschlange entfernen"
+          }
+        }
+      }
+    },
+    "Rescan now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt neu scannen"
+          }
+        }
+      }
+    },
+    "Retention" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufbewahrung"
+          }
+        }
+      }
+    },
+    "Row height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeilenhöhe"
+          }
+        }
+      }
+    },
+    "Rule" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel"
+          }
+        }
+      }
+    },
+    "Rules found %lld matching item(s)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regeln haben %lld Treffer gefunden"
+          }
+        }
+      }
+    },
+    "Schedule" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitplan"
+          }
+        }
+      }
+    },
+    "Selected Items" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählte Elemente"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen"
+          }
+        }
+      }
+    },
+    "Since last scan: %lld new, %lld changed, %lld removed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit dem letzten Scan: %1$lld neu, %2$lld geändert, %3$lld entfernt"
+          }
+        }
+      }
+    },
+    "Size and time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe und Zeit"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle"
+          }
+        }
+      }
+    },
+    "Table density" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabellendichte"
+          }
+        }
+      }
+    },
+    "Tag filter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag-Filter"
+          }
+        }
+      }
+    },
+    "Unavailable - reconnect or add this location again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar: Verbinde den Ort wieder oder füge ihn neu hinzu"
+          }
+        }
+      }
+    },
+    "When matches are found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Treffern"
+          }
+        }
+      }
+    },
+    "Archive structure is valid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Archivstruktur ist gültig."
+          }
+        }
+      }
+    },
+    "Archive could not be verified." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Archiv konnte nicht geprüft werden."
+          }
+        }
+      }
+    },
+    "Archive restore failed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wiederherstellung aus dem Archiv ist fehlgeschlagen."
+          }
+        }
+      }
+    },
+    "The manifest could not be read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfsummenliste konnte nicht gelesen werden."
+          }
+        }
+      }
+    },
+    "The manifest has no valid hash records." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfsummenliste enthält keine gültigen Einträge."
+          }
+        }
+      }
+    },
+    "No items were selected." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es sind keine Elemente ausgewählt."
+          }
+        }
+      }
+    },
+    "A new name is invalid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein neuer Name ist ungültig."
+          }
+        }
+      }
+    },
+    "At least one name would not change." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens ein Name würde sich nicht ändern."
+          }
+        }
+      }
+    },
+    "Two items would receive the same name." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Elemente würden denselben Namen bekommen."
+          }
+        }
+      }
+    },
+    "Archive structure and SHA-256 manifest verified for %lld files." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Archivstruktur und SHA-256-Prüfsumme von %lld Datei sind bestätigt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Archivstruktur und SHA-256-Prüfsummen von %lld Dateien sind bestätigt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Archive structure and SHA-256 manifest verified for %lld file."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Archive structure and SHA-256 manifest verified for %lld files."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Archive structure is valid, but SHA-256 verification failed: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Archivstruktur ist gültig, aber die SHA-256-Prüfung ist fehlgeschlagen: %@"
+          }
+        }
+      }
+    },
+    "%@ could not be read from the archive." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht aus dem Archiv gelesen werden."
+          }
+        }
+      }
+    },
+    "The hash for %@ does not match." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfsumme von %@ stimmt nicht überein."
+          }
+        }
+      }
+    },
+    "%@ already exists." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist bereits vorhanden."
+          }
+        }
+      }
+    },
+    "%lld selected items" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ausgewählte Elemente"
+          }
+        }
+      }
+    },
+    "Ordner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        }
+      }
+    },
+    "Pfad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        }
+      }
+    },
+    "Größe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "Erstellungsdatum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstellungsdatum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date Created"
+          }
+        }
+      }
+    },
+    "Änderungsdatum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungsdatum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date Modified"
+          }
+        }
+      }
+    },
+    "Dateityp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateityp"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File Type"
+          }
+        }
+      }
+    },
+    "Dateiname" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiname"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File Name"
+          }
+        }
+      }
+    },
+    "Duplikat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplikat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        }
+      }
+    },
+    "Ja" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        }
+      }
+    },
+    "Nein" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "Neu" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        }
+      }
+    },
+    "Entfernt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed"
+          }
+        }
+      }
+    },
+    "Geändert" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed"
+          }
+        }
+      }
+    },
+    "Ordner: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders: %@"
+          }
+        }
+      }
+    },
+    "Seite %lld von %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite %1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Snapshot-Vergleich" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snapshot-Vergleich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snapshot Comparison"
+          }
+        }
+      }
+    },
+    "Ordner nicht lesbar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner nicht lesbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder cannot be read"
+          }
+        }
+      }
+    },
+    "Nur Bilder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Bilder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images Only"
+          }
+        }
+      }
+    },
+    "Nur Dokumente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Dokumente"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents Only"
+          }
+        }
+      }
+    },
+    "Systemmüll ausblenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemmüll ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide System Junk"
+          }
+        }
+      }
+    },
+    "Keine RAW-Dateien" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine RAW-Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No RAW Files"
+          }
+        }
+      }
+    },
+    "Foto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        }
+      }
+    },
+    "Dokument" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokument"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document"
+          }
+        }
+      }
+    },
+    "Tabelle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabelle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spreadsheet"
+          }
+        }
+      }
+    },
+    "Präsentation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Präsentation"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presentation"
+          }
+        }
+      }
+    },
+    "Archiv" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive"
+          }
+        }
+      }
+    },
+    "Rechnung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechnung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice"
+          }
+        }
+      }
+    },
+    "Wichtig" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wichtig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Important"
+          }
+        }
+      }
+    },
+    "Zu löschen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To Delete"
+          }
+        }
+      }
+    },
+    "Geprüft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geprüft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked"
+          }
+        }
+      }
+    },
+    "Favorit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite"
+          }
+        }
+      }
+    },
+    "Kompakt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompakt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact"
+          }
+        }
+      }
+    },
+    "Normal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Groß" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large"
+          }
+        }
+      }
+    },
+    "Ordner A" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner A"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder A"
+          }
+        }
+      }
+    },
+    "Ordner B" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner B"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder B"
+          }
+        }
+      }
+    },
+    "Nur in A" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur in A"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only in A"
+          }
+        }
+      }
+    },
+    "Nur in B" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur in B"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only in B"
+          }
+        }
+      }
+    },
+    "In beiden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In beiden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Both"
+          }
+        }
+      }
+    },
+    "Vergleichen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare"
+          }
+        }
+      }
+    },
+    "%lld von %lld Dateien" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld files"
+          }
+        }
+      }
+    },
+    "%lld Dateien · %@" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Datei · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Dateien · %2$@"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld file · %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld files · %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Eigenes Tag" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenes Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom tag"
+          }
+        }
+      }
+    },
+    "FileAtlas auf GitHub" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FileAtlas auf GitHub"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FileAtlas on GitHub"
+          }
+        }
+      }
+    },
+    "FileAtlas-Community auf Discord" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FileAtlas-Community auf Discord"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FileAtlas community on Discord"
+          }
+        }
+      }
+    },
+    "Typ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
+    "%lld folders unavailable" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner nicht erreichbar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner nicht erreichbar"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder unavailable"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ file"
+          }
+        }
+      }
+    },
+    "%@ duplicate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Duplikat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ duplicate"
+          }
+        }
+      }
+    },
+    "%@ of %@ file" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@ Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ file"
+          }
+        }
+      }
+    },
+    "%lld von %lld Datei" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Datei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld file"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

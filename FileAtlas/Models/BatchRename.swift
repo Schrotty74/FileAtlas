@@ -36,24 +36,36 @@ nonisolated enum BatchRenamePlanner {
     }
 
     static func validationError(for plans: [BatchRenamePlan]) -> String? {
-        guard !plans.isEmpty else { return "No items were selected." }
+        guard !plans.isEmpty else { return appText("No items were selected.") }
         var destinationPaths = Set<String>()
 
         for plan in plans {
             let source = normalizedPath(plan.source)
             let destination = normalizedPath(plan.destination)
+            // Ein „/“ im Namen würde die Datei in einen anderen Ordner verschieben.
             guard plan.destination.lastPathComponent.isEmpty == false,
-                  !plan.destination.lastPathComponent.contains("/")
-            else { return "A new name is invalid." }
-            guard source != destination else { return "At least one name would not change." }
+                  plan.destination.deletingLastPathComponent().path(percentEncoded: false)
+                    == plan.source.deletingLastPathComponent().path(percentEncoded: false)
+            else { return appText("A new name is invalid.") }
+            guard source != destination || plan.source.lastPathComponent != plan.destination.lastPathComponent else { return appText("At least one name would not change.") }
             guard destinationPaths.insert(destination.lowercased()).inserted else {
-                return "Two items would receive the same name."
+                return appText("Two items would receive the same name.")
             }
-            if FileManager.default.fileExists(atPath: plan.destination.path(percentEncoded: false)) {
-                return "\(plan.destination.lastPathComponent) already exists."
+            if FileManager.default.fileExists(atPath: plan.destination.path(percentEncoded: false)),
+               !isSameFile(plan.source, plan.destination) {
+                return String(format: appText("%@ already exists."), plan.destination.lastPathComponent)
             }
         }
         return nil
+    }
+
+    /// Trifft zu, wenn sich nur Groß- und Kleinschreibung ändert.
+    private static func isSameFile(_ lhs: URL, _ rhs: URL) -> Bool {
+        guard lhs.lastPathComponent.caseInsensitiveCompare(rhs.lastPathComponent) == .orderedSame,
+              let left = try? lhs.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier,
+              let right = try? rhs.resourceValues(forKeys: [.fileResourceIdentifierKey]).fileResourceIdentifier
+        else { return false }
+        return left.isEqual(right)
     }
 
     private static func normalizedPath(_ url: URL) -> String {

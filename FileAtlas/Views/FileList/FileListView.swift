@@ -31,6 +31,9 @@ struct FileListView: View {
                 ScanLoadingPlaceholder()
             } else if vm.entries.isEmpty && !vm.isScanning {
                 onboarding
+            } else if vm.displayedEntries.isEmpty && !vm.isScanning {
+                noMatches
+                footer
             } else {
                 switch ui.fileListViewMode {
                 case .table:
@@ -104,7 +107,7 @@ struct FileListView: View {
             .disabledCustomizationBehavior(.visibility)
 
             TableColumn("Kind") { entry in
-                Text(entry.isDirectory ? "Folder" : entry.fileExtension.uppercased())
+                entry.kindLabel
                     .font(.caption)
                     .foregroundStyle(AppTheme.theme.textSecondary)
                     .lineLimit(1)
@@ -271,7 +274,7 @@ struct FileListView: View {
                 ui.archiveURL = entry.path
                 ui.showArchiveInspector = true
             } label: {
-                Label(language.effectiveLanguage == .de ? "Archiv pruefen…" : "Inspect Archive…", systemImage: "archivebox")
+                Label(language.effectiveLanguage == .de ? "Archiv prüfen…" : "Inspect Archive…", systemImage: "archivebox")
             }
         }
 
@@ -312,7 +315,9 @@ struct FileListView: View {
                 Button {
                     vm.toggleTag(tag, for: entry)
                 } label: {
-                    Label(tag.title, systemImage: vm.hasTag(tag, for: entry) ? "checkmark.circle.fill" : "circle")
+                    Label { tag.label } icon: {
+                        Image(systemName: vm.hasTag(tag, for: entry) ? "checkmark.circle.fill" : "circle")
+                    }
                 }
             }
         }
@@ -510,6 +515,22 @@ struct FileListView: View {
 
     // MARK: - Fußleiste
 
+    /// Es gibt Dateien, aber Suche oder Filter lassen keine übrig.
+    private var noMatches: some View {
+        ContentUnavailableView {
+            Label(language.text("Keine Dateien gefunden", "No Files Found"), systemImage: "line.3.horizontal.decrease.circle")
+        } description: {
+            Text(vm.hasActiveDisplayFilter
+                ? language.text("Zur Suche und den eingeschalteten Filtern passt keine Datei.", "No file matches the search and the active filters.")
+                : language.text("An diesem Ort liegen keine Dateien.", "There are no files in this location."))
+        } actions: {
+            if vm.hasActiveDisplayFilter {
+                Button(language.text("Suche und Filter zurücksetzen", "Clear Search and Filters")) { vm.clearDisplayFilters() }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     private var footer: some View {
         HStack(spacing: 8) {
             Text(fileCountText)
@@ -535,33 +556,43 @@ struct FileListView: View {
         let visibleCount = vm.displayedEntries.count.formatted()
         if vm.hasActiveDisplayFilter {
             return String(
-                format: NSLocalizedString("%@ of %@ files", comment: "Visible file count compared to total file count when filters are active."),
+                format: appText(vm.entries.count == 1 ? "%@ of %@ file" : "%@ of %@ files", language: language.effectiveLanguage),
                 visibleCount,
                 vm.entries.count.formatted()
             )
         }
         return String(
-            format: NSLocalizedString("%@ files", comment: "Visible file count."),
+            format: appText(vm.displayedEntries.count == 1 ? "%@ file" : "%@ files", language: language.effectiveLanguage),
             visibleCount
         )
     }
 
     private var duplicateCountText: String {
         String(
-            format: NSLocalizedString("%@ duplicates", comment: "Visible duplicate file count."),
+            format: appText(vm.displayedDuplicateCount == 1 ? "%@ duplicate" : "%@ duplicates", language: language.effectiveLanguage),
             vm.displayedDuplicateCount.formatted()
         )
     }
 
     // MARK: - Fehlerliste
 
+    private var missingFolderCount: Int { vm.scanErrors.count(where: \.isMissing) }
+    private var deniedFolderCount: Int { vm.scanErrors.count - missingFolderCount }
+
     private var errorBar: some View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(AppTheme.gold)
-            Text("\(vm.scanErrors.count) folders skipped (no permission)")
-                .font(.caption)
-                .foregroundStyle(AppTheme.theme.textSecondary)
+            Group {
+                if missingFolderCount > 0 {
+                    Text("\(missingFolderCount) folders unavailable")
+                }
+                if deniedFolderCount > 0 {
+                    Text("\(deniedFolderCount) folders skipped (no permission)")
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(AppTheme.theme.textSecondary)
             Spacer()
         }
         .padding(.horizontal, 12)

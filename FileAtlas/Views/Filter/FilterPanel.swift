@@ -54,7 +54,7 @@ struct FilterPanel: View {
                     Picker("Tag filter", selection: $vm.selectedTagFilter) {
                         Text("All tags").tag(FileTag?.none)
                         ForEach(vm.availableTags) { tag in
-                            Text(tag.title).tag(FileTag?.some(tag))
+                            tag.label.tag(FileTag?.some(tag))
                         }
                     }
                 }
@@ -62,7 +62,7 @@ struct FilterPanel: View {
                 Section("Table density") {
                     Picker("Row height", selection: $vm.rowDensity) {
                         ForEach(FileRowDensity.allCases) { density in
-                            Text(density.title).tag(density)
+                            Text(LocalizedStringKey(density.title)).tag(density)
                         }
                     }
                     .pickerStyle(.segmented)

@@ -39,7 +39,7 @@ struct AppearanceSettingsSection: View {
 
                 Picker(language.text("Zeilenhöhe", "Row height"), selection: $vm.rowDensity) {
                     ForEach(FileRowDensity.allCases) { density in
-                        Text(density.title).tag(density)
+                        Text(LocalizedStringKey(density.title)).tag(density)
                     }
                 }
                 .pickerStyle(.segmented)

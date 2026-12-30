@@ -19,7 +19,7 @@ import Security
 
 nonisolated struct ZipArchiver {
 
-    enum ZipError: Error { case cannotCreateFile, cancelled }
+    enum ZipError: Error { case cannotCreateFile, cancelled, noReadableFiles }
 
     private static let zip64Threshold: UInt64 = 0xFFFF_FFFF
     private static let maxInMemoryCompressionSize = 64 * 1024 * 1024
@@ -33,17 +33,19 @@ nonisolated struct ZipArchiver {
         options: BackupArchiveOptions = BackupArchiveOptions(),
         includedFilePaths: Set<String>? = nil,
         shouldCancel: () -> Bool = { false },
+        onSkipped: (URL) -> Void = { _ in },
         progress: (_ bytesProcessed: Int64, _ filesProcessed: Int, _ currentPath: URL) -> Void = { _, _, _ in }
     ) throws {
         try create(
             sources: [source], destination: destination, password: password,
             options: options, includeSourceDirectory: false,
             includedFilePaths: includedFilePaths,
-            shouldCancel: shouldCancel, progress: progress
+            shouldCancel: shouldCancel, onSkipped: onSkipped, progress: progress
         )
     }
 
     /// Erstellt ein einzelnes ZIP aus mehreren Dateien und/oder Ordnern.
+    /// Nicht lesbare Dateien fehlen im Archiv und werden über `onSkipped` gemeldet.
     static func create(
         sources: [URL],
         destination: URL,
@@ -52,12 +54,19 @@ nonisolated struct ZipArchiver {
         includeSourceDirectory: Bool = true,
         includedFilePaths: Set<String>? = nil,
         shouldCancel: () -> Bool = { false },
+        onSkipped: (URL) -> Void = { _ in },
         progress: (_ bytesProcessed: Int64, _ filesProcessed: Int, _ currentPath: URL) -> Void = { _, _, _ in }
     ) throws {
+        var skippedCount = 0
+        func skip(_ url: URL) {
+            skippedCount += 1
+            onSkipped(url)
+        }
         let files = archiveFiles(
             in: sources,
             includeSourceDirectory: includeSourceDirectory,
-            includedFilePaths: includedFilePaths
+            includedFilePaths: includedFilePaths,
+            onUnreadable: skip
         )
 
         FileManager.default.createFile(atPath: destination.path, contents: nil)
@@ -77,7 +86,7 @@ nonisolated struct ZipArchiver {
         var entryCount: UInt64 = 0
         var bytesProcessed: Int64 = 0
 
-        for (index, archiveFile) in files.enumerated() {
+        for archiveFile in files {
             if shouldCancel() { throw ZipError.cancelled }
 
             let file = archiveFile.url
@@ -86,16 +95,20 @@ nonisolated struct ZipArchiver {
             let fileSize = Int64((try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
             let shouldStreamStored = canStreamStored && fileSize > maxInMemoryCompressionSize
 
-            let uncompSize: UInt64
-            let compSize: UInt64
+            var uncompSize: UInt64
+            var compSize: UInt64
             let headerCRC: UInt32
             let storedMethod: UInt16
             let aesExtra: Data?
             let fileData: Data?
             let usesDataDescriptor: Bool
             var streamedCRC: UInt32?
+            var input: FileHandle?
+            defer { try? input?.close() }
 
             if shouldStreamStored {
+                input = try? FileHandle(forReadingFrom: file)
+                guard input != nil else { skip(file); continue }
                 uncompSize = UInt64(max(0, fileSize))
                 compSize = UInt64(max(0, fileSize))
                 headerCRC = 0
@@ -105,7 +118,7 @@ nonisolated struct ZipArchiver {
                 usesDataDescriptor = true
             } else {
                 if shouldCancel() { throw ZipError.cancelled }
-                let raw = (try? Data(contentsOf: file)) ?? Data()
+                guard let raw = try? Data(contentsOf: file) else { skip(file); continue }
                 if shouldCancel() { throw ZipError.cancelled }
                 let crc = crc32(raw)
                 let (payload, method) = try compress(raw, compressionEnabled: options.compressionEnabled, shouldCancel: shouldCancel)
@@ -162,14 +175,18 @@ nonisolated struct ZipArchiver {
             local.append(localExtra)
 
             if shouldCancel() { throw ZipError.cancelled }
-            handle.write(local)
+            try handle.write(contentsOf: local)
             if let fileData {
-                handle.write(fileData)
-            } else {
-                let streamed = try writeStoredFile(file, to: handle, shouldCancel: shouldCancel)
+                try handle.write(contentsOf: fileData)
+            } else if let input {
+                // Höchstens die angekündigte Größe lesen; ist die Datei inzwischen kürzer,
+                // zählt die tatsächlich geschriebene Menge.
+                let streamed = try writeStoredFile(input, limit: fileSize, to: handle, shouldCancel: shouldCancel)
+                uncompSize = UInt64(streamed.size)
+                compSize = uncompSize
                 streamedCRC = streamed.crc
                 let descriptor = dataDescriptor(crc: streamed.crc, comp: UInt64(streamed.size), uncomp: UInt64(streamed.size), zip64: needsZip64)
-                handle.write(descriptor)
+                try handle.write(contentsOf: descriptor)
             }
             if shouldCancel() { throw ZipError.cancelled }
             let descriptorSize = usesDataDescriptor ? UInt64(dataDescriptorSize(zip64: needsZip64)) : 0
@@ -179,7 +196,7 @@ nonisolated struct ZipArchiver {
             let centralCRC = streamedCRC ?? headerCRC
             var cd = Data()
             cd.le(UInt32(0x02014b50))
-            cd.le(UInt16(needsZip64 ? 45 : 51))                                   // version made by
+            cd.le(UInt16(3 << 8 | (needsZip64 ? 45 : 51)))                        // version made by: Unix, sonst liest unzip Umlaute falsch
             cd.le(UInt16(needsZip64 ? 45 : (storedMethod == 99 ? 51 : 20)))       // version needed
             cd.le(UInt16(usesDataDescriptor ? 0x0808 : 0x0800))
             cd.le(storedMethod)
@@ -199,7 +216,7 @@ nonisolated struct ZipArchiver {
             cd.le(UInt16(0))                                                      // comment length
             cd.le(UInt16(0))                                                      // disk number start
             cd.le(UInt16(0))                                                      // internal attrs
-            cd.le(UInt32(0))                                                      // external attrs
+            cd.le(UInt32(0o100000 | permissions(of: file)) << 16)                 // external attrs: Dateirechte
             cd.le(UInt32(localOffset >= zip64Threshold ? 0xFFFFFFFF : UInt32(localOffset)))
             cd.append(nameBytes)
             cd.append(centralExtra)
@@ -207,14 +224,16 @@ nonisolated struct ZipArchiver {
 
             entryCount += 1
             bytesProcessed += Int64(uncompSize)
-            progress(bytesProcessed, index + 1, file)
+            progress(bytesProcessed, Int(entryCount), file)
         }
+
+        if entryCount == 0, skippedCount > 0 { throw ZipError.noReadableFiles }
 
         // ----- Central Directory + (Zip64) EOCD -----
         if shouldCancel() { throw ZipError.cancelled }
         let centralOffset = offset
         let centralSize = UInt64(central.count)
-        handle.write(central)
+        try handle.write(contentsOf: central)
 
         let needsZip64EOCD = centralOffset >= zip64Threshold
             || centralSize >= zip64Threshold
@@ -222,8 +241,8 @@ nonisolated struct ZipArchiver {
 
         if needsZip64EOCD {
             let zip64EOCDOffset = centralOffset + centralSize
-            handle.write(zip64EOCD(entryCount: entryCount, centralSize: centralSize, centralOffset: centralOffset))
-            handle.write(zip64Locator(zip64EOCDOffset: zip64EOCDOffset))
+            try handle.write(contentsOf: zip64EOCD(entryCount: entryCount, centralSize: centralSize, centralOffset: centralOffset))
+            try handle.write(contentsOf: zip64Locator(zip64EOCDOffset: zip64EOCDOffset))
         }
 
         var eocd = Data()
@@ -235,14 +254,14 @@ nonisolated struct ZipArchiver {
         eocd.le(UInt32(centralSize >= zip64Threshold ? 0xFFFFFFFF : UInt32(centralSize)))
         eocd.le(UInt32(centralOffset >= zip64Threshold ? 0xFFFFFFFF : UInt32(centralOffset)))
         eocd.le(UInt16(0))                                                        // comment length
-        handle.write(eocd)
+        try handle.write(contentsOf: eocd)
         didFinish = true
     }
 
     // MARK: - Dateiliste
 
     /// Alle regulären Dateien (rekursiv) relativ zu `folder`.
-    static func regularFiles(in folder: URL) -> [URL] {
+    static func regularFiles(in folder: URL, onUnreadable: @escaping (URL) -> Void = { _ in }) -> [URL] {
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
 
@@ -253,7 +272,11 @@ nonisolated struct ZipArchiver {
         guard let en = FileManager.default.enumerator(
             at: folder,
             includingPropertiesForKeys: [.isRegularFileKey],
-            options: []
+            options: [],
+            errorHandler: { url, _ in
+                onUnreadable(url)
+                return true
+            }
         ) else { return [] }
         var result: [URL] = []
         for case let url as URL in en {
@@ -279,8 +302,13 @@ nonisolated struct ZipArchiver {
         if ((try? base.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true) {
             return base.lastPathComponent
         }
-        let basePath = base.path(percentEncoded: false)
-        let full = url.path(percentEncoded: false)
+        var basePath = base.path(percentEncoded: false)
+        var full = url.path(percentEncoded: false)
+        if !full.hasPrefix(basePath) {
+            // Führt die Quelle über eine Verknüpfung, liefert macOS die Dateien unter dem echten Pfad.
+            basePath = base.resolvingSymlinksInPath().path(percentEncoded: false)
+            full = url.resolvingSymlinksInPath().path(percentEncoded: false)
+        }
         var rel = full.hasPrefix(basePath) ? String(full.dropFirst(basePath.count)) : full
         while rel.hasPrefix("/") { rel.removeFirst() }
         return rel
@@ -294,11 +322,19 @@ nonisolated struct ZipArchiver {
     private static func archiveFiles(
         in sources: [URL],
         includeSourceDirectory: Bool,
-        includedFilePaths: Set<String>?
+        includedFilePaths: Set<String>?,
+        onUnreadable: (URL) -> Void
     ) -> [ArchiveFile] {
+        func readableFiles(in source: URL) -> [URL] {
+            var unreadable: [URL] = []
+            let files = regularFiles(in: source) { unreadable.append($0) }
+            unreadable.forEach(onUnreadable)
+            return files
+        }
+
         guard includeSourceDirectory || sources.count != 1 else {
             let source = sources[0]
-            return regularFiles(in: source).filter { file in
+            return readableFiles(in: source).filter { file in
                 includedFilePaths?.contains(file.path(percentEncoded: false)) ?? true
             }.map {
                 ArchiveFile(url: $0, name: relativePath(of: $0, base: source))
@@ -317,7 +353,7 @@ nonisolated struct ZipArchiver {
             }
 
             let sourceIsFile = (try? source.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
-            for file in regularFiles(in: source) where includedFilePaths?.contains(file.path(percentEncoded: false)) ?? true {
+            for file in readableFiles(in: source) where includedFilePaths?.contains(file.path(percentEncoded: false)) ?? true {
                 let name = sourceIsFile
                     ? topLevelName
                     : "\(topLevelName)/\(relativePath(of: file, base: source))"
@@ -325,6 +361,60 @@ nonisolated struct ZipArchiver {
             }
         }
         return result
+    }
+
+    // MARK: - Archivinhalt lesen
+
+    /// Namen aller Einträge aus dem Inhaltsverzeichnis eines ZIP. `unzip` ersetzt
+    /// Umlaute in seiner Ausgabe durch Fragezeichen. `nil`, wenn das Verzeichnis
+    /// nicht lesbar ist oder Namen nicht in UTF-8 vorliegen.
+    static func entryNames(in archive: URL) -> [String]? {
+        guard let handle = try? FileHandle(forReadingFrom: archive) else { return nil }
+        defer { try? handle.close() }
+
+        func read(at offset: UInt64, count: Int) -> [UInt8]? {
+            guard (try? handle.seek(toOffset: offset)) != nil,
+                  let data = try? handle.read(upToCount: count), data.count == count else { return nil }
+            return [UInt8](data)
+        }
+        func number(_ bytes: [UInt8], _ position: Int, _ length: Int) -> UInt64 {
+            (0..<length).reduce(0) { $0 | UInt64(bytes[position + $1]) << UInt64(8 * $1) }
+        }
+
+        // Das Endverzeichnis steht am Schluss, dahinter höchstens 64 KB Kommentar.
+        guard let size = try? handle.seekToEnd(), size >= 22 else { return nil }
+        let tailCount = Int(min(size, 22 + 65_535))
+        let tailStart = size - UInt64(tailCount)
+        guard let tail = read(at: tailStart, count: tailCount),
+              let end = stride(from: tailCount - 22, through: 0, by: -1)
+                .first(where: { number(tail, $0, 4) == 0x06054b50 })
+        else { return nil }
+
+        var directorySize = number(tail, end + 12, 4)
+        var directoryOffset = number(tail, end + 16, 4)
+        if end >= 20, number(tail, end - 20, 4) == 0x07064b50 {
+            guard let zip64 = read(at: number(tail, end - 12, 8), count: 56),
+                  number(zip64, 0, 4) == 0x06064b50 else { return nil }
+            directorySize = number(zip64, 40, 8)
+            directoryOffset = number(zip64, 48, 8)
+        }
+        guard directorySize <= size, directoryOffset <= size - directorySize else { return nil }
+        guard directorySize > 0 else { return [] }
+        guard let directory = read(at: directoryOffset, count: Int(directorySize)) else { return nil }
+
+        var names: [String] = []
+        var position = 0
+        while position < directory.count {
+            guard position + 46 <= directory.count,
+                  number(directory, position, 4) == 0x02014b50 else { return nil }
+            let nameEnd = position + 46 + Int(number(directory, position + 28, 2))
+            guard nameEnd <= directory.count,
+                  let name = String(bytes: directory[(position + 46)..<nameEnd], encoding: .utf8)
+            else { return nil }
+            names.append(name)
+            position = nameEnd + Int(number(directory, position + 30, 2) + number(directory, position + 32, 2))
+        }
+        return names
     }
 
     // MARK: - Kompression
@@ -350,19 +440,16 @@ nonisolated struct ZipArchiver {
         return (dst, 8)
     }
 
-    private static func writeStoredFile(_ file: URL, to handle: FileHandle, shouldCancel: () -> Bool) throws -> (size: Int64, crc: UInt32) {
-        let input = try FileHandle(forReadingFrom: file)
-        defer { try? input.close() }
-
+    private static func writeStoredFile(_ input: FileHandle, limit: Int64, to handle: FileHandle, shouldCancel: () -> Bool) throws -> (size: Int64, crc: UInt32) {
         var size: Int64 = 0
         var crc: UInt32 = 0xFFFFFFFF
-        while true {
+        while size < limit {
             if shouldCancel() { throw ZipError.cancelled }
-            let data = try input.read(upToCount: 8 * 1024 * 1024) ?? Data()
+            let data = try input.read(upToCount: Int(min(limit - size, 8 * 1024 * 1024))) ?? Data()
             if data.isEmpty { break }
             size += Int64(data.count)
             crc = updateCRC(crc, with: data)
-            handle.write(data)
+            try handle.write(contentsOf: data)
         }
         return (size, crc ^ 0xFFFFFFFF)
     }
@@ -567,6 +654,11 @@ nonisolated struct ZipArchiver {
             }
         }
         return crc
+    }
+
+    private static func permissions(of url: URL) -> UInt16 {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false))
+        return (attributes?[.posixPermissions] as? NSNumber)?.uint16Value ?? 0o644
     }
 
     private static func dosDateTime(for url: URL) -> (time: UInt16, date: UInt16) {

@@ -69,7 +69,7 @@ struct DetailPanelView: View {
                             .lineLimit(2)
                         if entry.isDuplicate { DuplicateBadge() }
                     }
-                    Text(entry.isDirectory ? "Folder" : entry.fileExtension.uppercased())
+                    entry.kindLabel
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.theme.textSecondary)
                 }
@@ -144,19 +144,23 @@ struct DetailPanelView: View {
             metaRow("Size", entry.formattedSize)
             metaRow("Created", dateString(entry.created))
             metaRow("Modified", dateString(entry.modified))
-            metaRow("Type", entry.isDirectory ? "Folder" : entry.fileExtension.uppercased())
+            metaRow("Type", entry.kindLabel)
         }
         .padding(14)
         .background(AppTheme.surfaceRaised, in: .rect(cornerRadius: AppTheme.theme.cornerRadius))
     }
 
     private func metaRow(_ label: LocalizedStringKey, _ value: String) -> some View {
+        metaRow(label, Text(verbatim: value))
+    }
+
+    private func metaRow(_ label: LocalizedStringKey, _ value: Text) -> some View {
         HStack(alignment: .top) {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(AppTheme.theme.textSecondary)
             Spacer()
-            Text(value)
+            value
                 .font(.caption.weight(.medium))
                 .foregroundStyle(AppTheme.theme.textPrimary)
                 .multilineTextAlignment(.trailing)

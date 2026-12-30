@@ -17,9 +17,11 @@ struct BackupCompletion: Equatable {
 }
 
 private struct BackupExecutionResult: Sendable {
-    let artifactURL: URL
+    /// `nil`, wenn es nichts zu sichern gab.
+    let artifactURL: URL?
     let itemCount: Int
     let isIncremental: Bool
+    var skippedPaths: [String] = []
 }
 
 @Observable
@@ -75,7 +77,12 @@ final class BackupManager {
     }
 
     func sourceDisplayName(for location: URL) -> String {
-        resolveSource(config(for: location), fallback: location).lastPathComponent
+        source(for: location).lastPathComponent
+    }
+
+    /// Die abweichend gewählte Quelle oder der Ort selbst.
+    func source(for location: URL) -> URL {
+        resolveSource(config(for: location), fallback: location)
     }
 
     // MARK: - Passwort (Keychain)
@@ -99,7 +106,7 @@ final class BackupManager {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = NSLocalizedString("Choose", comment: "")
+        panel.prompt = appText("Choose")
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         var config = config(for: location)
@@ -113,7 +120,7 @@ final class BackupManager {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = false
-        panel.prompt = NSLocalizedString("Choose", comment: "")
+        panel.prompt = appText("Choose")
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         var config = config(for: location)
@@ -125,7 +132,7 @@ final class BackupManager {
     // MARK: - Größe / Vorbedingungen
 
     func estimatedSize(of location: URL) -> Int64 {
-        BackupEngine.estimatedSize(of: resolveSource(config(for: location), fallback: location))
+        BackupEngine.estimatedSize(of: source(for: location))
     }
 
     // MARK: - Backup ausführen
@@ -135,27 +142,34 @@ final class BackupManager {
 
         var config = config(for: location)
         guard let destDir = resolveDestination(config) else {
-            statusMessage = NSLocalizedString("No backup destination chosen.", comment: "")
+            statusMessage = appText("No backup destination chosen.")
             return
         }
 
         let locationPath = config.locationPath
+        let password = config.passwordEnabled ? KeychainStore.password(for: locationPath) : nil
+        if config.passwordEnabled, config.kind != .indexOnly, password?.isEmpty ?? true {
+            // Nie stillschweigend unverschlüsselt sichern.
+            completedBackup = nil
+            statusMessage = Self.message(for: BackupEngine.BackupError.passwordMissing)
+            return
+        }
         let source = resolveSource(config, fallback: location)
         activeBackupLocation = locationPath
         activeSourceName = source.lastPathComponent
         currentItemName = ""
         progressFraction = 0
-        progressLabel = NSLocalizedString("Preparing…", comment: "")
+        progressLabel = appText("Preparing…")
         statusMessage = nil
         completedBackup = nil
         isCancelling = false
 
-        let password = config.passwordEnabled ? KeychainStore.password(for: locationPath) : nil
         let kind = config.kind
         let compressionEnabled = config.compressionEnabled
         let hashManifestEnabled = config.hashManifestEnabled
         let incrementalEnabled = config.incrementalEnabled
-        let lastBackupDate = config.lastBackupDate
+        let chain = incrementalEnabled ? config.incrementalChain(destination: destDir, source: source) : []
+        let startedAt = Date()
         let timestamp = Self.timestamp()
 
         let destScoped = destDir.startAccessingSecurityScopedResource()
@@ -163,8 +177,13 @@ final class BackupManager {
 
         let task = Task.detached(priority: .utility) { [weak self] () throws -> BackupExecutionResult in
             try Task.checkCancellation()
+            func exists(_ url: URL) -> Bool { FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) }
+            guard exists(source) else { throw BackupEngine.BackupError.sourceUnavailable }
+            guard exists(destDir) else { throw BackupEngine.BackupError.destinationUnavailable }
             var artifactURL: URL?
             var completedFileCount = 0
+            var skipped: [String] = []
+            var isIncremental = false
 
             if kind == .indexOnly || kind == .both {
                 try Task.checkCancellation()
@@ -188,59 +207,78 @@ final class BackupManager {
                         let itemName = currentPath.lastPathComponent
                         guard pct != lastPct || !itemName.isEmpty else { return }
                         lastPct = pct
-                        let label = String(format: NSLocalizedString("%lld files", comment: ""), files)
+                        let label = String(format: appText("%lld files"), files)
                         Task { @MainActor [weak self] in
-                            self?.progressFraction = fraction
-                            self?.progressLabel = label
-                            self?.currentItemName = itemName
+                            self?.reportProgress(fraction, label: label, item: itemName, for: locationPath)
                         }
                     }
-                if incrementalEnabled, let lastBackupDate {
-                    artifactURL = try BackupEngine.writeIncrementalZip(
+                let onSkipped: (URL) -> Void = { skipped.append(ZipArchiver.relativePath(of: $0, base: source)) }
+                if let latest = chain.first, let knownFiles = Self.files(in: chain) {
+                    isIncremental = true
+                    let zipURL = try BackupEngine.writeIncrementalZip(
                         location: source, destinationDir: destDir, timestamp: timestamp,
-                        after: lastBackupDate, password: password, shouldCancel: { Task.isCancelled },
-                        options: options, progress: reportProgress
+                        after: latest.date, knownFiles: knownFiles, retryFiles: Set(latest.skippedPaths),
+                        password: password, shouldCancel: { Task.isCancelled },
+                        options: options, onSkipped: onSkipped, progress: reportProgress
                     )
+                    artifactURL = zipURL ?? artifactURL
                 } else {
                     artifactURL = try BackupEngine.writeFullZip(
                         location: source, destinationDir: destDir, timestamp: timestamp,
                         password: password, shouldCancel: { Task.isCancelled },
-                        options: options, progress: reportProgress
+                        options: options, onSkipped: onSkipped, progress: reportProgress
                     )
                 }
             }
-            guard let artifactURL else { throw CancellationError() }
             return BackupExecutionResult(
                 artifactURL: artifactURL,
                 itemCount: completedFileCount,
-                isIncremental: incrementalEnabled && lastBackupDate != nil && kind != .indexOnly
+                isIncremental: isIncremental && artifactURL?.pathExtension == "zip",
+                skippedPaths: skipped
             )
         }
         backupTask = task
         let result = await task.result
         backupTask = nil
-        if destScoped { destDir.stopAccessingSecurityScopedResource() }
-        if sourceScoped { source.stopAccessingSecurityScopedResource() }
+        // Erst nach dem Aufräumen alter Archive freigeben.
+        defer {
+            if destScoped { destDir.stopAccessingSecurityScopedResource() }
+            if sourceScoped { source.stopAccessingSecurityScopedResource() }
+        }
 
         switch result {
         case .success(let result):
-            config.lastBackupDate = Date()
-            let record = BackupRecord(
-                artifactURL: result.artifactURL,
+            // Einstellungen können während der Sicherung geändert worden sein.
+            config = self.config(for: location)
+            // Der Beginn zählt: Was sich währenddessen ändert, kommt beim nächsten Mal mit.
+            config.lastBackupDate = startedAt
+            guard let artifactURL = result.artifactURL else {
+                saveConfig(config)
+                completedBackup = nil
+                statusMessage = result.skippedPaths.isEmpty
+                    ? appText("No files changed since the last backup.")
+                    : Self.completionMessage(skippedCount: result.skippedPaths.count)
+                break
+            }
+            let archiveSize = Self.fileSize(at: artifactURL)
+            config.history.append(BackupRecord(
+                date: startedAt,
+                artifactURL: artifactURL,
                 itemCount: result.itemCount,
-                archiveSize: Self.fileSize(at: result.artifactURL),
-                isIncremental: result.isIncremental
-            )
-            config.history.append(record)
+                archiveSize: archiveSize,
+                isIncremental: result.isIncremental,
+                sourcePath: source.path(percentEncoded: false),
+                skippedPaths: result.skippedPaths
+            ))
             pruneHistory(&config, destination: destDir)
             saveConfig(config)
             completedBackup = BackupCompletion(
                 sourceName: source.lastPathComponent,
                 destinationName: destDir.lastPathComponent,
                 itemCount: result.itemCount,
-                archiveSize: Self.fileSize(at: result.artifactURL)
+                archiveSize: archiveSize
             )
-            statusMessage = NSLocalizedString("Backup completed.", comment: "")
+            statusMessage = Self.completionMessage(skippedCount: result.skippedPaths.count)
         case .failure(let error):
             completedBackup = nil
             statusMessage = Self.message(for: error)
@@ -265,11 +303,11 @@ final class BackupManager {
     ) async {
         guard activeBackupLocation == nil, !sources.isEmpty else { return }
 
-        activeBackupLocation = "selection"
-        activeSourceName = sources.count == 1 ? sources[0].lastPathComponent : "\(sources.count) selected items"
+        activeBackupLocation = Self.selectionKey
+        activeSourceName = sources.count == 1 ? sources[0].lastPathComponent : String(format: appText("%lld selected items"), sources.count)
         currentItemName = ""
         progressFraction = 0
-        progressLabel = NSLocalizedString("Preparing…", comment: "")
+        progressLabel = appText("Preparing…")
         statusMessage = nil
 
         completedBackup = nil
@@ -284,6 +322,7 @@ final class BackupManager {
             try Task.checkCancellation()
             var lastPct = -1.0
             var completedFileCount = 0
+            var skipped: [String] = []
             let artifactURL = try BackupEngine.writeFullZip(
                 sources: sources,
                 destinationDir: destination,
@@ -294,21 +333,20 @@ final class BackupManager {
                     compressionEnabled: compressionEnabled,
                     hashManifestEnabled: hashManifestEnabled
                 ),
+                onSkipped: { skipped.append($0.lastPathComponent) },
                 progress: { fraction, files, currentPath in
                     completedFileCount = files
                     let pct = (fraction * 100).rounded()
                     let itemName = currentPath.lastPathComponent
                     guard pct != lastPct || !itemName.isEmpty else { return }
                     lastPct = pct
-                    let label = String(format: NSLocalizedString("%lld files", comment: ""), files)
+                    let label = String(format: appText("%lld files"), files)
                     Task { @MainActor [weak self] in
-                        self?.progressFraction = fraction
-                        self?.progressLabel = label
-                        self?.currentItemName = itemName
+                        self?.reportProgress(fraction, label: label, item: itemName, for: Self.selectionKey)
                     }
                 }
             )
-            return BackupExecutionResult(artifactURL: artifactURL, itemCount: completedFileCount, isIncremental: false)
+            return BackupExecutionResult(artifactURL: artifactURL, itemCount: completedFileCount, isIncremental: false, skippedPaths: skipped)
         }
         backupTask = task
         let result = await task.result
@@ -320,12 +358,12 @@ final class BackupManager {
         switch result {
         case .success(let result):
             completedBackup = BackupCompletion(
-                sourceName: sources.count == 1 ? sources[0].lastPathComponent : "\(sources.count) selected items",
+                sourceName: sources.count == 1 ? sources[0].lastPathComponent : String(format: appText("%lld selected items"), sources.count),
                 destinationName: destination.lastPathComponent,
                 itemCount: result.itemCount,
-                archiveSize: Self.fileSize(at: result.artifactURL)
+                archiveSize: result.artifactURL.map(Self.fileSize(at:)) ?? 0
             )
-            statusMessage = NSLocalizedString("Backup completed.", comment: "")
+            statusMessage = Self.completionMessage(skippedCount: result.skippedPaths.count)
         case .failure(let error):
             completedBackup = nil
             statusMessage = Self.message(for: error)
@@ -342,7 +380,7 @@ final class BackupManager {
         guard isBackingUp else { return }
         backupTask?.cancel()
         isCancelling = true
-        progressLabel = NSLocalizedString("Cancelling…", comment: "")
+        progressLabel = appText("Cancelling…")
     }
 
     func dismissStatusMessage() {
@@ -429,6 +467,32 @@ final class BackupManager {
 
     // MARK: - Helpers
 
+    private static let selectionKey = "selection"
+
+    /// Verspätete Meldungen einer beendeten Sicherung werden verworfen.
+    private func reportProgress(_ fraction: Double, label: String, item: String, for location: String) {
+        guard activeBackupLocation == location, backupTask != nil, !isCancelling else { return }
+        progressFraction = fraction
+        progressLabel = label
+        currentItemName = item
+    }
+
+    /// Alle Pfade in den Archiven. `nil`, wenn eines fehlt oder nicht lesbar ist.
+    private nonisolated static func files(in chain: [BackupRecord]) -> Set<String>? {
+        var files = Set<String>()
+        for record in chain {
+            guard let names = ZipArchiver.entryNames(in: record.artifactURL) else { return nil }
+            files.formUnion(names)
+        }
+        return files
+    }
+
+    private static func completionMessage(skippedCount: Int) -> String {
+        skippedCount == 0
+            ? appText("Backup completed.")
+            : String(format: appText("Backup completed. %lld item(s) could not be read and are missing from it."), skippedCount)
+    }
+
     private func resolveDestination(_ config: BackupConfig) -> URL? {
         guard let data = config.destinationBookmark else { return nil }
         var stale = false
@@ -454,36 +518,42 @@ final class BackupManager {
     }
 
     private func pruneHistory(_ config: inout BackupConfig, destination: URL) {
-        let sorted = config.history.sorted { $0.date > $1.date }
-        guard config.retentionCount > 0, sorted.count > config.retentionCount else {
-            config.history = sorted
-            return
-        }
-
-        let kept = Array(sorted.prefix(config.retentionCount))
-        let removed = sorted.dropFirst(config.retentionCount)
-        let destinationPath = destination.standardizedFileURL.path(percentEncoded: false)
+        var (kept, removed) = config.splitHistoryForRetention()
         for record in removed {
             let artifact = record.artifactURL.standardizedFileURL
-            guard artifact.deletingLastPathComponent().path(percentEncoded: false) == destinationPath else { continue }
+            guard BackupConfig.isSameFolder(artifact.deletingLastPathComponent(), destination) else { continue }
             try? FileManager.default.removeItem(at: artifact)
             try? FileManager.default.removeItem(at: artifact.deletingPathExtension().appendingPathExtension("sha256"))
+            // Nicht löschbare Archive bleiben im Verlauf und werden beim nächsten Mal erneut versucht.
+            if FileManager.default.fileExists(atPath: artifact.path(percentEncoded: false)) { kept.append(record) }
         }
         config.history = kept
     }
 
     private static func message(for error: Error) -> String {
         if error is CancellationError {
-            return NSLocalizedString("Backup cancelled.", comment: "")
+            return appText("Backup cancelled.")
         }
         if case ZipArchiver.ZipError.cancelled = error {
-            return NSLocalizedString("Backup cancelled.", comment: "")
+            return appText("Backup cancelled.")
+        }
+        switch error {
+        case BackupEngine.BackupError.passwordMissing:
+            return appText("Backup stopped: the password is missing. Enter it again in the backup settings.")
+        case BackupEngine.BackupError.sourceUnavailable:
+            return appText("Backup stopped: the source is not available.")
+        case BackupEngine.BackupError.destinationUnavailable, ZipArchiver.ZipError.cannotCreateFile:
+            return appText("Backup stopped: the destination is not available.")
+        case ZipArchiver.ZipError.noReadableFiles:
+            return appText("Backup stopped: no file could be read.")
+        default:
+            break
         }
         if case BackupEngine.BackupError.insufficientSpace(let needed, let free) = error {
             let n = ByteCountFormatter.string(fromByteCount: needed, countStyle: .file)
             let f = ByteCountFormatter.string(fromByteCount: free, countStyle: .file)
-            return String(format: NSLocalizedString("Not enough free space: %@ needed, %@ available.", comment: ""), n, f)
+            return String(format: appText("Not enough free space: %@ needed, %@ available."), n, f)
         }
-        return String(format: NSLocalizedString("Backup failed: %@", comment: ""), error.localizedDescription)
+        return String(format: appText("Backup failed: %@"), error.localizedDescription)
     }
 }

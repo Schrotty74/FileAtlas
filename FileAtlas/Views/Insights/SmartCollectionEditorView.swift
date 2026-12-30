@@ -84,13 +84,13 @@ struct SmartCollectionEditorView: View {
                             .foregroundStyle(AppTheme.theme.textSecondary)
                     } else {
                         ForEach(vm.availableTags) { tag in
-                            Toggle(tag.title, isOn: Binding(
+                            Toggle(isOn: Binding(
                                 get: { selectedTagTitles.contains(tag.title) },
                                 set: { enabled in
                                     if enabled { selectedTagTitles.insert(tag.title) }
                                     else { selectedTagTitles.remove(tag.title) }
                                 }
-                            ))
+                            )) { tag.label }
                         }
                     }
                 }

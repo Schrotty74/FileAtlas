@@ -16,7 +16,7 @@ struct SimilarImagesView: View {
         VStack(spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(text("Aehnliche Bilder", "Similar Images")).font(.headline)
+                    Text(text("Ähnliche Bilder", "Similar Images")).font(.headline)
                     Text(text("Lokale Vision-Analyse, maximal 250 Bilder", "On-device Vision analysis, up to 250 images"))
                         .font(.caption).foregroundStyle(AppTheme.theme.textSecondary)
                 }
@@ -30,10 +30,11 @@ struct SimilarImagesView: View {
                 ProgressView(text("Bilder werden verglichen…", "Comparing images…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if groups.isEmpty {
-                ContentUnavailableView(text("Keine aehnlichen Bilder gefunden", "No similar images found"), systemImage: "photo.on.rectangle")
+                ContentUnavailableView(text("Keine ähnlichen Bilder gefunden", "No similar images found"), systemImage: "photo.on.rectangle")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(groups) { group in
-                    Section(text("\(group.entries.count) aehnliche Bilder", "\(group.entries.count) similar images")) {
+                    Section(text("\(group.entries.count) ähnliche Bilder", "\(group.entries.count) similar images")) {
                         ForEach(group.entries) { entry in
                             Button {
                                 NSWorkspace.shared.activateFileViewerSelecting([entry.path])

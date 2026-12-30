@@ -138,19 +138,19 @@ extension FilterPreset {
     /// Mitgelieferte Standard-Presets.
     static let bundled: [FilterPreset] = [
         FilterPreset(
-            name: "Nur Bilder",
+            name: appText("Nur Bilder"),
             includedExtensions: ["jpg", "jpeg", "png", "heic", "gif", "webp", "tiff"]
         ),
         FilterPreset(
-            name: "Nur Dokumente",
+            name: appText("Nur Dokumente"),
             includedExtensions: ["pdf", "docx", "pages", "txt", "md", "xlsx"]
         ),
         FilterPreset(
-            name: "Systemmüll ausblenden",
+            name: appText("Systemmüll ausblenden"),
             excludedExtensions: ["DS_Store", "localized", "log", "tmp"]
         ),
         FilterPreset(
-            name: "Keine RAW-Dateien",
+            name: appText("Keine RAW-Dateien"),
             excludedExtensions: ["raw", "cr2", "cr3", "arw", "nef", "dng"]
         ),
     ]

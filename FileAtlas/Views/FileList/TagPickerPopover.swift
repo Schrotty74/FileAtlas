@@ -91,15 +91,15 @@ struct TagPickerPopover: View {
         case "mp3", "aac", "flac", "wav", "m4a":
             titles.append("Audio")
         case "jpg", "jpeg", "png", "gif", "heic", "raw", "cr2", "arw":
-            titles.append("Foto")
+            titles.append(appText("Foto"))
         case "pdf", "docx", "doc", "pages":
-            titles.append("Dokument")
+            titles.append(appText("Dokument"))
         case "xlsx", "xls", "numbers", "csv":
-            titles.append("Tabelle")
+            titles.append(appText("Tabelle"))
         case "pptx", "ppt", "key":
-            titles.append("Präsentation")
+            titles.append(appText("Präsentation"))
         case "zip", "dmg", "rar", "7z":
-            titles.append("Archiv")
+            titles.append(appText("Archiv"))
         case "exe", "pkg", "msi", "apk":
             titles.append("Installer")
         case "app":
@@ -113,7 +113,7 @@ struct TagPickerPopover: View {
         let folderPath = entry.path.deletingLastPathComponent().path(percentEncoded: false)
         let normalizedPath = folderPath.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
         if normalizedPath.contains("rechnung") || normalizedPath.contains("invoice") {
-            titles.append("Rechnung")
+            titles.append(appText("Rechnung"))
         }
         if normalizedPath.contains("backup") {
             titles.append("Backup")
@@ -179,7 +179,7 @@ struct TagPill: View {
     let tag: FileTag
 
     var body: some View {
-        Text(tag.title)
+        tag.label
             .font(.caption2.weight(.medium))
             .lineLimit(1)
             .padding(.horizontal, 6)

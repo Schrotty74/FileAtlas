@@ -199,7 +199,7 @@ struct BackupProgressBanner: View {
                     Text(message).font(.callout.weight(.medium))
                     if let completion = backup.completedBackup {
                         HStack(spacing: 7) {
-                            Text(String(format: NSLocalizedString("%lld files", comment: ""), completion.itemCount))
+                            Text(String(format: appText("%lld files"), completion.itemCount))
                             Text(ByteCountFormatter.string(fromByteCount: completion.archiveSize, countStyle: .file))
                             Text(completion.destinationName)
                                 .lineLimit(1)

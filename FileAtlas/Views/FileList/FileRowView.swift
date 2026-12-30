@@ -31,7 +31,7 @@ struct FileRowView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(entry.isDirectory ? "Folder" : entry.fileExtension.uppercased())
+            entry.kindLabel
                 .font(.caption)
                 .foregroundStyle(AppTheme.theme.textSecondary)
                 .lineLimit(1)

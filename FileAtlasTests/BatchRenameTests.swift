@@ -53,6 +53,39 @@ struct BatchRenameTests {
         #expect(FileManager.default.fileExists(atPath: source.path(percentEncoded: false)))
     }
 
+    @Test(arguments: ["../moved.txt", "sub/moved.txt"])
+    func namesWithASlashDoNotMoveFiles(name: String) throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("FileAtlasTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appendingPathComponent("folder", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        let source = folder.appendingPathComponent("source.txt")
+        try Data("source".utf8).write(to: source)
+
+        let result = BatchRenameExecutor.apply([
+            BatchRenamePlan(source: source, destination: folder.appendingPathComponent(name)),
+        ])
+        #expect(result.renamedCount == 0)
+        #expect(FileManager.default.fileExists(atPath: source.path))
+    }
+
+    @Test
+    func executorChangesOnlyTheCase() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("FileAtlasTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let source = root.appendingPathComponent("report.txt")
+        try Data("source".utf8).write(to: source)
+
+        let result = BatchRenameExecutor.apply([
+            BatchRenamePlan(source: source, destination: root.appendingPathComponent("Report.txt")),
+        ])
+        #expect(result.failures.isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: root.path) == ["Report.txt"])
+    }
+
     @Test
     func executorRenamesAPlannedFile() throws {
         let root = FileManager.default.temporaryDirectory

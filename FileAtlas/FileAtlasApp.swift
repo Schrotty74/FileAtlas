@@ -63,6 +63,7 @@ struct FileAtlasApp: App {
 
         WindowGroup("Storage Analysis", id: "storage-analysis") {
             StorageAnalysisView()
+                .navigationTitle(language.text("Speicheranalyse", "Storage Analysis"))
                 .environment(vm)
                 .environment(appearance)
                 .environment(language)
@@ -171,9 +172,9 @@ struct FileAtlasCommands: Commands {
             Picker(menuText("Farbthema", "Color theme"), selection: Binding(
                 get: { appearance.colorTheme },
                 set: { appearance.colorTheme = $0 })) {
-                Text("Midnight Teal").tag(ColorTheme.midnightTeal)
+                Text(menuText("Mitternachtstürkis", "Midnight Teal")).tag(ColorTheme.midnightTeal)
                 Text("Retro").tag(ColorTheme.retro)
-                Text("Graphite Lime").tag(ColorTheme.graphiteLime)
+                Text(menuText("Graphit Limette", "Graphite Lime")).tag(ColorTheme.graphiteLime)
                 Text(menuText("Herbst", "Autumn")).tag(ColorTheme.autumn)
                 Text(menuText("Winter", "Winter")).tag(ColorTheme.winter)
                 Text(menuText("Glas", "Glass")).tag(ColorTheme.glass)

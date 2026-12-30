@@ -41,7 +41,7 @@ struct ScanSettingsSection: View {
                 .confirmationDialog(language.text("Cache leeren?", "Clear Cache?"), isPresented: $showClearCacheConfirmation, titleVisibility: .visible) {
                     Button(language.text("Cache leeren", "Clear Cache"), role: .destructive) {
                         vm.clearIndexCache()
-                        cacheClearMessage = NSLocalizedString("Cache cleared.", comment: "")
+                        cacheClearMessage = appText("Cache cleared.")
                     }
                     Button(language.text("Abbrechen", "Cancel"), role: .cancel) {}
                 } message: {

@@ -157,7 +157,9 @@ struct LocationTreeRow: View {
                             .foregroundStyle(AppTheme.theme.textSecondary)
                     } else if let stats = vm.locationStats(for: url) {
                         if stats.isFiltered {
-                            Text("\(stats.visibleCount) von \(stats.totalCount) Dateien")
+                            (stats.totalCount == 1
+                                ? Text("\(stats.visibleCount) von \(stats.totalCount) Datei")
+                                : Text("\(stats.visibleCount) von \(stats.totalCount) Dateien"))
                                 .font(.caption2)
                                 .foregroundStyle(AppTheme.theme.textSecondary)
                                 .contentTransition(motionEnabled ? .numericText() : .identity)

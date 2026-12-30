@@ -63,7 +63,7 @@ struct SelectionBackupView: View {
                     HStack {
                         Image(systemName: destination == nil ? "folder.badge.questionmark" : "folder.fill")
                             .foregroundStyle(destination == nil ? AppTheme.theme.textSecondary : AppTheme.theme.accentColor)
-                        Text(destination?.path(percentEncoded: false) ?? "No destination chosen")
+                        (destination.map { Text(verbatim: $0.path(percentEncoded: false)) } ?? Text("No destination chosen"))
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .foregroundStyle(destination == nil ? AppTheme.theme.textSecondary : AppTheme.theme.textPrimary)
@@ -82,7 +82,7 @@ struct SelectionBackupView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = NSLocalizedString("Choose", comment: "")
+        panel.prompt = appText("Choose")
         guard panel.runModal() == .OK else { return }
         destination = panel.url
     }

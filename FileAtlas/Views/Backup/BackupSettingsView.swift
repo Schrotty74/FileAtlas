@@ -89,7 +89,7 @@ struct BackupSettingsView: View {
                             .tint(AppTheme.theme.accentColor)
                         Toggle(text("Inkrementelle Sicherungen nach der ersten Vollsicherung", "Incremental backups after the first full backup"), isOn: $incrementalEnabled)
                             .tint(AppTheme.theme.accentColor)
-                        Text(text("Nur Dateien, die sich seit der letzten erfolgreichen Sicherung geaendert haben, kommen in spaetere inkrementelle Archive.", "Only files changed since the last successful backup are added to later incremental archives."))
+                        Text(text("Spätere Archive enthalten nur neue und geänderte Dateien. Ist die Zahl unter „Aufbewahrung“ erreicht, entsteht eine neue Vollsicherung. Die alte bleibt, solange spätere Archive sie brauchen.", "Later archives contain only new and changed files. When the number under Retention is reached, a new full backup is created. The old one is kept while later archives need it."))
                             .font(.caption)
                             .foregroundStyle(AppTheme.theme.textSecondary)
                         Text("Large already-compressed files are streamed for speed and cancellation responsiveness.")
@@ -113,7 +113,7 @@ struct BackupSettingsView: View {
                     HStack {
                         Image(systemName: hasDestination ? "folder.fill" : "folder.badge.questionmark")
                             .foregroundStyle(hasDestination ? AppTheme.theme.accentColor : AppTheme.theme.textSecondary)
-                        Text(destinationName ?? NSLocalizedString("No destination chosen", comment: ""))
+                        Text(destinationName ?? appText("No destination chosen"))
                             .foregroundStyle(hasDestination ? AppTheme.theme.textPrimary : AppTheme.theme.textSecondary)
                         Spacer()
                         Button("Choose…") {
@@ -169,7 +169,7 @@ struct BackupSettingsView: View {
                                     Image(systemName: "checklist")
                                 }
                                 .buttonStyle(.borderless)
-                                .disabled(!FileManager.default.fileExists(atPath: record.artifactURL.path(percentEncoded: false)))
+                                .disabled(!record.isArchive || !FileManager.default.fileExists(atPath: record.artifactURL.path(percentEncoded: false)))
                                 Button {
                                     NSWorkspace.shared.activateFileViewerSelecting([record.artifactURL])
                                 } label: {
@@ -263,9 +263,9 @@ struct BackupSettingsView: View {
 
     private func refreshEstimate() {
         estimatedSize = nil
-        let loc = location
+        let source = backup.source(for: location)
         Task {
-            estimatedSize = await Task.detached { BackupEngine.estimatedSize(of: loc) }.value
+            estimatedSize = await Task.detached { BackupEngine.estimatedSize(of: source) }.value
         }
     }
 

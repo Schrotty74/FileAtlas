@@ -10,6 +10,8 @@ nonisolated struct ScanFailure: Identifiable, Sendable {
     let id = UUID()
     let path: String
     let reason: String
+    /// Der Ordner fehlt, z. B. weil sein Laufwerk nicht angeschlossen ist.
+    let isMissing: Bool
 }
 
 nonisolated struct ScanChangeSummary: Sendable {
@@ -30,5 +32,5 @@ nonisolated struct StorageTypeSummary: Identifiable, Sendable {
     let totalSize: Int64
 
     var id: String { fileExtension }
-    var displayName: String { fileExtension.isEmpty ? "No extension" : fileExtension.uppercased() }
+    var displayName: String { fileExtension.isEmpty ? appText("No extension") : fileExtension.uppercased() }
 }

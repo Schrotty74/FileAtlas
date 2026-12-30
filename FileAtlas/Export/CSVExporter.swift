@@ -11,7 +11,7 @@ nonisolated struct CSVExporter {
 
     static func makeData(for entries: [FileEntry]) -> Data {
         var rows: [[String]] = []
-        rows.append(["Name", "Pfad", "Größe", "Erstellungsdatum", "Änderungsdatum", "Dateityp", "Duplikat"])
+        rows.append(["Name", appText("Pfad"), appText("Größe"), appText("Erstellungsdatum"), appText("Änderungsdatum"), appText("Dateityp"), appText("Duplikat")])
         for e in entries {
             rows.append([
                 e.name,
@@ -19,8 +19,8 @@ nonisolated struct CSVExporter {
                 e.formattedSize,
                 Self.dateString(e.created),
                 Self.dateString(e.modified),
-                e.isDirectory ? "Ordner" : e.fileExtension.uppercased(),
-                e.isDuplicate ? "Ja" : "Nein",
+                e.isDirectory ? appText("Ordner") : e.fileExtension.uppercased(),
+                e.isDuplicate ? appText("Ja") : appText("Nein"),
             ])
         }
         return encode(rows)
@@ -28,7 +28,7 @@ nonisolated struct CSVExporter {
 
     static func makeDiffData(for diff: SnapshotDiff) -> Data {
         var rows: [[String]] = []
-        rows.append(["Status", "Name", "Pfad", "Größe", "Änderungsdatum", "Dateityp"])
+        rows.append(["Status", "Name", appText("Pfad"), appText("Größe"), appText("Änderungsdatum"), appText("Dateityp")])
         for change in diff.all {
             let e = change.entry
             rows.append([
@@ -37,7 +37,7 @@ nonisolated struct CSVExporter {
                 e.pathKey,
                 e.formattedSize,
                 Self.dateString(e.modified),
-                e.isDirectory ? "Ordner" : e.fileExtension.uppercased(),
+                e.isDirectory ? appText("Ordner") : e.fileExtension.uppercased(),
             ])
         }
         return encode(rows)
@@ -71,9 +71,9 @@ nonisolated struct CSVExporter {
 
     static func statusLabel(_ status: ChangeStatus) -> String {
         switch status {
-        case .added:   return "Neu"
-        case .removed: return "Entfernt"
-        case .changed: return "Geändert"
+        case .added:   return appText("Neu")
+        case .removed: return appText("Entfernt")
+        case .changed: return appText("Geändert")
         }
     }
 }

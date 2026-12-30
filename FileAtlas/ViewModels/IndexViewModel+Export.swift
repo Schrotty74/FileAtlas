@@ -38,7 +38,7 @@ extension IndexViewModel {
     private func presentExportSavePanel(format: ExportFormat) -> (url: URL, visibleEntriesOnly: Bool)? {
         let panel = configuredSavePanel(format: format)
         let visibleOnlyCheckbox = NSButton(
-            checkboxWithTitle: NSLocalizedString("Visible entries only", comment: "Export option to include only currently displayed entries."),
+            checkboxWithTitle: appText("Visible entries only"),
             target: nil,
             action: nil
         )
@@ -67,7 +67,7 @@ extension IndexViewModel {
 
     private func presentError(_ message: String) {
         let alert = NSAlert()
-        alert.messageText = NSLocalizedString("Export failed", comment: "")
+        alert.messageText = appText("Export failed")
         alert.informativeText = message
         alert.alertStyle = .warning
         alert.runModal()

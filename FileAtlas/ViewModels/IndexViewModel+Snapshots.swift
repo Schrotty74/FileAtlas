@@ -9,10 +9,12 @@ import Foundation
 
 extension IndexViewModel {
     func saveSnapshot() {
+        let roots = snapshotRootsForCurrentEntries()
+        // `entries` kann nach einem Ortswechsel die Dateien aller Orte enthalten.
         let snapshot = Snapshot(
             date: Date(),
-            rootPaths: snapshotRootsForCurrentEntries().map { $0.path(percentEncoded: false) },
-            entries: entries
+            rootPaths: roots.map { $0.path(percentEncoded: false) },
+            entries: Self.entries(entriesAcrossIndexedRoots(), inside: roots)
         )
         _ = try? snapshotStore.save(snapshot)
     }
@@ -29,7 +31,19 @@ extension IndexViewModel {
     }
 
     func compare(with snapshot: Snapshot) {
-        currentDiff = snapshotStore.diff(current: entries, baseline: snapshot)
+        // Nur die Orte vergleichen, für die der Scan gespeichert wurde.
+        let roots = snapshot.rootPaths.map { URL(fileURLWithPath: $0) }
+        let baseline = Snapshot(
+            id: snapshot.id,
+            date: snapshot.date,
+            rootPaths: snapshot.rootPaths,
+            entries: Self.entries(snapshot.entries, inside: roots),
+            source: snapshot.source
+        )
+        currentDiff = snapshotStore.diff(
+            current: Self.entries(entriesAcrossIndexedRoots(), inside: roots),
+            baseline: baseline
+        )
     }
 
     func clearDiff() {
@@ -55,6 +69,11 @@ extension IndexViewModel {
         })
     }
 
+    private static func entries(_ entries: [FileEntry], inside roots: [URL]) -> [FileEntry] {
+        guard !roots.isEmpty else { return entries }
+        return entries.filter { entry in roots.contains { isPath(entry.path, inside: $0) } }
+    }
+
     private func snapshotRootsForCurrentEntries() -> [URL] {
         selectedScanRoot.map { [$0] } ?? scanRoots
     }
@@ -78,7 +97,7 @@ extension IndexViewModel {
             diffs.append(snapshotStore.diff(current: rootEntries, baseline: baseline))
         }
 
-        guard diffs.count == roots.count else { return }
+        guard !roots.isEmpty, diffs.count == roots.count else { return }
         latestScanSummary = ScanChangeSummary(
             diff: SnapshotDiff(
                 added: diffs.flatMap(\.added).sorted { $0.entry.name < $1.entry.name },

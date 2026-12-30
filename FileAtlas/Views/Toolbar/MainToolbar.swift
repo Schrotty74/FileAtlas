@@ -14,6 +14,7 @@ struct MainToolbar: ToolbarContent {
     @Binding var searchText: String
     @Binding var searchAllFolders: Bool
     @Environment(TooltipPreferences.self) private var tooltips
+    @Environment(LanguageManager.self) private var language
     @Environment(\.openWindow) private var openWindow
 
     var body: some ToolbarContent {
@@ -38,7 +39,8 @@ struct MainToolbar: ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             ViewModeSegmentedControl(
                 selection: $ui.fileListViewMode,
-                showTooltips: tooltips.showTooltips
+                showTooltips: tooltips.showTooltips,
+                language: language.effectiveLanguage
             )
             .frame(width: 92)
 
@@ -98,6 +100,7 @@ struct MainToolbar: ToolbarContent {
 private struct ViewModeSegmentedControl: NSViewRepresentable {
     @Binding var selection: FileListViewMode
     let showTooltips: Bool
+    let language: AppLanguage
 
     func makeCoordinator() -> Coordinator {
         Coordinator(selection: $selection)
@@ -109,11 +112,10 @@ private struct ViewModeSegmentedControl: NSViewRepresentable {
         control.trackingMode = .selectOne
         control.target = context.coordinator
         control.action = #selector(Coordinator.selectSegment(_:))
-        control.setAccessibilityLabel(String(localized: "View Mode"))
 
         for (index, mode) in FileListViewMode.allCases.enumerated() {
             control.setImage(
-                NSImage(systemSymbolName: mode.systemImage, accessibilityDescription: Self.localizedTitle(for: mode)),
+                NSImage(systemSymbolName: mode.systemImage, accessibilityDescription: localizedTitle(for: mode)),
                 forSegment: index
             )
             control.setWidth(46, forSegment: index)
@@ -124,17 +126,19 @@ private struct ViewModeSegmentedControl: NSViewRepresentable {
 
     func updateNSView(_ control: NSSegmentedControl, context: Context) {
         context.coordinator.selection = $selection
+        control.setAccessibilityLabel(appText("View Mode", language: language))
         control.selectedSegment = FileListViewMode.allCases.firstIndex(of: selection) ?? 0
 
         for (index, mode) in FileListViewMode.allCases.enumerated() {
-            control.setToolTip(showTooltips ? Self.localizedTitle(for: mode) : nil, forSegment: index)
+            control.setToolTip(showTooltips ? localizedTitle(for: mode) : nil, forSegment: index)
+            control.image(forSegment: index)?.accessibilityDescription = localizedTitle(for: mode)
         }
     }
 
-    private static func localizedTitle(for mode: FileListViewMode) -> String {
+    private func localizedTitle(for mode: FileListViewMode) -> String {
         switch mode {
-        case .table: return String(localized: "Table")
-        case .list: return String(localized: "List")
+        case .table: return appText("Table", language: language)
+        case .list: return appText("List", language: language)
         }
     }
 

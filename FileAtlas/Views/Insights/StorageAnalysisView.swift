@@ -31,6 +31,7 @@ struct StorageAnalysisView: View {
 
             if vm.entries.isEmpty {
                 ContentUnavailableView("No indexed items", systemImage: "internaldrive")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     Section("Overview") {
@@ -49,7 +50,7 @@ struct StorageAnalysisView: View {
                         let overdue = vm.scanRoots.filter { backup.config(for: $0).isDue(now: Date()) }
                         HealthMetricRow(title: text("Nicht erreichbare Orte", "Unavailable locations"), value: unavailable.count, symbol: "externaldrive.badge.exclamationmark", color: unavailable.isEmpty ? .green : .orange)
                         HealthMetricRow(title: text("Orte ohne Backup-Ziel", "Locations without backup destination"), value: missingDestination.count, symbol: "externaldrive.badge.questionmark", color: missingDestination.isEmpty ? .green : .orange)
-                        HealthMetricRow(title: text("Faellige geplante Sicherungen", "Scheduled backups due"), value: overdue.count, symbol: "clock.badge.exclamationmark", color: overdue.isEmpty ? .green : .orange)
+                        HealthMetricRow(title: text("Fällige geplante Sicherungen", "Scheduled backups due"), value: overdue.count, symbol: "clock.badge.exclamationmark", color: overdue.isEmpty ? .green : .orange)
                         HealthMetricRow(title: text("Potenzieller Duplikatspeicher", "Potential duplicate space"), value: vm.duplicateEntries.reduce(Int64(0)) { $0 + $1.size }.formattedFileSize, symbol: "doc.on.doc", color: AppTheme.theme.accentColor)
                     }
 
@@ -57,7 +58,7 @@ struct StorageAnalysisView: View {
                         Button {
                             ui.showSimilarImages = true
                         } label: {
-                            Label(text("Aehnliche Bilder finden", "Find Similar Images"), systemImage: "photo.on.rectangle.angled")
+                            Label(text("Ähnliche Bilder finden", "Find Similar Images"), systemImage: "photo.on.rectangle.angled")
                         }
                         Text(text("Vergleicht das Aussehen von Bildern lokal. Exakte Duplikate bleiben SHA-256-basiert.", "Compares image appearance locally. Exact duplicates remain handled by SHA-256."))
                             .font(.caption)

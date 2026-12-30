@@ -25,6 +25,7 @@ struct AlertRuleResultsView: View {
 
             if vm.latestAlertRuleMatches.isEmpty {
                 ContentUnavailableView("No rule matches", systemImage: "checkmark.seal")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     ForEach(vm.latestAlertRuleMatches) { result in

@@ -84,14 +84,257 @@ struct IndexViewModelTests {
         #expect(!vm.isScanning)
     }
 
+    @Test
+    func missingLocationIsNotReportedAsMissingPermission() async throws {
+        // macOS kürzt „/private/var“ nur, solange der Ordner existiert.
+        let canonicalPath = try temporaryDirectory().path(percentEncoded: false)
+        let root = URL(fileURLWithPath: canonicalPath.replacingOccurrences(of: "/private/var/", with: "/var/"), isDirectory: true)
+        try Data(count: 1).write(to: root.appendingPathComponent("a.bin"))
+        let vm = IndexViewModel()
+        try await scan(root, with: vm)
+
+        try FileManager.default.removeItem(at: root)
+        try await scan(root, with: vm)
+
+        #expect(vm.entries.map(\.name) == ["a.bin"])
+        #expect(vm.scanErrors.map(\.isMissing) == [true])
+    }
+
+    @Test
+    func rescanAfterRenameKeepsTheSelectedLocation() async throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        try Data(count: 1).write(to: first.appendingPathComponent("first.bin"))
+        try Data(count: 1).write(to: second.appendingPathComponent("second.bin"))
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        vm.scanRoots = [first, second]
+        vm.startScan()
+        try await finishScan(vm)
+        vm.selectOrScanRoot(first)
+
+        let entry = try #require(vm.displayedEntries.first)
+        let result = await vm.applyBatchRename(
+            [BatchRenamePlan(source: entry.path, destination: first.appendingPathComponent("renamed.bin"))])
+        try await finishScan(vm)
+
+        #expect(result.failures.isEmpty)
+        #expect(vm.selectedScanRoot == first)
+        #expect(vm.displayedEntries.map(\.name) == ["renamed.bin"])
+        #expect(vm.entries.count == 2)
+
+        // Ein ausdrücklicher Scan aller Orte zeigt weiterhin alle.
+        vm.startScan()
+        try await finishScan(vm)
+        #expect(vm.displayedEntries.count == 2)
+    }
+
+    @Test
+    func removedLocationDisappearsFromTheList() async throws {
+        let kept = try temporaryDirectory()
+        let removed = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: kept)
+            try? FileManager.default.removeItem(at: removed)
+        }
+        try Data(count: 1).write(to: kept.appendingPathComponent("kept.bin"))
+        try Data(count: 1).write(to: removed.appendingPathComponent("removed.bin"))
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        vm.scanRoots = [kept, removed]
+        vm.startScan()
+        try await finishScan(vm)
+        #expect(vm.entries.count == 2)
+        #expect(vm.displayedEntries.count == 2)
+
+        vm.removeRoot(removed)
+        #expect(vm.displayedEntries.map(\.name) == ["kept.bin"])
+    }
+
+    @Test
+    func removingTheShownLocationShowsTheOtherScannedOnes() async throws {
+        let kept = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: kept) }
+        // Nicht im temporären Ordner: Dessen Pfad ändert sich für macOS, sobald die Dateien fehlen.
+        let removed = URL.cachesDirectory
+            .appendingPathComponent("FileAtlasTests-ViewModel-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: removed, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: removed) }
+        try Data(count: 1).write(to: kept.appendingPathComponent("kept.bin"))
+        try Data(count: 1).write(to: removed.appendingPathComponent("removed.bin"))
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        vm.scanRoots = [kept, removed]
+        vm.startScan()
+        try await finishScan(vm)
+
+        // Der Ordner fehlt und nur er wird neu gescannt, wie nach dem Auswerfen eines Laufwerks.
+        try FileManager.default.removeItem(at: removed)
+        vm.startScan(roots: [removed])
+        try await finishScan(vm)
+        #expect(vm.displayedEntries.map(\.name) == ["removed.bin"])
+        #expect(vm.scanErrors.count == 1)
+
+        vm.removeRoot(removed)
+        #expect(vm.displayedEntries.map(\.name) == ["kept.bin"])
+        #expect(vm.scanErrors.isEmpty)
+    }
+
+    @Test
+    func unreachableLocationKeepsItsLastState() async throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data(count: 1).write(to: root.appendingPathComponent("a.bin"))
+        let vm = IndexViewModel()
+        try await scan(root, with: vm)
+
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: root.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path) }
+        try await scan(root, with: vm)
+
+        #expect(vm.entries.map(\.name) == ["a.bin"])
+        #expect(vm.scanErrors.map(\.isMissing) == [false])
+        let saved = SnapshotStore.latestSnapshot(for: root, from: vm.availableSnapshots())
+        #expect(saved?.entries.count == 1)
+    }
+
+    @Test
+    func manualSnapshotAndComparisonStayWithinTheSelectedLocation() async throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        try Data(count: 1).write(to: first.appendingPathComponent("first.bin"))
+        try Data(count: 1).write(to: second.appendingPathComponent("second.bin"))
+        let vm = IndexViewModel()
+        try await scan(first, with: vm)
+        try await scan(second, with: vm)
+        vm.selectOrScanRoot(first)
+
+        vm.saveSnapshot()
+        let snapshot = try #require(vm.availableSnapshots().first {
+            $0.source == .manual && $0.rootPaths == [first.path(percentEncoded: false)]
+        })
+        defer { vm.deleteSnapshot(snapshot) }
+        #expect(snapshot.entries.map(\.name) == ["first.bin"])
+
+        vm.compare(with: snapshot)
+        let diff = try #require(vm.currentDiff)
+        #expect(diff.added.isEmpty && diff.removed.isEmpty && diff.changed.isEmpty)
+    }
+
+    @Test
+    func trashedFolderTakesItsContentsOutOfTheIndex() async throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appendingPathComponent("folder", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(count: 1).write(to: folder.appendingPathComponent("inside.bin"))
+        try Data(count: 1).write(to: root.appendingPathComponent("folder-next.bin"))
+        let vm = IndexViewModel()
+        try await scan(root, with: vm)
+        let entry = try #require(vm.entries.first { $0.isDirectory })
+
+        vm.removeIndexedEntries(at: [entry.pathKey])
+        #expect(vm.entries.map(\.name) == ["folder-next.bin"])
+    }
+
+    @Test
+    func searchInAllFoldersUsesTheFilterOfEachLocation() async throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        for root in [first, second] {
+            try Data(count: 1).write(to: root.appendingPathComponent("item.jpg"))
+            try Data(count: 1).write(to: root.appendingPathComponent("item.pdf"))
+        }
+        let vm = IndexViewModel()
+        try await scan(second, with: vm)
+        try await scan(first, with: vm)
+        let preset = FilterPreset(
+            name: "Test", includedExtensions: ["jpg"], appliesToAllFolders: false, scopedFolderPaths: [first.path(percentEncoded: false)])
+        vm.savePreset(preset)
+        defer { vm.deletePreset(preset) }
+        vm.setActivePresets([preset.id])
+        vm.searchAllFolders = true
+        vm.searchText = "item"
+        try await Task.sleep(for: .seconds(1))
+
+        let shown = vm.displayedEntries
+        #expect(shown.filter { $0.path.path.hasPrefix(first.path) }.map(\.name) == ["item.jpg"])
+        #expect(shown.filter { $0.path.path.hasPrefix(second.path) }.count == 2)
+    }
+
+    @Test
+    func endDateIncludesTheWholeDay() async throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("late.bin")
+        try Data(count: 1).write(to: file)
+        let morning = try #require(Calendar.current.date(from: DateComponents(year: 2025, month: 3, day: 5, hour: 9)))
+        try FileManager.default.setAttributes([.modificationDate: morning.addingTimeInterval(12 * 3600)], ofItemAtPath: file.path)
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        try await scan(root, with: vm)
+
+        vm.dateTo = morning
+        #expect(vm.displayedEntries.count == 1)
+        vm.dateTo = morning.addingTimeInterval(-24 * 3600)
+        #expect(vm.displayedEntries.isEmpty)
+        #expect(vm.hasActiveDisplayFilter)
+
+        vm.clearDisplayFilters()
+        #expect(vm.displayedEntries.count == 1)
+        #expect(!vm.hasActiveDisplayFilter)
+    }
+
+    @Test
+    func chosenListLayoutIsRestored() {
+        let original = UIState().fileListViewMode
+        let state = UIState()
+        state.fileListViewMode = .table
+        #expect(UIState().fileListViewMode == .table)
+        state.fileListViewMode = original
+    }
+
+    @Test
+    func folderComparisonFindsCommonFiles() throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        try Data(count: 1).write(to: first.appendingPathComponent("both.bin"))
+        try Data(count: 1).write(to: second.appendingPathComponent("both.bin"))
+        try Data(count: 1).write(to: second.appendingPathComponent("extra.bin"))
+
+        let rows = FolderCompareRow.compare(first, second, ignoredFolderPrefixes: [])
+        #expect(rows.map(\.relativePath) == ["both.bin", "extra.bin"])
+        #expect(rows.map(\.status) == [.both, .onlyB])
+    }
+
+    private func finishScan(_ vm: IndexViewModel) async throws {
+        for _ in 0..<500 where vm.isScanning { try await Task.sleep(for: .milliseconds(20)) }
+        try #require(!vm.isScanning)
+    }
+
     private func blockMainActor(seconds: TimeInterval) {
         Thread.sleep(forTimeInterval: seconds)
     }
 
     private func scan(_ root: URL, with vm: IndexViewModel) async throws {
         vm.startScan(roots: [root])
-        for _ in 0..<500 where vm.isScanning { try await Task.sleep(for: .milliseconds(20)) }
-        try #require(!vm.isScanning)
+        try await finishScan(vm)
     }
 
     private func temporaryDirectory() throws -> URL {

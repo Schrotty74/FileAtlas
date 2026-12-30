@@ -12,7 +12,7 @@ import Foundation
 nonisolated struct XLSXExporter {
 
     static func makeData(for entries: [FileEntry]) -> Data {
-        let header = ["Name", "Pfad", "Größe", "Erstellungsdatum", "Änderungsdatum", "Dateityp", "Duplikat"]
+        let header = ["Name", appText("Pfad"), appText("Größe"), appText("Erstellungsdatum"), appText("Änderungsdatum"), appText("Dateityp"), appText("Duplikat")]
         let rows: [[String]] = entries.map { e in
             [
                 e.name,
@@ -20,8 +20,8 @@ nonisolated struct XLSXExporter {
                 e.formattedSize,
                 dateString(e.created),
                 dateString(e.modified),
-                e.isDirectory ? "Ordner" : e.fileExtension.uppercased(),
-                e.isDuplicate ? "Ja" : "Nein",
+                e.isDirectory ? appText("Ordner") : e.fileExtension.uppercased(),
+                e.isDuplicate ? appText("Ja") : appText("Nein"),
             ]
         }
         let widths: [Double] = [34, 60, 14, 20, 20, 14, 10]
@@ -29,7 +29,7 @@ nonisolated struct XLSXExporter {
     }
 
     static func makeDiffData(for diff: SnapshotDiff) -> Data {
-        let header = ["Status", "Name", "Pfad", "Größe", "Änderungsdatum", "Dateityp"]
+        let header = ["Status", "Name", appText("Pfad"), appText("Größe"), appText("Änderungsdatum"), appText("Dateityp")]
         let rows: [[String]] = diff.all.map { change in
             let e = change.entry
             return [
@@ -38,7 +38,7 @@ nonisolated struct XLSXExporter {
                 e.pathKey,
                 e.formattedSize,
                 dateString(e.modified),
-                e.isDirectory ? "Ordner" : e.fileExtension.uppercased(),
+                e.isDirectory ? appText("Ordner") : e.fileExtension.uppercased(),
             ]
         }
         let widths: [Double] = [12, 34, 60, 14, 20, 14]

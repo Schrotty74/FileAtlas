@@ -10,29 +10,17 @@ import SwiftUI
 @Observable
 final class LanguageManager {
 
-    private static let key = "FileAtlas.language"
-
     var language: AppLanguage {
-        didSet { UserDefaults.standard.set(language.rawValue, forKey: Self.key) }
+        didSet { UserDefaults.standard.set(language.rawValue, forKey: AppLanguage.storageKey) }
     }
 
     init() {
-        let stored = UserDefaults.standard.string(forKey: Self.key)
+        let stored = UserDefaults.standard.string(forKey: AppLanguage.storageKey)
         self.language = stored.flatMap(AppLanguage.init(rawValue:)) ?? .auto
     }
 
     /// Tatsächlich angewandte Sprache nach Auflösung von `.auto`.
-    ///
-    /// DACH-Regel: System-Region `DE`, `AT` oder `CH` → Deutsch, sonst Englisch.
-    var effectiveLanguage: AppLanguage {
-        switch language {
-        case .de: return .de
-        case .en: return .en
-        case .auto:
-            let region = Locale.current.region?.identifier ?? ""
-            return ["DE", "AT", "CH"].contains(region) ? .de : .en
-        }
-    }
+    var effectiveLanguage: AppLanguage { language.resolved }
 
     /// Wählt den Text passend zur angewandten Sprache.
     func text(_ german: String, _ english: String) -> String {

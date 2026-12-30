@@ -225,7 +225,7 @@ final class IndexViewModel {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
-        panel.prompt = NSLocalizedString("Add", comment: "")
+        panel.prompt = appText("Add")
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {
             addSkippedFolder(url.lastPathComponent)
@@ -274,7 +274,7 @@ final class IndexViewModel {
         let result = await Task.detached { BatchRenameExecutor.apply(plans) }.value
         if result.renamedCount > 0 {
             selection = []
-            startScan()
+            startScan(keepsSelectedLocation: true)
         }
         return result
     }
@@ -430,9 +430,13 @@ final class IndexViewModel {
             list = list.filter { Self.isPath($0.path, inside: selectedScanRoot) }
         }
 
-        let filter = activeFilter(for: selectedScanRoot)
-        if !filter.isEmpty {
-            list = list.filter { filter.allows($0) }
+        if usesAllIndexedRoots {
+            list = filteredByOwnLocation(list)
+        } else {
+            let filter = activeFilter(for: selectedScanRoot)
+            if !filter.isEmpty {
+                list = list.filter { filter.allows($0) }
+            }
         }
         if let collection = activeSmartCollection {
             let now = Date()
@@ -459,13 +463,31 @@ final class IndexViewModel {
         }
 
         if let from = dateFrom {
-            list = list.filter { $0.modified >= from }
+            let start = Calendar.current.startOfDay(for: from)
+            list = list.filter { $0.modified >= start }
         }
         if let to = dateTo {
-            list = list.filter { $0.modified <= to }
+            // Der gewählte Tag zählt ganz.
+            let day = Calendar.current.startOfDay(for: to)
+            let end = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? to
+            list = list.filter { $0.modified < end }
         }
 
         displayedEntries = list.sorted(by: comparator)
+    }
+
+    /// Bei Treffern aus allen Orten gelten für jede Datei die Filtersets ihres eigenen Orts.
+    private func filteredByOwnLocation(_ list: [FileEntry]) -> [FileEntry] {
+        guard !activeFilterSets.ids.isEmpty else { return list }
+        let roots = indexedSearchRootPaths()
+            .sorted { $0.count > $1.count }
+            .map { (path: $0, filter: activeFilter(for: URL(fileURLWithPath: $0, isDirectory: true))) }
+        let fallback = activeFilter(for: nil)
+        return list.filter { entry in
+            let path = Self.normalizedPath(for: entry.path)
+            let filter = roots.first { Self.normalizedPath(path, isInsideNormalizedPath: $0.path) }?.filter ?? fallback
+            return filter.isEmpty || filter.allows(entry)
+        }
     }
 
     func entriesAcrossIndexedRoots() -> [FileEntry] {
@@ -579,6 +601,18 @@ final class IndexViewModel {
             || dateTo != nil
     }
 
+    /// Zeigt wieder alle Dateien. Filtersets werden nur ausgeschaltet, nicht gelöscht.
+    func clearDisplayFilters() {
+        searchText = ""
+        showOnlyDuplicates = false
+        selectedTagFilter = nil
+        activeSmartCollectionID = nil
+        dateFrom = nil
+        dateTo = nil
+        setActivePresets([])
+        recomputeDisplayedEntries()
+    }
+
     // MARK: - Ordnerauswahl
 
     func addFolders() {
@@ -586,7 +620,7 @@ final class IndexViewModel {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
-        panel.prompt = NSLocalizedString("Add", comment: "")
+        panel.prompt = appText("Add")
         guard panel.runModal() == .OK else { return }
 
         for url in panel.urls where !scanRoots.contains(where: { sameFilePath($0, url) }) {
@@ -597,13 +631,24 @@ final class IndexViewModel {
 
     func removeRoot(_ url: URL) {
         scanRoots.removeAll { sameFilePath($0, url) }
-        if selectedScanRoot.map({ sameFilePath($0, url) }) == true {
-            selectedScanRoot = nil
-        }
+        let wasSelected = selectedScanRoot.map { sameFilePath($0, url) } == true
+        if wasSelected { selectedScanRoot = nil }
         indexedEntriesByRootPath.removeValue(forKey: Self.normalizedPath(for: url))
         persistCachedRootPathsForAutoScan()
         removeRecentScanRoot(url)
         savedLocationStore.remove(url)
+        // Dateien des Orts ausblenden, außer sie gehören auch zu einem verbliebenen Ort.
+        let remainingRoots = indexedSearchRootPaths()
+        func isStillCovered(_ file: URL) -> Bool {
+            guard Self.isPath(file, inside: url) else { return true }
+            let path = Self.normalizedPath(for: file)
+            return remainingRoots.contains { Self.normalizedPath(path, isInsideNormalizedPath: $0) }
+        }
+        let remainingEntries = entries.filter { isStillCovered($0.path) }
+        if remainingEntries.count != entries.count { entries = remainingEntries }
+        // War nur dieser Ort geladen, die schon gescannten übrigen Orte zeigen.
+        if wasSelected, !isScanning { entries = entriesAcrossIndexedRoots() }
+        scanErrors.removeAll { !isStillCovered(URL(fileURLWithPath: $0.path)) }
         // Der entfernte Ordner darf keinen Neuscan der übrigen mehr auslösen.
         if folderMonitor != nil { restartFolderMonitor() }
     }
@@ -995,7 +1040,7 @@ final class IndexViewModel {
                 guard !Task.isCancelled else { break }
 
                 self.autoScanLaunchMessage = String(
-                    format: NSLocalizedString("Scanning folder %lld of %lld…", comment: "Progress message while automatically scanning folders on launch."),
+                    format: appText("Scanning folder %lld of %lld…"),
                     index + 1,
                     total
                 )
@@ -1069,12 +1114,21 @@ final class IndexViewModel {
     }
 
     /// Scannt entweder die übergebenen Orte oder – falls `nil` – alle gespeicherten Orte.
-    func startScan(roots: [URL]? = nil, rememberInQuickAccess: Bool = false) {
+    ///
+    /// Mit `keepsSelectedLocation` bleibt der gewählte Ort ausgewählt, z. B. beim automatischen Scan.
+    func startScan(
+        roots: [URL]? = nil,
+        rememberInQuickAccess: Bool = false,
+        keepsSelectedLocation: Bool = false
+    ) {
         let roots = roots ?? scanRoots
         guard !roots.isEmpty, !isScanning else { return }
         cancelScan()
         let baselineSnapshots = latestAutomaticSnapshots(for: roots)
-        selectedScanRoot = roots.count == 1 ? roots[0] : nil
+        let keptLocation = keepsSelectedLocation
+            ? selectedScanRoot.flatMap { selected in roots.contains { Self.isPath(selected, inside: $0) } ? selected : nil }
+            : nil
+        selectedScanRoot = keptLocation ?? (roots.count == 1 ? roots[0] : nil)
 
         if rememberInQuickAccess {
             rememberRecentScanRoots(roots)
@@ -1100,6 +1154,7 @@ final class IndexViewModel {
             var buffer: [FileEntry] = []
             var pendingEntries: [FileEntry] = []
             var pendingFailures: [ScanFailure] = []
+            var failedPaths = Set<String>()
             var latestPath = ""
             var latestCount = 0
             var lastPublishCount = 0
@@ -1163,7 +1218,12 @@ final class IndexViewModel {
                     latestCount = count
                     await publishIfNeeded()
                 case .failed(let path, let reason):
-                    pendingFailures.append(ScanFailure(path: path, reason: reason))
+                    pendingFailures.append(ScanFailure(
+                        path: path,
+                        reason: reason,
+                        isMissing: !FileManager.default.fileExists(atPath: path)
+                    ))
+                    failedPaths.insert(Self.normalizedPath(for: URL(fileURLWithPath: path)))
                     await publishIfNeeded()
                 case .finished(let total):
                     latestCount = total
@@ -1178,16 +1238,25 @@ final class IndexViewModel {
                 : await detector.markDuplicates(in: buffer, within: roots)
             guard !Task.isCancelled else { return }
 
+            // Ein nicht erreichbarer Ort ist nicht leer: Sein letzter Stand bleibt gültig.
+            let unreachableRoots = roots.filter {
+                failedPaths.contains(Self.normalizedPath(for: $0))
+                    || !FileManager.default.fileExists(atPath: $0.path(percentEncoded: false))
+            }
+            let scannedRoots = roots.filter { !unreachableRoots.contains($0) }
+
             await MainActor.run { [weak self] in
                 // Der Abbruch kann erfolgen, während dieser Block auf den Main Actor wartet.
                 guard let self, !Task.isCancelled else { return }
-                self.entries = marked
+                self.entries = marked + unreachableRoots.flatMap {
+                    self.indexedEntriesByRootPath[Self.normalizedPath(for: $0)] ?? []
+                }
                 self.scanProgressCount = marked.count
                 if !pendingFailures.isEmpty {
                     self.scanErrors.append(contentsOf: pendingFailures)
                 }
-                self.storeIndexedEntries(for: roots, entries: marked)
-                self.saveAutomaticSnapshots(entries: marked, roots: roots, baselines: baselineSnapshots)
+                self.storeIndexedEntries(for: scannedRoots, entries: marked)
+                self.saveAutomaticSnapshots(entries: marked, roots: scannedRoots, baselines: baselineSnapshots)
                 self.evaluateAlertRules(in: marked)
                 self.isScanning = false
                 self.scanTask = nil
@@ -1228,8 +1297,8 @@ final class IndexViewModel {
                    Date() < suppressAutoRescanUntil {
                     return
                 }
-                self.lastAutoRescanMessage = "Folder changed — rescanning…"
-                self.startScan()
+                self.lastAutoRescanMessage = appText("Folder changed — rescanning…")
+                self.startScan(keepsSelectedLocation: true)
             }
         }
     }
@@ -1553,9 +1622,9 @@ final class IndexViewModel {
 
     func removeIndexedEntries(at paths: Set<String>) {
         guard !paths.isEmpty else { return }
-        entries.removeAll { paths.contains($0.pathKey) }
+        entries.removeAll { Self.isPath($0.pathKey, coveredBy: paths) }
         for key in indexedEntriesByRootPath.keys {
-            indexedEntriesByRootPath[key]?.removeAll { paths.contains($0.pathKey) }
+            indexedEntriesByRootPath[key]?.removeAll { Self.isPath($0.pathKey, coveredBy: paths) }
         }
         selection.removeAll()
     }

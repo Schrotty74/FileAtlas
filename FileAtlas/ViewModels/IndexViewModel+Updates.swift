@@ -73,7 +73,7 @@ extension IndexViewModel {
                   (200..<300).contains(httpResponse.statusCode)
             else {
                 if force {
-                    updateCheckStatusMessage = NSLocalizedString("Update check failed.", comment: "Manual update check failed status message.")
+                    updateCheckStatusMessage = appText("Update check failed.")
                 }
                 return
             }
@@ -85,7 +85,7 @@ extension IndexViewModel {
                 .max(by: { Self.versionComparison($0.tagName, $1.tagName) == .orderedAscending })
             else {
                 if force {
-                    updateCheckStatusMessage = NSLocalizedString("Update check failed.", comment: "Manual update check failed status message.")
+                    updateCheckStatusMessage = appText("Update check failed.")
                 }
                 return
             }
@@ -96,12 +96,12 @@ extension IndexViewModel {
                 includingDismissed: force
             )
             if force, !updateAvailable {
-                updateCheckStatusMessage = NSLocalizedString("FileAtlas is up to date.", comment: "Manual update check success status message when no update is available.")
+                updateCheckStatusMessage = appText("FileAtlas is up to date.")
             }
         } catch {
             // Netzwerkfehler und Rate Limits bewusst still ignorieren.
             if force {
-                updateCheckStatusMessage = NSLocalizedString("Update check failed.", comment: "Manual update check failed status message.")
+                updateCheckStatusMessage = appText("Update check failed.")
             }
             return
         }

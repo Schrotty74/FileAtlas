@@ -26,6 +26,7 @@ struct CleanupQueueView: View {
 
             if vm.cleanupQueue.isEmpty {
                 ContentUnavailableView("Cleanup queue is empty", systemImage: "trash")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     Section {
