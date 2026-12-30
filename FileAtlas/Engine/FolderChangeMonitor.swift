@@ -56,6 +56,9 @@ final class FolderChangeMonitor {
         guard let stream else { return }
         FSEventStreamStop(stream)
         FSEventStreamInvalidate(stream)
+        // Eine schon laufende Meldung greift noch auf diesen Monitor zu. Erst wenn sie
+        // fertig ist, darf er freigegeben werden. Der Callback wartet nie auf den Main Actor.
+        queue.sync {}
         FSEventStreamRelease(stream)
         self.stream = nil
     }
