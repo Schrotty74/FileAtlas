@@ -6,10 +6,10 @@
 
 | Version | Unterstützt |
 | --- | --- |
-| 1.10.x | Ja |
-| 1.9.x und älter | Nein |
+| 1.11.x | Ja |
+| 1.10.x und älter | Nein |
 
-Die aktuelle stabile Version ist 1.10.1.
+Die aktuelle stabile Version ist 1.11.0.
 
 ## Sicherheitsmodell
 
