@@ -31,7 +31,7 @@ Solange FileAtlas noch keine gespeicherten Orte oder indizierten Eintraege hat, 
 - Deutsche und englische Oberflaeche, Hell/Dunkel/System-Darstellung, sechs Themes, Reduce Motion und konfigurierbare Tooltips.
 - Datenschutzbewusste Erststart-Hilfe und optionale Update-Pruefungen: Ein gefundenes Release wird erst nach einem Klick geöffnet. FileAtlas hat keine externen Abhaengigkeiten.
 - Der zuletzt gespeicherte Index kann beim Start sofort wiederhergestellt werden; aktive Filtersets bleiben auf Wunsch auch nach einem Neustart aktiv.
-- Mehrere Filtersets können gleichzeitig aktiv sein, zum Beispiel für jeden Ordner ein eigenes.
+- Mehrere Filtersets können gleichzeitig aktiv sein. Gelten sie für denselben Ordner, ergänzen sie sich.
 - Alle Einstellungen oder nur Filtersets lassen sich in einer Datei sichern und wieder importieren.
 
 Siehe die vollständige, gruppierte [Funktionsübersicht](FEATURES.de.md).

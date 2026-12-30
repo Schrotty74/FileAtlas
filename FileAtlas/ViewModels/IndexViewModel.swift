@@ -27,7 +27,7 @@ struct LocationStats: Sendable {
 private struct CachedLocationStats {
     let values: LocationStats
     let entryCount: Int
-    let preset: FilterPreset?
+    let filter: CombinedFilter
 }
 
 enum UpdateReleaseChannel: String, CaseIterable, Sendable {
@@ -648,8 +648,9 @@ final class IndexViewModel {
             list = list.filter { Self.isPath($0.path, inside: selectedScanRoot) }
         }
 
-        if let preset = activePreset(for: selectedScanRoot) {
-            list = list.filter { preset.allows($0) }
+        let filter = activeFilter(for: selectedScanRoot)
+        if !filter.isEmpty {
+            list = list.filter { filter.allows($0) }
         }
         if let collection = activeSmartCollection {
             let now = Date()
@@ -787,7 +788,7 @@ final class IndexViewModel {
     }
     var hasExportableContent: Bool { currentDiff != nil || !entries.isEmpty }
     var hasActiveDisplayFilter: Bool {
-        return activePreset(for: selectedScanRoot) != nil
+        return !activeFilter(for: selectedScanRoot).isEmpty
             || showOnlyDuplicates
             || activeSmartCollection != nil
             || selectedTagFilter != nil
@@ -833,9 +834,9 @@ final class IndexViewModel {
 
         let key = Self.normalizedPath(for: root)
         let currentEntryCount = entries.count
-        let currentPreset = activePreset(for: root)
+        let currentFilter = activeFilter(for: root)
 
-        if let cached = cachedLocationStats[key], cached.preset == currentPreset {
+        if let cached = cachedLocationStats[key], cached.filter == currentFilter {
             if cached.entryCount == currentEntryCount {
                 return cached.values
             }
@@ -844,15 +845,8 @@ final class IndexViewModel {
         let indexed = indexedEntries(for: root)
         guard !indexed.isEmpty else { return nil }
 
-        let visible: [FileEntry]
-        let isFiltered: Bool
-        if let preset = currentPreset {
-            visible = indexed.filter { preset.allows($0) }
-            isFiltered = true
-        } else {
-            visible = indexed
-            isFiltered = false
-        }
+        let isFiltered = !currentFilter.isEmpty
+        let visible = isFiltered ? indexed.filter { currentFilter.allows($0) } : indexed
 
         let values = LocationStats(
             visibleCount: visible.count,
@@ -863,7 +857,7 @@ final class IndexViewModel {
         cachedLocationStats[key] = CachedLocationStats(
             values: values,
             entryCount: currentEntryCount,
-            preset: currentPreset
+            filter: currentFilter
         )
         return values
     }
@@ -1474,9 +1468,9 @@ final class IndexViewModel {
 
     // MARK: - Presets
 
-    /// Das im Ordner wirksame Filterset. Ohne Ordner zählen nur Filtersets für alle Ordner.
-    func activePreset(for root: URL?) -> FilterPreset? {
-        activeFilterSets.preset(for: root, in: presets)
+    /// Alle im Ordner wirksamen Filtersets. Ohne Ordner zählen nur die für alle Ordner.
+    func activeFilter(for root: URL?) -> CombinedFilter {
+        activeFilterSets.filter(for: root, in: presets)
     }
 
     func isPresetActive(_ preset: FilterPreset) -> Bool {
@@ -1485,7 +1479,7 @@ final class IndexViewModel {
 
     func setPreset(_ preset: FilterPreset, active: Bool) {
         if active {
-            activeFilterSets.activate(preset.id, in: presets)
+            activeFilterSets.activate(preset.id)
         } else {
             activeFilterSets.deactivate(preset.id)
         }
@@ -1494,7 +1488,7 @@ final class IndexViewModel {
     /// Ersetzt alle eingeschalteten Filtersets. Unbekannte IDs werden übersprungen.
     func setActivePresets(_ ids: [FilterPreset.ID]) {
         var updated = ActiveFilterSets(ids: ids)
-        updated.removeReplaced(in: presets)
+        updated.removeDeleted(in: presets)
         activeFilterSets = updated
     }
 
@@ -1514,7 +1508,7 @@ final class IndexViewModel {
         } else {
             presets.append(preset)
         }
-        activeFilterSets.removeReplaced(in: presets)
+        activeFilterSets.removeDeleted(in: presets)
         persistPresets()
     }
 
@@ -1649,7 +1643,7 @@ final class IndexViewModel {
 
         if let new = backup.presets {
             presets = new
-            activeFilterSets.removeReplaced(in: presets)
+            activeFilterSets.removeDeleted(in: presets)
         }
         if let new = backup.alertRules {
             alertRules = new
@@ -1690,7 +1684,7 @@ final class IndexViewModel {
         }
         try JSONEncoder().encode(merged).write(to: presetsURL, options: .atomic)
         presets = merged
-        newActive.removeReplaced(in: merged)
+        newActive.removeDeleted(in: merged)
         activeFilterSets = newActive
     }
 

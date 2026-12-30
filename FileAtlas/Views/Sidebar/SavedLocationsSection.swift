@@ -156,12 +156,12 @@ struct LocationTreeRow: View {
                             .font(.caption2)
                             .foregroundStyle(AppTheme.theme.textSecondary)
                     } else if let stats = vm.locationStats(for: url) {
-                        if let preset = vm.activePreset(for: url), stats.isFiltered {
+                        if stats.isFiltered {
                             Text("\(stats.visibleCount) von \(stats.totalCount) Dateien")
                                 .font(.caption2)
                                 .foregroundStyle(AppTheme.theme.textSecondary)
                                 .contentTransition(motionEnabled ? .numericText() : .identity)
-                            Text("Gefiltert: \(preset.name)")
+                            Text("Gefiltert: \(vm.activeFilter(for: url).name)")
                                 .font(.caption2)
                                 .foregroundStyle(AppTheme.theme.textSecondary)
                                 .lineLimit(1)

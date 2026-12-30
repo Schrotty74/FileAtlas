@@ -12,7 +12,7 @@ This page lists the stable features in detail. For installation and everyday use
 - Offers a compact list view and a table view, QuickLook with the Space bar, and an inline detail preview.
 - Searches names, extensions, and sizes, including queries such as `> 10 MB` and `< 500 KB`.
 - Saves include/exclude filter sets, supports ignored folders, bundle recognition, extension whitelists, and subfolder expansion without blocking the interface.
-- Keeps several filter sets active at once, such as a different one for each folder. Only one applies to each folder, and a filter set for specific folders takes priority over one for all folders.
+- Keeps several filter sets active at once, such as a different one for each folder. Filter sets for the same folder add to each other: one for videos and one for images show both. Filter sets that only hide files or limit their size always apply.
 - Provides manually managed quick access to the five most recently scanned folders.
 
 ## Analysis and comparison

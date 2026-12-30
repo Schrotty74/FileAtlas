@@ -21,7 +21,7 @@ struct FilterSetsSettingsSection: View {
             Section(language.text("Filtersets", "Filter Sets")) {
                 Toggle(language.text("Aktive Filter beim Start wiederherstellen", "Restore active filters on launch"), isOn: $vm.restoreActiveFilterOnLaunch)
                     .tint(AppTheme.theme.accentColor)
-                Text(language.text("Wenn aktiviert, bleiben die eingeschalteten Filtersets auch nach dem Beenden und Neustart aktiv. Pro Ordner wirkt immer nur ein Filterset.", "When enabled, active filter sets stay on after quitting and restarting. Only one filter set applies to each folder."))
+                Text(language.text("Wenn aktiviert, bleiben die eingeschalteten Filtersets auch nach dem Beenden und Neustart aktiv. Gelten mehrere für denselben Ordner, ergänzen sie sich.", "When enabled, active filter sets stay on after quitting and restarting. If several apply to the same folder, they add to each other."))
                     .font(.caption)
                     .foregroundStyle(AppTheme.theme.textSecondary)
 

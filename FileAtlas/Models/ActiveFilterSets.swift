@@ -2,9 +2,7 @@
 //  ActiveFilterSets.swift
 //  FileAtlas
 //
-//  Eingeschaltete Filtersets. Je Ordner wirkt höchstens eines: das zuletzt
-//  eingeschaltete, das auf den Ordner begrenzt ist, sonst das zuletzt
-//  eingeschaltete für alle Ordner.
+//  Eingeschaltete Filtersets. Gelten mehrere für denselben Ordner, ergänzen sie sich.
 //
 
 import Foundation
@@ -21,10 +19,9 @@ nonisolated struct ActiveFilterSets: Equatable, Sendable {
         ids.contains(id)
     }
 
-    mutating func activate(_ id: FilterPreset.ID, in presets: [FilterPreset]) {
+    mutating func activate(_ id: FilterPreset.ID) {
         ids.removeAll { $0 == id }
         ids.append(id)
-        removeReplaced(in: presets)
     }
 
     mutating func deactivate(_ id: FilterPreset.ID) {
@@ -37,34 +34,38 @@ nonisolated struct ActiveFilterSets: Equatable, Sendable {
         ids[index] = newID
     }
 
-    /// Entfernt gelöschte Filtersets und solche, die in keinem Ordner mehr wirken,
-    /// weil später eingeschaltete sie überall ersetzen.
-    mutating func removeReplaced(in presets: [FilterPreset]) {
-        var kept: [FilterPreset.ID] = []
-        var hasSetForAllFolders = false
-        var coveredFolders: Set<String> = []
-
-        for id in ids.reversed() where !kept.contains(id) {
-            guard let preset = presets.first(where: { $0.id == id }) else { continue }
-            if preset.appliesToAllFolders {
-                guard !hasSetForAllFolders else { continue }
-                hasSetForAllFolders = true
-            } else {
-                let folders = preset.normalizedScopedFolders
-                guard folders.isEmpty || !folders.isSubset(of: coveredFolders) else { continue }
-                coveredFolders.formUnion(folders)
-            }
-            kept.append(id)
-        }
-        ids = kept.reversed()
+    /// Entfernt doppelte und gelöschte Filtersets.
+    mutating func removeDeleted(in presets: [FilterPreset]) {
+        var seen: Set<FilterPreset.ID> = []
+        ids = ids.filter { id in presets.contains { $0.id == id } && seen.insert(id).inserted }
     }
 
-    /// Das wirksame Filterset. Ohne Ordner zählen nur Filtersets für alle Ordner.
-    func preset(for root: URL?, in presets: [FilterPreset]) -> FilterPreset? {
-        let active = ids.reversed().compactMap { id in presets.first { $0.id == id } }
-        if let root, let scoped = active.first(where: { !$0.appliesToAllFolders && $0.applies(to: root) }) {
-            return scoped
-        }
-        return active.first { $0.appliesToAllFolders }
+    /// Die im Ordner wirksamen Filtersets. Ohne Ordner zählen nur die für alle Ordner.
+    func filter(for root: URL?, in presets: [FilterPreset]) -> CombinedFilter {
+        CombinedFilter(presets: ids.compactMap { id in presets.first { $0.id == id } }.filter { preset in
+            root.map(preset.applies(to:)) ?? preset.appliesToAllFolders
+        })
+    }
+}
+
+/// Mehrere Filtersets zusammen: Eine Datei muss zu einem der Filtersets passen, die
+/// Endungen auswählen. Filtersets ohne solche Auswahl blenden nur aus und gelten immer.
+nonisolated struct CombinedFilter: Equatable, Sendable {
+    let presets: [FilterPreset]
+    private let selecting: [FilterPreset]
+    private let hiding: [FilterPreset]
+
+    init(presets: [FilterPreset]) {
+        self.presets = presets
+        selecting = presets.filter(\.selectsExtensions)
+        hiding = presets.filter { !$0.selectsExtensions }
+    }
+
+    var isEmpty: Bool { presets.isEmpty }
+    var name: String { presets.map(\.name).joined(separator: ", ") }
+
+    func allows(_ entry: FileEntry) -> Bool {
+        hiding.allSatisfy { $0.allows(entry) }
+            && (selecting.isEmpty || selecting.contains { $0.allows(entry) })
     }
 }

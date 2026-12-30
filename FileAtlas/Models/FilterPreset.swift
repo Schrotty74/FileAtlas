@@ -77,6 +77,11 @@ nonisolated struct FilterPreset: Identifiable, Codable, Hashable, Sendable {
         return e
     }
 
+    /// Wählt das Filterset bestimmte Endungen aus, statt nur etwas auszublenden?
+    var selectsExtensions: Bool {
+        !includedExtensions.isEmpty || (extensionWhitelistEnabled && !extensionWhitelist.isEmpty)
+    }
+
     /// Prüft, ob ein `FileEntry` diesen Filter passiert.
     func allows(_ entry: FileEntry) -> Bool {
         let ext = FilterPreset.normalize(entry.fileExtension)
@@ -111,11 +116,8 @@ nonisolated struct FilterPreset: Identifiable, Codable, Hashable, Sendable {
     /// wirkt außerhalb seines Bereichs aber absichtlich nicht.
     func applies(to root: URL) -> Bool {
         guard !appliesToAllFolders else { return true }
-        return normalizedScopedFolders.contains(Self.normalizedFolderPath(root.path(percentEncoded: false)))
-    }
-
-    var normalizedScopedFolders: Set<String> {
-        Set(scopedFolderPaths.map(Self.normalizedFolderPath))
+        let folder = Self.normalizedFolderPath(root.path(percentEncoded: false))
+        return scopedFolderPaths.contains { Self.normalizedFolderPath($0) == folder }
     }
 
     private static func normalizedFolderPath(_ path: String) -> String {

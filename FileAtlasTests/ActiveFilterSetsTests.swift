@@ -3,61 +3,68 @@ import Testing
 @testable import FileAtlas
 
 struct ActiveFilterSetsTests {
-    private let apps = FilterPreset(name: "Apps", appliesToAllFolders: false, scopedFolderPaths: ["/Demo/Apps"])
-    private let videos = FilterPreset(name: "Videos", appliesToAllFolders: false, scopedFolderPaths: ["/Demo/Videos"])
-    private let both = FilterPreset(name: "Beide", appliesToAllFolders: false, scopedFolderPaths: ["/Demo/Apps", "/Demo/Videos"])
-    private let everywhere = FilterPreset(name: "Überall")
-    private let everywhere2 = FilterPreset(name: "Überall 2")
-    private var presets: [FilterPreset] { [apps, videos, both, everywhere, everywhere2] }
+    private let videos = FilterPreset(name: "Videos", includedExtensions: ["mkv"], appliesToAllFolders: false, scopedFolderPaths: ["/Demo/Serien"])
+    private let images = FilterPreset(name: "Bilder", includedExtensions: ["jpg"])
+    private let apps = FilterPreset(name: "Apps", extensionWhitelistEnabled: true, extensionWhitelist: ["app"], appliesToAllFolders: false, scopedFolderPaths: ["/Demo/Apps"])
+    private let noSamples = FilterPreset(name: "Ohne Text", excludedExtensions: ["txt"])
+    private let large = FilterPreset(name: "Groß", minSize: 100)
+    private var presets: [FilterPreset] { [videos, images, apps, noSamples, large] }
 
+    private let series = URL(filePath: "/Demo/Serien/")
     private let appsFolder = URL(filePath: "/Demo/Apps/")
-    private let videosFolder = URL(filePath: "/Demo/Videos/")
-    private let otherFolder = URL(filePath: "/Demo/Andere/")
 
     private func active(_ order: FilterPreset...) -> ActiveFilterSets {
+        ActiveFilterSets(ids: order.map(\.id))
+    }
+
+    /// Welche der Beispieldateien der Ordner zeigt.
+    private func shown(_ sets: ActiveFilterSets, in root: URL?) -> [String] {
+        let filter = sets.filter(for: root, in: presets)
+        return [("film.mkv", 500), ("bild.jpg", 5), ("programm.app", 500), ("notiz.txt", 500)]
+            .map { name, size in
+                FileEntry(
+                    name: name, path: URL(filePath: "/Demo/" + name), size: Int64(size), created: .distantPast,
+                    modified: .distantPast, fileExtension: String(name.suffix(3)), isDirectory: false
+                )
+            }
+            .filter(filter.allows).map(\.name)
+    }
+
+    @Test
+    func filterSetsForTheSameFolderAddToEachOther() {
         var sets = ActiveFilterSets()
-        for preset in order { sets.activate(preset.id, in: presets) }
-        return sets
-    }
-
-    @Test
-    func filterSetsForDifferentFoldersStayActiveTogether() {
-        var sets = active(apps, videos)
-        #expect(sets.ids == [apps.id, videos.id])
-        #expect(sets.preset(for: appsFolder, in: presets) == apps)
-        #expect(sets.preset(for: videosFolder, in: presets) == videos)
-        #expect(sets.preset(for: otherFolder, in: presets) == nil)
-        #expect(sets.preset(for: nil, in: presets) == nil)
-
+        sets.activate(videos.id)
+        #expect(shown(sets, in: series) == ["film.mkv"])
+        sets.activate(images.id)
+        #expect(shown(sets, in: series) == ["film.mkv", "bild.jpg"])
+        #expect(sets.filter(for: series, in: presets).name == "Videos, Bilder")
         sets.deactivate(videos.id)
-        #expect(sets.ids == [apps.id])
+        #expect(shown(sets, in: series) == ["bild.jpg"])
+        sets.deactivate(images.id)
+        #expect(sets.filter(for: series, in: presets).isEmpty)
+        #expect(shown(sets, in: series).count == 4)
     }
 
     @Test
-    func newerFilterSetReplacesOlderOneOnlyWhereItApplies() {
-        // Wird überall ersetzt und deshalb ausgeschaltet.
-        #expect(active(apps, both).ids == [both.id])
-
-        // Wirkt noch in einem der beiden Ordner.
-        let sets = active(both, apps)
-        #expect(sets.ids == [both.id, apps.id])
-        #expect(sets.preset(for: appsFolder, in: presets) == apps)
-        #expect(sets.preset(for: videosFolder, in: presets) == both)
+    func filterSetsApplyOnlyToTheirFolders() {
+        let sets = active(videos, images, apps)
+        #expect(shown(sets, in: series) == ["film.mkv", "bild.jpg"])
+        #expect(shown(sets, in: appsFolder) == ["bild.jpg", "programm.app"])
+        #expect(shown(sets, in: URL(filePath: "/Demo/Andere/")) == ["bild.jpg"])
+        #expect(shown(sets, in: nil) == ["bild.jpg"])
     }
 
     @Test
-    func filterSetForAllFoldersAppliesWhereNoFolderFilterIsActive() {
-        let sets = active(apps, everywhere)
-        #expect(sets.preset(for: appsFolder, in: presets) == apps)
-        #expect(sets.preset(for: videosFolder, in: presets) == everywhere)
-        #expect(sets.preset(for: nil, in: presets) == everywhere)
-        #expect(active(everywhere, everywhere2).ids == [everywhere2.id])
+    func hidingFilterSetsAlwaysApply() {
+        #expect(shown(active(noSamples), in: series) == ["film.mkv", "bild.jpg", "programm.app"])
+        #expect(shown(active(noSamples, large), in: series) == ["film.mkv", "programm.app"])
+        #expect(shown(active(videos, images, large), in: series) == ["film.mkv"])
     }
 
     @Test
     func deletedAndReplacedFilterSetsAreHandled() {
-        var sets = active(apps, videos)
-        sets.removeReplaced(in: [videos])
+        var sets = active(apps, videos, videos)
+        sets.removeDeleted(in: [videos])
         #expect(sets.ids == [videos.id])
 
         let newID = UUID()

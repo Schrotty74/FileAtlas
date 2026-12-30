@@ -12,7 +12,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Bietet eine kompakte Listenansicht und eine Tabellenansicht, QuickLook mit der Leertaste sowie eine Inline-Vorschau im Detailbereich.
 - Durchsucht Namen, Endungen und Größen, einschließlich Abfragen wie `> 10 MB` und `< 500 KB`.
 - Speichert Filter mit Ein- und Ausschlusslisten und unterstützt ignorierte Ordner, Bundle-Erkennung, Endungs-Whitelists und Unterordneranzeige ohne die Oberfläche zu blockieren.
-- Hält mehrere Filtersets gleichzeitig aktiv, zum Beispiel für jeden Ordner ein eigenes. Pro Ordner wirkt immer nur eines: Ein Filterset für bestimmte Ordner hat Vorrang vor einem für alle Ordner.
+- Hält mehrere Filtersets gleichzeitig aktiv, zum Beispiel für jeden Ordner ein eigenes. Filtersets für denselben Ordner ergänzen sich: Eines für Videos und eines für Bilder zeigen beides. Filtersets, die nur etwas ausblenden oder die Größe begrenzen, gelten immer.
 - Bietet einen manuell verwalteten Schnellzugriff auf die fünf zuletzt gescannten Ordner.
 
 ## Analyse und Vergleich
