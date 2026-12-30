@@ -1,6 +1,7 @@
 name: CI
 
-# Reiner Build-Check bei Push/PR (reine .gitignore-Änderungen ausgenommen) — erstellt kein Release, keine
+# Reiner Build-Check bei Push/PR (reine .gitignore-Änderungen ausgenommen, bei reinen
+# Dokumentationsänderungen nur die Handbuchprüfung) — erstellt kein Release, keine
 # Artefakte. Getrennt von release.yml (das nur manuell per workflow_dispatch
 # laeuft), damit sich beide nicht gegenseitig stoeren.
 on:
@@ -18,7 +19,70 @@ on:
       - '**/.gitignore'
 
 jobs:
+  # Entscheidet, ob der App-Build nötig ist. Übersprungen wird er nur, wenn
+  # ausschließlich Dokumentation geändert wurde. Im Zweifel wird gebaut.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      build: ${{ steps.filter.outputs.build }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Detect documentation-only changes
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          build=true
+          files="$RUNNER_TEMP/changed-files"
+
+          # --no-renames nennt bei verschobenen Dateien den alten und den neuen Pfad.
+          list_changes() {
+            case "$EVENT_NAME" in
+              push)
+                git diff --name-only --no-renames -z "$PUSH_BEFORE" "$PUSH_AFTER" -- > "$files" ;;
+              pull_request)
+                git diff --name-only --no-renames -z "$PR_BASE...$PR_HEAD" -- > "$files" ;;
+              *)
+                return 1 ;;
+            esac
+          }
+
+          # Leere Liste oder Fehler, etwa bei neuem Branch oder Force-Push: bauen.
+          if list_changes && [ -s "$files" ]; then
+            build=false
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                # Markdown in diesen Ordnern gehört zur App oder zur CI.
+                FileAtlas/*|FileAtlasTests/*|FileAtlasUITests/*|FileAtlas.xcodeproj/*|.github/*)
+                  build=true ;;
+                # Die Baseline ist die Prüfliste der PDF-Handbücher.
+                *.md|output/pdf/*.pdf|scripts/manual-baseline.json)
+                  ;;
+                *)
+                  build=true ;;
+              esac
+            done < "$files"
+          fi
+
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "App-Build nötig: $build"
+
   build:
+    needs: changes
+    # Läuft auch, wenn die Erkennung selbst fehlschlägt.
+    if: ${{ !cancelled() && needs.changes.outputs.build != 'false' }}
     runs-on: macos-latest
 
     steps:
