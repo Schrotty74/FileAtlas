@@ -3529,6 +3529,17 @@
         }
       }
     },
+    "This archive is password-protected and cannot be restored in FileAtlas. Unpack it with an app that supports AES-encrypted ZIP files." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Archiv ist passwortgeschützt und lässt sich in FileAtlas nicht wiederherstellen. Entpacke es mit einer App, die AES-verschlüsselte ZIP-Dateien unterstützt."
+          }
+        }
+      }
+    },
     "Archive restore failed." : {
       "extractionState" : "manual",
       "localizations" : {

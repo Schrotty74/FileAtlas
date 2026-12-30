@@ -148,6 +148,9 @@ nonisolated struct ZipArchiver {
 
             let (dosTime, dosDate) = dosDateTime(for: file)
             let localOffset = offset
+            // UTF-8-Namen, dazu Bit 0 = verschlüsselt und Bit 3 = Größen folgen nach den Daten.
+            // Ohne Bit 0 lehnen Entpacker AES-Einträge ab.
+            let flags: UInt16 = 0x0800 | (usesDataDescriptor ? 0x0008 : 0) | (storedMethod == 99 ? 0x0001 : 0)
 
             let needsZip64 = uncompSize >= zip64Threshold
                 || compSize >= zip64Threshold
@@ -158,7 +161,7 @@ nonisolated struct ZipArchiver {
             var local = Data()
             local.le(UInt32(0x04034b50))
             local.le(UInt16(needsZip64 ? 45 : (storedMethod == 99 ? 51 : 20)))   // version needed
-            local.le(UInt16(usesDataDescriptor ? 0x0808 : 0x0800))                // flags: UTF-8 + optional data descriptor
+            local.le(flags)
             local.le(storedMethod)
             local.le(dosTime)
             local.le(dosDate)
@@ -198,7 +201,7 @@ nonisolated struct ZipArchiver {
             cd.le(UInt32(0x02014b50))
             cd.le(UInt16(3 << 8 | (needsZip64 ? 45 : 51)))                        // version made by: Unix, sonst liest unzip Umlaute falsch
             cd.le(UInt16(needsZip64 ? 45 : (storedMethod == 99 ? 51 : 20)))       // version needed
-            cd.le(UInt16(usesDataDescriptor ? 0x0808 : 0x0800))
+            cd.le(flags)
             cd.le(storedMethod)
             cd.le(dosTime)
             cd.le(dosDate)
@@ -314,16 +317,17 @@ nonisolated struct ZipArchiver {
         return rel
     }
 
-    private struct ArchiveFile {
+    struct ArchiveFile {
         let url: URL
         let name: String
     }
 
-    private static func archiveFiles(
+    /// Alle Dateien mit ihrem Namen im Archiv. Gleichnamige Quellen werden nummeriert.
+    static func archiveFiles(
         in sources: [URL],
         includeSourceDirectory: Bool,
-        includedFilePaths: Set<String>?,
-        onUnreadable: (URL) -> Void
+        includedFilePaths: Set<String>? = nil,
+        onUnreadable: (URL) -> Void = { _ in }
     ) -> [ArchiveFile] {
         func readableFiles(in source: URL) -> [URL] {
             var unreadable: [URL] = []
@@ -369,6 +373,16 @@ nonisolated struct ZipArchiver {
     /// Umlaute in seiner Ausgabe durch Fragezeichen. `nil`, wenn das Verzeichnis
     /// nicht lesbar ist oder Namen nicht in UTF-8 vorliegen.
     static func entryNames(in archive: URL) -> [String]? {
+        directoryEntries(in: archive)?.map(\.name)
+    }
+
+    /// Ob mindestens ein Eintrag verschlüsselt ist. Archiven bis 1.12.0 Beta 1 fehlt
+    /// die Kennzeichnung, deshalb zählt auch die Methode 99 (AES).
+    static func isEncrypted(_ archive: URL) -> Bool {
+        directoryEntries(in: archive)?.contains(where: \.isEncrypted) ?? false
+    }
+
+    private static func directoryEntries(in archive: URL) -> [(name: String, isEncrypted: Bool)]? {
         guard let handle = try? FileHandle(forReadingFrom: archive) else { return nil }
         defer { try? handle.close() }
 
@@ -402,7 +416,7 @@ nonisolated struct ZipArchiver {
         guard directorySize > 0 else { return [] }
         guard let directory = read(at: directoryOffset, count: Int(directorySize)) else { return nil }
 
-        var names: [String] = []
+        var entries: [(name: String, isEncrypted: Bool)] = []
         var position = 0
         while position < directory.count {
             guard position + 46 <= directory.count,
@@ -411,10 +425,11 @@ nonisolated struct ZipArchiver {
             guard nameEnd <= directory.count,
                   let name = String(bytes: directory[(position + 46)..<nameEnd], encoding: .utf8)
             else { return nil }
-            names.append(name)
+            let isEncrypted = number(directory, position + 8, 2) & 1 == 1 || number(directory, position + 10, 2) == 99
+            entries.append((name, isEncrypted))
             position = nameEnd + Int(number(directory, position + 30, 2) + number(directory, position + 32, 2))
         }
-        return names
+        return entries
     }
 
     // MARK: - Kompression
@@ -667,7 +682,8 @@ nonisolated struct ZipArchiver {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone.current
         let c = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-        let year = max(1980, c.year ?? 1980) - 1980
+        // Das ZIP-Format kennt nur die Jahre 1980 bis 2107.
+        let year = min(max(1980, c.year ?? 1980), 2107) - 1980
         let dosDate = UInt16((year << 9) | ((c.month ?? 1) << 5) | (c.day ?? 1))
         let dosTime = UInt16(((c.hour ?? 0) << 11) | ((c.minute ?? 0) << 5) | ((c.second ?? 0) / 2))
         return (dosTime, dosDate)

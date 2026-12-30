@@ -38,8 +38,8 @@ nonisolated struct BackupEngine {
         encoder.outputFormatting = [.prettyPrinted]
         let data = try encoder.encode(entries)
 
-        let name = "FileAtlas_Backup_\(location.lastPathComponent)_\(timestamp)_index.json"
-        let url = destinationDir.appendingPathComponent(name)
+        let url = unusedURL(
+            in: destinationDir, name: "FileAtlas_Backup_\(location.lastPathComponent)_\(timestamp)_index", fileExtension: "json")
         try data.write(to: url, options: .atomic)
         return IndexBackupResult(url: url, itemCount: entries.count)
     }
@@ -143,10 +143,10 @@ nonisolated struct BackupEngine {
         )
         if options.hashManifestEnabled {
             try writeHashManifest(
-                for: sources,
+                for: ZipArchiver.archiveFiles(in: sources, includeSourceDirectory: includeSourceDirectory),
+                description: "Sources: \(sources.map { $0.path(percentEncoded: false) }.joined(separator: ", "))",
                 zipURL: url,
                 timestamp: timestamp,
-                includeSourceDirectory: includeSourceDirectory,
                 shouldCancel: shouldCancel
             )
         }
@@ -207,7 +207,13 @@ nonisolated struct BackupEngine {
             return nil
         }
         if options.hashManifestEnabled {
-            try writeHashManifest(forFiles: changed, base: location, zipURL: url, timestamp: timestamp, shouldCancel: shouldCancel)
+            try writeHashManifest(
+                for: changed.map { .init(url: $0, name: ZipArchiver.relativePath(of: $0, base: location)) },
+                description: "Incremental source: \(location.path(percentEncoded: false))",
+                zipURL: url,
+                timestamp: timestamp,
+                shouldCancel: shouldCancel
+            )
         }
         return url
     }
@@ -224,11 +230,11 @@ nonisolated struct BackupEngine {
     }
 
     /// Zeitstempel sind minutengenau. Eine vorhandene Sicherung wird nie überschrieben.
-    private static func unusedURL(in directory: URL, name: String) -> URL {
-        var url = directory.appendingPathComponent("\(name).zip")
+    private static func unusedURL(in directory: URL, name: String, fileExtension: String = "zip") -> URL {
+        var url = directory.appendingPathComponent("\(name).\(fileExtension)")
         var number = 2
         while FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
-            url = directory.appendingPathComponent("\(name) \(number).zip")
+            url = directory.appendingPathComponent("\(name) \(number).\(fileExtension)")
             number += 1
         }
         return url
@@ -244,49 +250,29 @@ nonisolated struct BackupEngine {
         return values?.volumeAvailableCapacityForImportantUsage
     }
 
+    /// Schreibt die Prüfsummen neben das ZIP. Schlägt das fehl oder wird es abgebrochen,
+    /// verschwindet auch das ZIP, weil es sonst in keinem Verlauf auftaucht.
     private static func writeHashManifest(
-        for locations: [URL],
+        for files: [ZipArchiver.ArchiveFile],
+        description: String,
         zipURL: URL,
         timestamp: String,
-        includeSourceDirectory: Bool,
         shouldCancel: () -> Bool
     ) throws {
-        var lines = [
-            "# FileAtlas SHA-256 manifest",
-            "# Sources: \(locations.map { $0.path(percentEncoded: false) }.joined(separator: ", "))",
-            "# Created: \(timestamp)",
-            "",
-        ]
-
-        for location in locations {
-            for file in ZipArchiver.regularFiles(in: location) {
+        do {
+            var lines = ["# FileAtlas SHA-256 manifest", "# \(description)", "# Created: \(timestamp)", ""]
+            for file in files {
+                let hash = sha256(of: file.url, shouldCancel: shouldCancel)
                 if shouldCancel() { throw ZipArchiver.ZipError.cancelled }
-                guard let hash = sha256(of: file, shouldCancel: shouldCancel) else { continue }
-                let relative = ZipArchiver.relativePath(of: file, base: location)
-                let archivePath = includeSourceDirectory ? "\(location.lastPathComponent)/\(relative)" : relative
-                lines.append("\(hash)  \(archivePath)")
+                guard let hash else { continue }
+                lines.append("\(hash)  \(file.name)")
             }
+            let manifestURL = zipURL.deletingPathExtension().appendingPathExtension("sha256")
+            try lines.joined(separator: "\n").appending("\n").write(to: manifestURL, atomically: true, encoding: .utf8)
+        } catch {
+            try? FileManager.default.removeItem(at: zipURL)
+            throw error
         }
-
-        let manifestURL = zipURL.deletingPathExtension().appendingPathExtension("sha256")
-        try lines.joined(separator: "\n").appending("\n").write(to: manifestURL, atomically: true, encoding: .utf8)
-    }
-
-    private static func writeHashManifest(
-        forFiles files: [URL],
-        base: URL,
-        zipURL: URL,
-        timestamp: String,
-        shouldCancel: () -> Bool
-    ) throws {
-        var lines = ["# FileAtlas SHA-256 manifest", "# Incremental source: \(base.path(percentEncoded: false))", "# Created: \(timestamp)", ""]
-        for file in files {
-            if shouldCancel() { throw ZipArchiver.ZipError.cancelled }
-            guard let hash = sha256(of: file, shouldCancel: shouldCancel) else { continue }
-            lines.append("\(hash)  \(ZipArchiver.relativePath(of: file, base: base))")
-        }
-        let manifestURL = zipURL.deletingPathExtension().appendingPathExtension("sha256")
-        try lines.joined(separator: "\n").appending("\n").write(to: manifestURL, atomically: true, encoding: .utf8)
     }
 
     private static func sha256(of url: URL, shouldCancel: () -> Bool) -> String? {

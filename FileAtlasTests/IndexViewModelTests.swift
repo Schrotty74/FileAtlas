@@ -360,6 +360,126 @@ struct IndexViewModelTests {
         #expect(rows.map(\.status) == [.both, .onlyB])
     }
 
+    @Test
+    func ruleMatchesOfOtherLocationsSurviveASingleScan() async throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        try Data(count: 1).write(to: first.appendingPathComponent("match.iso"))
+        try Data(count: 1).write(to: second.appendingPathComponent("other.txt"))
+        let vm = IndexViewModel()
+        vm.alertRules = [AlertRule(name: "ISO", extensions: ["iso"], action: .addToCleanupQueue)]
+
+        try await scan(first, with: vm)
+        #expect(vm.showsAlertRuleBanner)
+        #expect(vm.cleanupQueue.map(\.name) == ["match.iso"])
+        vm.clearCleanupQueue()
+        try await scan(second, with: vm)
+        #expect(vm.alertRuleMatchCount == 1)
+        #expect(vm.showsAlertRuleBanner)
+        // Was der Nutzer aus der Warteschlange genommen hat, kommt durch einen anderen Ort nicht zurück.
+        #expect(vm.cleanupQueue.isEmpty)
+
+        vm.dismissAlertRuleBanner()
+        try await scan(second, with: vm)
+        #expect(!vm.showsAlertRuleBanner)
+
+        vm.latestAlertRuleMatches = []
+        vm.evaluateAlertRulesNow()
+        #expect(vm.alertRuleMatchCount == 1)
+    }
+
+    @Test
+    func addedLocationIsWatchedWithoutAScan() throws {
+        let root = try temporaryDirectory()
+        let key = "FileAtlas.rescansOnFolderChange"
+        let bookmarks = UserDefaults.standard.object(forKey: SavedLocationStore.key)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            UserDefaults.standard.removeObject(forKey: key)
+            UserDefaults.standard.set(bookmarks, forKey: SavedLocationStore.key)
+        }
+        UserDefaults.standard.set(true, forKey: key)
+        let vm = IndexViewModel()
+        #expect(vm.addSavedLocations([root.path(percentEncoded: false)]).isEmpty)
+        #expect(vm.folderMonitor?.roots.contains { $0.path == root.path } == true)
+
+        // Nach einem Neustart gilt das ohne vorherigen Scan.
+        let restarted = IndexViewModel()
+        try #require(!restarted.scanRoots.isEmpty)
+        #expect(restarted.folderMonitor?.roots == restarted.scanRoots)
+    }
+
+    @Test
+    func cancelledRescanShowsTheLastState() async throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        try Data(count: 1).write(to: first.appendingPathComponent("first.bin"))
+        try Data(count: 1).write(to: second.appendingPathComponent("second.bin"))
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        vm.scanRoots = [first, second]
+        vm.startScan()
+        try await finishScan(vm)
+
+        vm.startScan(roots: [first], keepsSelectedLocation: true)
+        #expect(vm.entries.isEmpty)
+        vm.cancelScan()
+        #expect(!vm.isScanning)
+        #expect(Set(vm.displayedEntries.map(\.name)) == ["first.bin", "second.bin"])
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(vm.entries.count == 2)
+    }
+
+    @Test
+    func cancellingStopsTheRemainingLaunchScans() async throws {
+        let roots = [try temporaryDirectory(), try temporaryDirectory()]
+        defer { roots.forEach { try? FileManager.default.removeItem(at: $0) } }
+        let vm = IndexViewModel()
+        let mode = vm.autoScanOnLaunchMode
+        defer { vm.autoScanOnLaunchMode = mode }
+        vm.autoScanOnLaunchMode = .allSavedAndRecent
+        vm.scanRoots = roots
+        vm.startAutoScanOnLaunchIfNeeded()
+        for _ in 0..<1_000 where !vm.isScanning { await Task.yield() }
+        try #require(vm.isScanning)
+
+        vm.cancelScan()
+        try await Task.sleep(for: .milliseconds(600))
+        #expect(!vm.isScanning)
+        #expect(vm.selectedScanRoot == roots[0])
+        #expect(vm.autoScanLaunchMessage == nil)
+    }
+
+    @Test
+    func renamingDuringAScanShowsTheNewName() async throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        let file = first.appendingPathComponent("old.bin")
+        try Data(count: 1).write(to: file)
+        try Data(count: 1).write(to: second.appendingPathComponent("second.bin"))
+        let vm = IndexViewModel()
+        vm.scanRoots = [first, second]
+        vm.startScan()
+        let result = await vm.applyBatchRename(
+            [BatchRenamePlan(source: file, destination: first.appendingPathComponent("new.bin"))])
+        try await finishScan(vm)
+
+        #expect(result.failures.isEmpty)
+        #expect(Set(vm.entries.map(\.name)) == ["new.bin", "second.bin"])
+    }
+
     private func finishScan(_ vm: IndexViewModel) async throws {
         for _ in 0..<500 where vm.isScanning { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!vm.isScanning)

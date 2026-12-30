@@ -21,17 +21,17 @@ extension IndexViewModel {
             alertRules.append(rule)
         }
         persistAlertRules()
-        evaluateAlertRules(in: entries)
+        evaluateAlertRules()
     }
 
     func deleteAlertRule(_ rule: AlertRule) {
         alertRules.removeAll { $0.id == rule.id }
         persistAlertRules()
-        evaluateAlertRules(in: entries)
+        evaluateAlertRules()
     }
 
     func evaluateAlertRulesNow() {
-        evaluateAlertRules(in: entries)
+        evaluateAlertRules()
     }
 
     var alertRuleMatchCount: Int {
@@ -58,20 +58,32 @@ extension IndexViewModel {
         try? data.write(to: alertRulesURL, options: .atomic)
     }
 
-    func evaluateAlertRules(in entries: [FileEntry]) {
+    /// Prüft die Dateien aller gescannten Orte.
+    /// - Parameter scanned: Dateien des gerade beendeten Scans. Nur sie lösen Hinweis und
+    ///   Aufräumaktion neu aus. `nil` bedeutet: alle.
+    func evaluateAlertRules(scanned: [FileEntry]? = nil) {
+        guard alertRules.contains(where: \.isEnabled) else {
+            latestAlertRuleMatches = []
+            return
+        }
         let now = Date()
-        latestAlertRuleMatches = alertRules
-            .filter(\.isEnabled)
-            .map { rule in
-                AlertRuleMatch(rule: rule, entries: entries.filter { rule.matches($0, now: now) })
-            }
-            .filter { !$0.entries.isEmpty }
+        func matches(in entries: [FileEntry]) -> [AlertRuleMatch] {
+            alertRules
+                .filter(\.isEnabled)
+                .map { rule in
+                    AlertRuleMatch(rule: rule, entries: entries.filter { rule.matches($0, now: now) })
+                }
+                .filter { !$0.entries.isEmpty }
+        }
 
-        if !latestAlertRuleMatches.isEmpty {
+        latestAlertRuleMatches = matches(in: entriesAcrossIndexedRoots())
+        let newMatches = scanned.map(matches(in:)) ?? latestAlertRuleMatches
+
+        if !newMatches.isEmpty {
             isAlertRuleBannerDismissed = false
         }
 
-        for result in latestAlertRuleMatches where result.rule.action == .addToCleanupQueue {
+        for result in newMatches where result.rule.action == .addToCleanupQueue {
             for entry in result.entries {
                 addToCleanupQueue(entry)
             }

@@ -223,6 +223,124 @@ struct BackupSafetyTests {
         #expect(config.incrementalChain(destination: destination, source: source).isEmpty)
     }
 
+    // MARK: - Verschlüsselung
+
+    @Test
+    func encryptedArchivesCanBeUnpackedWithThePassword() throws {
+        defer { cleanUp() }
+        try write("Übung.txt", String(repeating: "geheim ", count: 1_000))
+        try write("empty.txt", "")
+        let archive = try fullZip(password: "geheim")
+        #expect(ZipArchiver.isEncrypted(archive))
+        #expect(!ZipArchiver.isEncrypted(try fullZip()))
+
+        let target = root.appendingPathComponent("Unpacked", isDirectory: true)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/bsdtar")
+        process.arguments = ["-x", "--passphrase", "geheim", "-f", archive.path, "-C", target.path]
+        process.standardInput = FileHandle.nullDevice
+        try process.run()
+        process.waitUntilExit()
+
+        #expect(process.terminationStatus == 0)
+        #expect(FileManager.default.contentsEqual(
+            atPath: source.appendingPathComponent("Übung.txt").path, andPath: target.appendingPathComponent("Übung.txt").path))
+        #expect(try Data(contentsOf: target.appendingPathComponent("empty.txt")).isEmpty)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func restoringFromAnEncryptedArchiveKeepsExistingFiles() throws {
+        defer { cleanUp() }
+        try write("one.txt", "archived")
+        let archive = try fullZip(password: "secret")
+        let target = root.appendingPathComponent("Restore", isDirectory: true)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        let file = target.appendingPathComponent("one.txt")
+        try Data("newer".utf8).write(to: file)
+
+        #expect(throws: ArchiveInspector.ArchiveError.self) {
+            try ArchiveInspector.restore(["one.txt"], from: archive, to: target, overwrite: true)
+        }
+        #expect(try String(contentsOf: file, encoding: .utf8) == "newer")
+    }
+
+    @Test
+    func datesBeyondTheZipRangeDoNotCrash() throws {
+        defer { cleanUp() }
+        try write("future.txt", "text", modified: Date(timeIntervalSince1970: 4_500_000_000))
+        #expect(ArchiveInspector.inspect(try fullZip()).isValid)
+    }
+
+    // MARK: - SHA-256-Manifest
+
+    private func zipWithManifest(_ sources: [URL], shouldCancel: @escaping () -> Bool = { false }) throws -> URL {
+        try BackupEngine.writeFullZip(
+            sources: sources, destinationDir: destination, timestamp: "test", password: nil,
+            shouldCancel: shouldCancel, options: BackupArchiveOptions(hashManifestEnabled: true), progress: { _, _, _ in }
+        )
+    }
+
+    @Test
+    func manifestMatchesSingleFilesEqualNamesAndUnusualNames() throws {
+        defer { cleanUp() }
+        let names = ["single.txt", " leading.txt", "trailing.txt ", "Icon\r"]
+        for name in names { try write(name, name) }
+        let other = root.appendingPathComponent("Other/Source", isDirectory: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        try Data("other".utf8).write(to: other.appendingPathComponent("single.txt"))
+
+        let archive = try zipWithManifest([source, other, source.appendingPathComponent("single.txt")])
+        #expect(ArchiveInspector.inspect(archive).hashManifestVerification == .verified(fileCount: names.count + 2))
+    }
+
+    @Test
+    func damagedManifestLinesAreReported() throws {
+        defer { cleanUp() }
+        try write("one.txt", "1")
+        try write("two.txt", "2")
+        let archive = try zipWithManifest([source])
+        let manifest = archive.deletingPathExtension().appendingPathExtension("sha256")
+        let text = try String(contentsOf: manifest, encoding: .utf8)
+        try (text + "damaged line\n").write(to: manifest, atomically: true, encoding: .utf8)
+        guard case .failed = ArchiveInspector.inspect(archive).hashManifestVerification else {
+            Issue.record("Beschädigte Zeile wurde nicht gemeldet")
+            return
+        }
+    }
+
+    /// Bricht an jeder möglichen Stelle ab, auch mitten in den Prüfsummen.
+    @Test
+    func cancellingNeverLeavesFilesBehind() throws {
+        defer { cleanUp() }
+        try write("one.txt", "1")
+        var checks = 0
+        _ = try zipWithManifest([source]) { checks += 1; return false }
+        for item in try FileManager.default.contentsOfDirectory(at: destination, includingPropertiesForKeys: nil) {
+            try FileManager.default.removeItem(at: item)
+        }
+        try #require(checks > 3)
+
+        for limit in 0..<checks {
+            var count = 0
+            #expect(throws: ZipArchiver.ZipError.self) {
+                _ = try zipWithManifest([source]) { count += 1; return count > limit }
+            }
+            #expect(try FileManager.default.contentsOfDirectory(atPath: destination.path).isEmpty)
+        }
+    }
+
+    @Test
+    func indexBackupsInTheSameMinuteKeepTheirOwnFiles() throws {
+        defer { cleanUp() }
+        try write("one.txt", "1")
+        let first = try BackupEngine.writeIndex(location: source, destinationDir: destination, timestamp: "test").url
+        let second = try BackupEngine.writeIndex(location: source, destinationDir: destination, timestamp: "test").url
+        #expect(first != second)
+        #expect(second.pathExtension == "json")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: destination.path).count == 2)
+    }
+
     // MARK: - Ganzer Ablauf
 
     @MainActor

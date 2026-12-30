@@ -60,6 +60,10 @@ nonisolated enum ArchiveInspector {
 
     /// - Parameter overwrite: `false` lässt vorhandene Dateien unverändert.
     static func restore(_ entries: [String], from archiveURL: URL, to destination: URL, overwrite: Bool) throws {
+        // `bsdtar` leert vorhandene Dateien, bevor es am Passwort scheitert.
+        guard !ZipArchiver.isEncrypted(archiveURL) else {
+            throw ArchiveError.restoreFailed(appText("This archive is password-protected and cannot be restored in FileAtlas. Unpack it with an app that supports AES-encrypted ZIP files."))
+        }
         let names = Set(ZipArchiver.entryNames(in: archiveURL) ?? [])
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
         let result = extract(
@@ -89,7 +93,8 @@ nonisolated enum ArchiveInspector {
         }
         return runData(
             "/usr/bin/bsdtar",
-            ["-x", "-f", archiveURL.path(percentEncoded: false)] + options
+            // Das Platzhalter-Passwort verhindert, dass `bsdtar` auf eine Eingabe wartet.
+            ["-x", "--passphrase", "-", "-f", archiveURL.path(percentEncoded: false)] + options
                 + ["--null", "-T", list.path(percentEncoded: false)],
             includesErrors: includesErrors
         )
@@ -123,20 +128,17 @@ nonisolated enum ArchiveInspector {
             return .failed(reason: appText("The manifest could not be read."))
         }
 
-        let records = manifest
-            .split(whereSeparator: \.isNewline)
-            .filter { !$0.hasPrefix("#") && !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-            .compactMap { line -> (hash: String, path: String)? in
-                let components = line.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
-                guard components.count == 2 else { return nil }
-                let hash = String(components[0]).lowercased()
-                let path = String(components[1]).trimmingCharacters(in: .whitespaces)
-                guard hash.count == 64,
-                      hash.allSatisfy({ $0.isHexDigit }),
-                      !path.isEmpty
-                else { return nil }
-                return (hash, path)
-            }
+        // Namen können mit Leerzeichen oder einem Wagenrücklauf (Ordnersymbole) enden.
+        var records: [(hash: String, path: String)] = []
+        for bytes in manifest.utf8.split(separator: UInt8(ascii: "\n")) where bytes.first != UInt8(ascii: "#") {
+            let line = String(decoding: bytes, as: UTF8.self)
+            let hash = line.prefix(64).lowercased()
+            let path = line.dropFirst(66)
+            guard hash.count == 64, hash.allSatisfy(\.isHexDigit),
+                  line.dropFirst(64).hasPrefix("  "), !path.isEmpty
+            else { return .failed(reason: appText("The manifest could not be read.")) }
+            records.append((hash, String(path)))
+        }
 
         guard !records.isEmpty else {
             return .failed(reason: appText("The manifest has no valid hash records."))

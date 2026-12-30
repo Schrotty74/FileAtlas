@@ -115,6 +115,10 @@ struct BatchRenameView: View {
             .padding()
         }
         .frame(width: 680, height: 610)
+        .onChange(of: plans) {
+            // Die Meldung gehört zum letzten Versuch und würde neue Hinweise verdecken.
+            if !isRenaming, !isFinished { statusText = nil }
+        }
         .confirmationDialog(
             text("Umbenennung ausführen?", "Apply rename?"),
             isPresented: $showsConfirmation,

@@ -266,7 +266,10 @@ final class IndexViewModel {
         let result = await Task.detached { BatchRenameExecutor.apply(plans) }.value
         if result.renamedCount > 0 {
             selection = []
-            startScan(roots: affectedRoots, keepsSelectedLocation: true)
+            // Ein laufender Scan kann die alten Namen schon gelesen haben und beginnt deshalb neu.
+            let interruptedRoots = isScanning ? scanningRoots : []
+            stopScan()
+            startScan(roots: deduplicatedRoots(interruptedRoots + affectedRoots), keepsSelectedLocation: true)
         }
         return result
     }
@@ -316,6 +319,7 @@ final class IndexViewModel {
     private let savedLocationStore = SavedLocationStore()
     private var searchDebounceTask: Task<Void, Never>? = nil
     private var scanTask: Task<Void, Never>? = nil
+    private var scanningRoots: [URL] = []
     private var autoScanLaunchTask: Task<Void, Never>? = nil
     private var didStartAutoScanOnLaunch = false
     var didScheduleUpdateCheckOnLaunch = false
@@ -378,6 +382,7 @@ final class IndexViewModel {
             setActivePresets(savedIDs.compactMap(FilterPreset.ID.init(uuidString:)))
         }
         restoreSavedLocations()
+        restartFolderMonitor()
         loadRecentScanRoots()
         loadCustomTags()
         loadExtensionTags()
@@ -625,6 +630,7 @@ final class IndexViewModel {
             scanRoots.append(url)
             savedLocationStore.add(url)
         }
+        restartFolderMonitor()
     }
 
     func removeRoot(_ url: URL) {
@@ -988,7 +994,8 @@ final class IndexViewModel {
     ) {
         let roots = roots ?? scanRoots
         guard !roots.isEmpty, !isScanning else { return }
-        cancelScan()
+        stopScan()
+        scanningRoots = roots
         let baselineSnapshots = latestAutomaticSnapshots(for: roots)
         // Beim Scan einzelner Orte bleibt auch die Ansicht aller oder eines anderen Orts erhalten.
         let keepsOtherLocations = keepsSelectedLocation && roots.count < scanRoots.count
@@ -1127,14 +1134,33 @@ final class IndexViewModel {
                 self.storeIndexedEntries(for: scannedRoots, entries: marked)
                 if keepsOtherLocations { self.entries = self.entriesAcrossIndexedRoots() }
                 self.saveAutomaticSnapshots(entries: marked, roots: scannedRoots, baselines: baselineSnapshots)
-                self.evaluateAlertRules(in: marked)
+                self.evaluateAlertRules(scanned: marked)
                 self.isScanning = false
                 self.scanTask = nil
             }
         }
     }
 
+    /// Bricht auch die übrigen Scans beim Start ab und zeigt wieder den letzten Stand.
     func cancelScan() {
+        autoScanLaunchTask?.cancel()
+        autoScanLaunchTask = nil
+        autoScanLaunchMessage = nil
+        guard isScanning else { return }
+        stopScan()
+
+        // Halb gelesene Dateien bleiben nur bei Orten stehen, die noch nie fertig gescannt wurden.
+        let scannedPaths = Array(indexedEntriesByRootPath.keys)
+        isUpdatingSelectionEntries = true
+        entries.removeAll { entry in
+            let path = Self.normalizedPath(for: entry.path)
+            return scannedPaths.contains { Self.normalizedPath(path, isInsideNormalizedPath: $0) }
+        }
+        isUpdatingSelectionEntries = false
+        entries = entriesAcrossIndexedRoots()
+    }
+
+    private func stopScan() {
         scanTask?.cancel()
         scanTask = nil
         isScanning = false
@@ -1247,6 +1273,7 @@ final class IndexViewModel {
             scanRoots.append(url)
             savedLocationStore.add(url)
         }
+        restartFolderMonitor()
         return missing
     }
 
