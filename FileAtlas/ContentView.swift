@@ -53,49 +53,63 @@ struct ContentView: View {
         }
         .sheet(isPresented: $ui.showFilterPanel) {
             FilterPanel()
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.isPresentingPresetEditor) {
             PresetEditorView(original: ui.editingPreset)
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.isPresentingSmartCollectionEditor) {
             SmartCollectionEditorView(original: ui.editingSmartCollection)
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showSnapshotPicker) {
             SnapshotPickerView()
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showDiff) {
             SnapshotDiffView()
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showFolderCompare) {
             FolderCompareView()
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showCleanupQueue) {
             CleanupQueueView()
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showAlertRuleResults) {
             AlertRuleResultsView()
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showSettingsPanel) {
             MainSettingsPanel()
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showBackupSettings) {
             if let location = ui.backupLocation {
                 BackupSettingsView(location: location)
+                    .usesAppLanguage()
             }
         }
         .sheet(isPresented: $ui.showSelectionBackup) {
             SelectionBackupView(entries: ui.selectionBackupEntries)
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showArchiveInspector) {
             if let archiveURL = ui.archiveURL {
                 ArchiveInspectorView(archiveURL: archiveURL)
+                    .usesAppLanguage()
             }
         }
         .sheet(isPresented: $ui.showSimilarImages) {
             SimilarImagesView()
+                .usesAppLanguage()
         }
         .sheet(isPresented: $ui.showBatchRename) {
             BatchRenameView(entries: ui.batchRenameEntries)
+                .usesAppLanguage()
         }
         .overlay(alignment: .bottom) {
             VStack(spacing: 8) {

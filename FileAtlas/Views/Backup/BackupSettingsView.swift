@@ -233,6 +233,7 @@ struct BackupSettingsView: View {
         )) {
             if let archiveURL = inspectedArchive {
                 ArchiveInspectorView(archiveURL: archiveURL)
+                    .usesAppLanguage()
             }
         }
     }

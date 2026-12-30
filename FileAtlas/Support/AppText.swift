@@ -43,6 +43,22 @@ private nonisolated func textBundle(_ language: String) -> Bundle? {
     Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:))
 }
 
+extension View {
+    /// Übernimmt die in FileAtlas eingestellte Sprache. Sheets und Popover
+    /// erben `\.locale` nicht und richten sich sonst nach macOS.
+    func usesAppLanguage() -> some View {
+        modifier(AppLanguageLocale())
+    }
+}
+
+private struct AppLanguageLocale: ViewModifier {
+    @Environment(LanguageManager.self) private var language
+
+    func body(content: Content) -> some View {
+        content.environment(\.locale, language.locale)
+    }
+}
+
 extension FileTag {
     /// Mitgelieferte Tags bleiben unter ihrem deutschen Titel gespeichert und
     /// werden nur für die Anzeige übersetzt.

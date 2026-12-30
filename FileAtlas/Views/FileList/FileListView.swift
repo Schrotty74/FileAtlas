@@ -346,6 +346,7 @@ struct FileListView: View {
         )) {
             TagPickerPopover(entry: entry, newTagName: $newTagName)
                 .environment(vm)
+                .environment(\.locale, language.locale)
         }
     }
 

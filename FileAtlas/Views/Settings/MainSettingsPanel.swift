@@ -65,12 +65,15 @@ struct MainSettingsPanel: View {
         // blieben die Sheets beim ersten Öffnen leer.
         .sheet(item: $backupSettingsTarget) { target in
             BackupSettingsView(location: target.location)
+                .usesAppLanguage()
         }
         .sheet(item: $presetEditorTarget) { target in
             PresetEditorView(original: target.original)
+                .usesAppLanguage()
         }
         .sheet(item: $alertRuleEditorTarget) { target in
             AlertRuleEditorView(original: target.original)
+                .usesAppLanguage()
         }
         .onAppear { filterByDate = vm.dateFrom != nil || vm.dateTo != nil }
     }
