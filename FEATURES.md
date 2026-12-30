@@ -7,6 +7,7 @@ This page lists the stable features in detail. For installation and everyday use
 ## Indexing and navigation
 
 - Recursively indexes multiple selected folders with live scan progress.
+- Can rescan automatically when files change. This is off by default and can be turned on in the scan settings.
 - Keeps access to selected folders across app restarts with security-scoped bookmarks.
 - Supports sortable and reorderable Name, Type, Status, Tags, Size, and Modified columns, plus Compact, Normal, and Large row heights.
 - Offers a compact list view and a table view, QuickLook with the Space bar, and an inline detail preview.
@@ -36,7 +37,7 @@ This page lists the stable features in detail. For installation and everyday use
 
 - Creates index backups as JSON metadata exports, full ZIP backups, incremental ZIP backups after an initial full backup, or ZIP backups of selected files and folders.
 - Supports optional ZIP compression, AES-256 encryption with passwords stored in Keychain, and optional SHA-256 manifests.
-- Inspects archive contents, validates ZIP structure and optional SHA-256 manifest contents, and restores selected archived entries.
+- Inspects archive contents, validates ZIP structure and optional SHA-256 manifest contents, and restores selected archived entries. It asks before replacing existing files. Password-protected archives have to be unpacked with an app that supports AES-encrypted ZIP files, such as Keka.
 - Schedules backups per location as Off, Daily, or Weekly. Due backups run only while FileAtlas is open or when it starts; the app is not a background daemon.
 - Keeps per-location backup history and can retain the last 3, 5, or 10 FileAtlas archives, or keep all archives.
 
@@ -49,6 +50,7 @@ This page lists the stable features in detail. For installation and everyday use
 - Provides optional tooltips, a Reduce Motion preference that respects macOS accessibility settings, and an optional scan on app launch.
 - Uses the system language by default and offers English and German. The DACH language rule selects German for `de_AT`, `de_DE`, and `de_CH`.
 - Includes a Settings window with sidebar navigation, appearance controls, cache clearing, generic-icon fallback, and an Info & Contact section.
+- Copies settings, filter sets, locations, and scans between the final and beta versions on the same Mac.
 - Backs up all settings to a JSON file and imports them again. The file contains folder paths, but no files, scans, backup history, or passwords.
 - Backs up all filter sets or a single one separately. Importing them keeps your other filter sets.
 

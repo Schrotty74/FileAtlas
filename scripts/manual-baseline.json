@@ -2,7 +2,7 @@
   "documents" : {
     "FileAtlas-Handbuch.pdf" : [
       {
-        "digest" : "0c3dd268dfb71304024c386077601fe458fe130b3048633d8d95f578cb5685cb",
+        "digest" : "8d8eab69fb9576128d7f3fa529e012b8ee4466385882cd94247b9626db6eefad",
         "fonts" : [
           "Helvetica"
         ],
@@ -74,7 +74,7 @@
         "width" : 595.2760000000001
       },
       {
-        "digest" : "d1e239a813b4a3b77dad0f4983b0c492fe8b5f8e48f9060c6809608ebd6d1ae6",
+        "digest" : "734967cca2ebe64f573ca0a5573a2770d418f86454615c6da478301a89af1b9d",
         "fonts" : [
           "Helvetica"
         ],
@@ -98,7 +98,7 @@
         "width" : 595.2760000000001
       },
       {
-        "digest" : "2e5f423ceef56546d373d5e1b41faf98d8d0a494f16b275ce80749bc3a0d0c1b",
+        "digest" : "e61848ac86aa191e51ba52808a609d60cbd336c6e0ef04c035c61e1e078aaace",
         "fonts" : [
           "Helvetica"
         ],
@@ -202,7 +202,7 @@
         "width" : 595.2756
       },
       {
-        "digest" : "339ac9d7809cf9c6dc0ead266c0d17c2a2b21c2092d8235ef1add7533c950e3c",
+        "digest" : "c4da8464fcc6e6f8d30cfa2bf5d1519b72cf3d46820f4b13417416c23f9a7d7f",
         "fonts" : [
           "Helvetica"
         ],
@@ -216,11 +216,19 @@
         ],
         "height" : 841.8898,
         "width" : 595.2756
+      },
+      {
+        "digest" : "9e4b1e0279133e9bb6a6eaf2d438ca7c0259d28575a70c85e36e3d46b55eb3f4",
+        "fonts" : [
+          "Helvetica"
+        ],
+        "height" : 841.8898,
+        "width" : 595.2756
       }
     ],
     "FileAtlas-Manual-EN.pdf" : [
       {
-        "digest" : "987ea8f42f19fb765fe167a8ae8afd96351738c48e9767c1728caad399dcff37",
+        "digest" : "5813072b64e513802c1181d3597580397335a49310301c67c3eba0a9fa1b1d09",
         "fonts" : [
           "Helvetica"
         ],
@@ -292,7 +300,7 @@
         "width" : 595.2760000000001
       },
       {
-        "digest" : "ab0386df80b9fde2607433614a2da32a4c14c5166eeffee89c66441c56ea4df8",
+        "digest" : "ed10bd3480d2b0df9caa5fe8a71ea7115415befd122275f29ba86f5906964b4c",
         "fonts" : [
           "Helvetica"
         ],
@@ -316,7 +324,7 @@
         "width" : 595.2760000000001
       },
       {
-        "digest" : "029ac0d621fac2c4a2df55f693688271521b151edc2d441038dca73c9bd808b8",
+        "digest" : "fcf9721ac16204cd364d2a54cb759df1d322f98b2c31bb1980ddb7d85801034f",
         "fonts" : [
           "Helvetica"
         ],
@@ -420,7 +428,7 @@
         "width" : 595.2756
       },
       {
-        "digest" : "0f35c348d163558a27c1382d44b1446adc11551e843f4c2910780f7e4161a250",
+        "digest" : "4b4c4ce026dc2ac2c277a233988b70e639ceafd3c32de6bc5fa5eddd937ea96d",
         "fonts" : [
           "Helvetica"
         ],
@@ -434,12 +442,20 @@
         ],
         "height" : 841.8898,
         "width" : 595.2756
+      },
+      {
+        "digest" : "b215ca0d6d53a7bfeb8a54edc3906af0e58c78fa9fa98bfc77612045d9d7d67c",
+        "fonts" : [
+          "Helvetica"
+        ],
+        "height" : 841.8898,
+        "width" : 595.2756
       }
     ]
   },
   "schema" : 1,
   "sources" : {
-    "FileAtlas-Handbuch.pdf" : "8c0ae54d3a0e6cae957acbebde989285a5004cdce8136769b42e958c949b6796",
-    "FileAtlas-Manual-EN.pdf" : "ebf7e7ca314575aea8490d8e3c61c2a6e03f898868347db3079b19bbb79782f3"
+    "FileAtlas-Handbuch.pdf" : "4a8f11b0277561bada6b43e43c2418d5e28310e4f18961a6bdd5b196800c3be4",
+    "FileAtlas-Manual-EN.pdf" : "b086b226d9fcfab5c78d47fd8e24d7a8740575da7f27a8d814f645ac16f5798b"
   }
 }

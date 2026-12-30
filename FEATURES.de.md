@@ -7,6 +7,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 ## Indizierung und Navigation
 
 - Indiziert mehrere ausgewählte Ordner rekursiv mit Live-Fortschritt.
+- Scannt auf Wunsch automatisch neu, wenn sich Dateien ändern. Der Schalter in den Scan-Einstellungen ist zunächst aus.
 - Behält den Zugriff auf ausgewählte Ordner über App-Neustarts hinweg mit Security-Scoped Bookmarks.
 - Bietet sortierbare und neu anordenbare Spalten für Name, Typ, Status, Tags, Größe und Geändert sowie kompakte, normale und große Zeilenhöhen.
 - Bietet eine kompakte Listenansicht und eine Tabellenansicht, QuickLook mit der Leertaste sowie eine Inline-Vorschau im Detailbereich.
@@ -36,7 +37,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 
 - Erstellt Index-Backups als JSON-Metadatenexport, vollständige ZIP-Backups, inkrementelle ZIP-Backups nach einer ersten Vollsicherung oder ZIP-Backups ausgewählter Dateien und Ordner.
 - Unterstützt optionale ZIP-Komprimierung, AES-256-Verschlüsselung mit im Schlüsselbund gespeicherten Passwörtern und optionale SHA-256-Manifeste.
-- Prüft Archiv-Inhalte, validiert ZIP-Struktur und optionale SHA-256-Manifestinhalte und stellt ausgewählte archivierte Einträge wieder her.
+- Prüft Archiv-Inhalte, validiert ZIP-Struktur und optionale SHA-256-Manifestinhalte und stellt ausgewählte archivierte Einträge wieder her. Vor dem Ersetzen vorhandener Dateien fragt FileAtlas nach. Passwortgeschützte Archive entpackst du mit einer App, die AES-verschlüsselte ZIP-Dateien unterstützt, zum Beispiel Keka.
 - Plant Backups je Ort als Aus, Täglich oder Wöchentlich. Fällige Backups laufen nur während FileAtlas geöffnet ist oder beim Start; die App ist kein Hintergrunddienst.
 - Führt einen Backup-Verlauf je Ort und kann die letzten 3, 5 oder 10 FileAtlas-Archive behalten oder alle Archive aufbewahren.
 
@@ -49,6 +50,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Bietet optionale Tooltips, eine Reduce-Motion-Einstellung mit Beachtung der macOS-Bedienungshilfen und optionales Scannen beim App-Start.
 - Verwendet standardmäßig die Systemsprache und bietet Deutsch und Englisch. Die DACH-Sprachregel wählt Deutsch für `de_AT`, `de_DE` und `de_CH`.
 - Enthält ein Einstellungsfenster mit Seitenleistennavigation, Darstellungsoptionen, Cache-Leerung, Umschalter für generische Icons sowie einem Info-&-Kontakt-Bereich.
+- Kopiert Einstellungen, Filtersets, Orte und Scans zwischen Final und Beta auf demselben Mac.
 - Sichert alle Einstellungen in einer JSON-Datei und importiert sie wieder. Dateien, Scans, Backup-Verlauf und Passwörter sind nicht enthalten, Ordnerpfade schon.
 - Sichert alle oder einzelne Filtersets getrennt. Beim Import bleiben die anderen Filtersets erhalten.
 
