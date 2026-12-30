@@ -1258,6 +1258,12 @@ final class IndexViewModel {
         recomputeDisplayedEntries()
     }
 
+    /// Zeigt nach einer Übernahme die gespeicherten Scans, wenn die App noch leer ist.
+    func showStoredScansIfEmpty() {
+        guard entries.isEmpty, !isScanning else { return }
+        restoreCachedIndex(for: deduplicatedRoots(scanRoots + recentScanRoots))
+    }
+
     func persistCachedRootPathsForAutoScan() {
         let paths = Array(indexedEntriesByRootPath.keys).sorted()
         UserDefaults.standard.set(paths, forKey: Self.cachedRootPathsOnQuitKey)

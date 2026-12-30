@@ -9,7 +9,7 @@ import Foundation
 
 nonisolated struct SnapshotStore {
 
-    private static let maxManualSnapshots = 10
+    static let maxManualSnapshots = 10
     private static let maxAutomaticSnapshotsPerRootSet = 2
 
     /// Isoliert lokale Daten zwischen der Entwicklungs-, Beta- und Final-App.

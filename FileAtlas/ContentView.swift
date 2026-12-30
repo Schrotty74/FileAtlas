@@ -106,6 +106,7 @@ struct ContentView: View {
                 BackupProgressBanner()
             }
         }
+        .modifier(ChannelTransferOffer())
     }
 
     private var motionEnabled: Bool {

@@ -80,6 +80,18 @@ struct SavedLocationStore {
         return URL.resourceValues(forKeys: [.pathKey], fromBookmarkData: data)?.path
     }
 
+    /// Pfad aus dem Bookmark einer anderen FileAtlas-Version. macOS bindet die Freigabe
+    /// an die App, die sie angelegt hat, der Pfad lässt sich trotzdem auflösen.
+    nonisolated static func path(inForeignBookmark data: Data) -> String? {
+        var isStale = false
+        if let url = try? URL(
+            resolvingBookmarkData: data, options: [.withoutUI, .withoutMounting], relativeTo: nil, bookmarkDataIsStale: &isStale
+        ) {
+            return url.path(percentEncoded: false)
+        }
+        return URL.resourceValues(forKeys: [.pathKey], fromBookmarkData: data)?.path
+    }
+
     private static func comparablePath(_ path: String) -> String {
         URL(filePath: path).resolvingSymlinksInPath().standardizedFileURL.pathComponents.joined(separator: "/")
     }

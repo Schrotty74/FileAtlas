@@ -55,6 +55,8 @@ struct SettingsBackupSection: View {
                 ))
             }
 
+            ChannelTransferSection()
+
             Section {
                 HStack {
                     Button(text("Alle Filtersets sichern…", "Back Up All Filter Sets…"), systemImage: "square.and.arrow.up") {

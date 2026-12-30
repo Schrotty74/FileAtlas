@@ -52,6 +52,11 @@ final class BackupManager {
         configs[location.path(percentEncoded: false)] ?? BackupConfig(locationPath: location.path(percentEncoded: false))
     }
 
+    func hasConfig(for locationPath: String) -> Bool {
+        func trimmed(_ path: String) -> String { path.hasSuffix("/") ? String(path.dropLast()) : path }
+        return configs.keys.contains { trimmed($0) == trimmed(locationPath) }
+    }
+
     func saveConfig(_ config: BackupConfig) {
         configs[config.locationPath] = config
         store.saveAll(configs)
