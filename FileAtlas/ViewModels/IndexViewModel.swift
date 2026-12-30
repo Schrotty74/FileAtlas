@@ -123,19 +123,15 @@ final class IndexViewModel {
             || indexedEntriesByRootPath.values.contains { !$0.isEmpty }
     }
 
-    private(set) var extensionTags: [String: Set<FileTag>] = [:] {
+    var extensionTags: [String: Set<FileTag>] = [:] {
         didSet { recomputeDisplayedEntries() }
     }
-    private(set) var customTags: [FileTag] = []
+    var customTags: [FileTag] = []
     private(set) var lastAutoRescanMessage: String? = nil
     private(set) var autoScanLaunchMessage: String? = nil
     var availableUpdate: AvailableUpdate? = nil
     var isCheckingForUpdates = false
     var updateCheckStatusMessage: String? = nil
-
-    var availableTags: [FileTag] {
-        (FileTag.predefined + customTags).uniquedByTitle()
-    }
 
     var knownFilterScopeFolders: [URL] {
         var folders = scanRoots + recentScanRoots
@@ -148,10 +144,10 @@ final class IndexViewModel {
 
     // MARK: - Presets
 
-    private(set) var presets: [FilterPreset] = [] {
+    var presets: [FilterPreset] = [] {
         didSet { recomputeDisplayedEntries() }
     }
-    private(set) var activeFilterSets = ActiveFilterSets() {
+    var activeFilterSets = ActiveFilterSets() {
         didSet {
             guard activeFilterSets != oldValue else { return }
             persistActiveFilterSets()
@@ -168,14 +164,9 @@ final class IndexViewModel {
 
     // MARK: - Intelligente Sammlungen
 
-    private(set) var smartCollections: [SmartCollection] = []
+    var smartCollections: [SmartCollection] = []
     var activeSmartCollectionID: SmartCollection.ID? = nil {
         didSet { recomputeDisplayedEntries() }
-    }
-
-    var activeSmartCollection: SmartCollection? {
-        guard let activeSmartCollectionID else { return nil }
-        return smartCollections.first { $0.id == activeSmartCollectionID }
     }
 
     // MARK: - Übersprungene Ordnernamen
@@ -194,18 +185,9 @@ final class IndexViewModel {
     private static let compareDuplicatesAcrossLocationsKey = "FileAtlas.compareDuplicatesAcrossLocations"
     private static let cachedRootPathsOnQuitKey = "FileAtlas.cachedRootPathsOnQuit"
     private static let recentScanRootsKey = "FileAtlas.recentScanRoots"
-    private static let legacyFileTagsKey = "FileAtlas.fileTags"
-    private static let extensionTagsKey = "FileAtlas.extensionTags"
-    private static let extensionTagsMigrationKey = "FileAtlas.didMigrateFileTagsToExtensionTagsV1"
-    private static let customTagsKey = "FileAtlas.customTags"
-    private static let alertRulesFilename = "alert-rules.json"
-    private static let smartCollectionsFilename = "smart-collections.json"
     private static let automaticUpdateChecksEnabledKey = "FileAtlas.automaticUpdateChecksEnabled"
     private static let updateReleaseChannelKey = "FileAtlas.updateReleaseChannel"
     private static let restoreActiveFilterOnLaunchKey = "FileAtlas.restoreActiveFilterOnLaunch"
-    private static let activePresetIDsKey = "FileAtlas.activePresetIDs"
-    /// Bis 1.11.0 war nur ein Filterset gleichzeitig aktiv.
-    private static let legacyActivePresetIDKey = "FileAtlas.activePresetID"
     private nonisolated static let searchDebounceDelay: Duration = .milliseconds(150)
     private nonisolated static let scanPublishInterval: Duration = .milliseconds(250)
     private nonisolated static let scanPublishBatchSize = 400
@@ -318,9 +300,9 @@ final class IndexViewModel {
 
     // MARK: - Regeln
 
-    private(set) var alertRules: [AlertRule] = []
-    private(set) var latestAlertRuleMatches: [AlertRuleMatch] = []
-    private var isAlertRuleBannerDismissed = false
+    var alertRules: [AlertRule] = []
+    var latestAlertRuleMatches: [AlertRuleMatch] = []
+    var isAlertRuleBannerDismissed = false
 
     // MARK: - Aufräumwarteschlange
 
@@ -439,7 +421,7 @@ final class IndexViewModel {
         }
     }
 
-    private func recomputeDisplayedEntries() {
+    func recomputeDisplayedEntries() {
         let trimmed = searchText.trimmingCharacters(in: .whitespaces)
         let shouldSearchAllFolders = searchAllFolders && !trimmed.isEmpty
         let isShowingSmartCollection = activeSmartCollection != nil
@@ -606,10 +588,6 @@ final class IndexViewModel {
         .map { $0 }
     }
     var cleanupQueueSize: Int64 { cleanupQueue.reduce(0) { $0 + $1.size } }
-    func smartCollectionMatchCount(for collection: SmartCollection) -> Int {
-        let now = Date()
-        return entriesAcrossIndexedRoots().filter { collection.contains($0, tags: tags(for: $0), now: now) }.count
-    }
     var hasExportableContent: Bool { currentDiff != nil || !entries.isEmpty }
     var hasActiveDisplayFilter: Bool {
         return !activeFilter(for: selectedScanRoot).isEmpty
@@ -707,63 +685,6 @@ final class IndexViewModel {
             filter: currentFilter
         )
         return values
-    }
-
-    func tags(for entry: FileEntry) -> Set<FileTag> {
-        extensionTags[Self.extensionKey(for: entry)] ?? []
-    }
-
-    func hasTag(_ tag: FileTag, for entry: FileEntry) -> Bool {
-        tags(for: entry).contains(tag)
-    }
-
-    func toggleTag(_ tag: FileTag, for entry: FileEntry) {
-        let key = Self.extensionKey(for: entry)
-        var tags = extensionTags[key] ?? []
-        if tags.contains(tag) {
-            tags.remove(tag)
-        } else {
-            tags.insert(tag)
-        }
-        if tags.isEmpty {
-            extensionTags.removeValue(forKey: key)
-        } else {
-            extensionTags[key] = tags
-        }
-        persistExtensionTags()
-    }
-
-    func addCustomTag(_ title: String) {
-        let tag = FileTag(title)
-        guard !tag.title.isEmpty,
-              !availableTags.contains(where: { $0.title.caseInsensitiveCompare(tag.title) == .orderedSame })
-        else { return }
-        customTags.append(tag)
-        persistCustomTags()
-    }
-
-    func removeCustomTag(_ tag: FileTag) {
-        customTags.removeAll { $0 == tag }
-        if selectedTagFilter == tag { selectedTagFilter = nil }
-        persistCustomTags()
-
-        var updatedExtensionTags = extensionTags
-        var didChange = false
-
-        for key in extensionTags.keys {
-            guard var tags = updatedExtensionTags[key],
-                  tags.remove(tag) != nil else { continue }
-            if tags.isEmpty {
-                updatedExtensionTags.removeValue(forKey: key)
-            } else {
-                updatedExtensionTags[key] = tags
-            }
-            didChange = true
-        }
-
-        guard didChange else { return }
-        extensionTags = updatedExtensionTags
-        persistExtensionTags()
     }
 
     func openSelectedEntry() {
@@ -950,82 +871,6 @@ final class IndexViewModel {
 
     private func persistRecentScanRoots() {
         UserDefaults.standard.set(recentScanRoots.map { $0.path(percentEncoded: false) }, forKey: Self.recentScanRootsKey)
-    }
-
-    private func loadCustomTags() {
-        let raw = UserDefaults.standard.stringArray(forKey: Self.customTagsKey) ?? []
-        let loaded = raw.map { FileTag($0) }.filter { !$0.title.isEmpty }
-        customTags = loaded.uniquedByTitle()
-    }
-
-    private func persistCustomTags() {
-        UserDefaults.standard.set(customTags.map(\.title), forKey: Self.customTagsKey)
-    }
-
-    private func loadExtensionTags() {
-        let defaults = UserDefaults.standard
-        let storedExtensionTags = defaults.dictionary(forKey: Self.extensionTagsKey) as? [String: [String]] ?? [:]
-
-        if defaults.bool(forKey: Self.extensionTagsMigrationKey) {
-            extensionTags = Self.loadedExtensionTags(from: storedExtensionTags)
-        } else {
-            let legacyFileTags = defaults.dictionary(forKey: Self.legacyFileTagsKey) as? [String: [String]] ?? [:]
-            extensionTags = Self.migratedExtensionTags(
-                fromLegacyFileTags: legacyFileTags,
-                existingExtensionTags: storedExtensionTags
-            )
-            persistExtensionTags()
-            defaults.removeObject(forKey: Self.legacyFileTagsKey)
-            defaults.set(true, forKey: Self.extensionTagsMigrationKey)
-        }
-
-        let tagsFromFiles = extensionTags.values.flatMap { $0 }
-        let migratedCustomTags = tagsFromFiles.filter { tag in
-            !FileTag.predefined.contains { predefined in
-                predefined.title.caseInsensitiveCompare(tag.title) == .orderedSame
-            }
-        }
-        customTags = (customTags + migratedCustomTags).uniquedByTitle()
-        persistCustomTags()
-    }
-
-    private func persistExtensionTags() {
-        let raw = extensionTags.mapValues { $0.map(\.rawValue) }
-        UserDefaults.standard.set(raw, forKey: Self.extensionTagsKey)
-    }
-
-    /// Sammel-Key für Dateien ohne Endung (z. B. `Makefile`, `Dockerfile`), damit deren Tags
-    /// beim Laden/Migrieren nicht verworfen werden.
-    private nonisolated static let noExtensionTagKey = "__no_extension__"
-
-    private nonisolated static func loadedExtensionTags(from raw: [String: [String]]) -> [String: Set<FileTag>] {
-        var loadedTags: [String: Set<FileTag>] = [:]
-        for (rawExtension, storedTags) in raw {
-            let key = normalizedExtensionKey(rawExtension)
-            loadedTags[key, default: []].formUnion(storedTags.map { FileTag(rawValue: $0) })
-        }
-        return loadedTags
-    }
-
-    private nonisolated static func migratedExtensionTags(
-        fromLegacyFileTags legacyFileTags: [String: [String]],
-        existingExtensionTags: [String: [String]]
-    ) -> [String: Set<FileTag>] {
-        var migratedTags = loadedExtensionTags(from: existingExtensionTags)
-        for (path, storedTags) in legacyFileTags {
-            let key = normalizedExtensionKey(URL(fileURLWithPath: path).pathExtension)
-            migratedTags[key, default: []].formUnion(storedTags.map { FileTag(rawValue: $0) })
-        }
-        return migratedTags
-    }
-
-    private nonisolated static func extensionKey(for entry: FileEntry) -> String {
-        normalizedExtensionKey(entry.fileExtension)
-    }
-
-    private nonisolated static func normalizedExtensionKey(_ rawExtension: String) -> String {
-        let key = FilterPreset.normalize(rawExtension)
-        return key.isEmpty ? noExtensionTagKey : key
     }
 
     // MARK: - Scannen
@@ -1348,169 +1193,6 @@ final class IndexViewModel {
         persistCachedRootPathsForAutoScan()
     }
 
-    // MARK: - Presets
-
-    /// Alle im Ordner wirksamen Filtersets. Ohne Ordner zählen nur die für alle Ordner.
-    func activeFilter(for root: URL?) -> CombinedFilter {
-        activeFilterSets.filter(for: root, in: presets)
-    }
-
-    func isPresetActive(_ preset: FilterPreset) -> Bool {
-        activeFilterSets.contains(preset.id)
-    }
-
-    func setPreset(_ preset: FilterPreset, active: Bool) {
-        if active {
-            activeFilterSets.activate(preset.id)
-        } else {
-            activeFilterSets.deactivate(preset.id)
-        }
-    }
-
-    /// Ersetzt alle eingeschalteten Filtersets. Unbekannte IDs werden übersprungen.
-    func setActivePresets(_ ids: [FilterPreset.ID]) {
-        var updated = ActiveFilterSets(ids: ids)
-        updated.removeDeleted(in: presets)
-        activeFilterSets = updated
-    }
-
-    private func persistActiveFilterSets() {
-        let defaults = UserDefaults.standard
-        if restoreActiveFilterOnLaunch {
-            defaults.set(activeFilterSets.ids.map(\.uuidString), forKey: Self.activePresetIDsKey)
-        } else {
-            defaults.removeObject(forKey: Self.activePresetIDsKey)
-        }
-        defaults.removeObject(forKey: Self.legacyActivePresetIDKey)
-    }
-
-    func savePreset(_ preset: FilterPreset) {
-        if let idx = presets.firstIndex(where: { $0.id == preset.id }) {
-            presets[idx] = preset
-        } else {
-            presets.append(preset)
-        }
-        activeFilterSets.removeDeleted(in: presets)
-        persistPresets()
-    }
-
-    func deletePreset(_ preset: FilterPreset) {
-        presets.removeAll { $0.id == preset.id }
-        activeFilterSets.deactivate(preset.id)
-        persistPresets()
-    }
-
-    private var presetsURL: URL {
-        SnapshotStore.appSupportDirectory.appendingPathComponent("presets.json")
-    }
-
-    private func loadPresets() {
-        if let data = try? Data(contentsOf: presetsURL),
-           let saved = try? JSONDecoder().decode([FilterPreset].self, from: data),
-           !saved.isEmpty {
-            presets = saved
-        } else {
-            presets = FilterPreset.bundled
-            persistPresets()
-        }
-    }
-
-    private func persistPresets() {
-        guard let data = try? JSONEncoder().encode(presets) else { return }
-        try? data.write(to: presetsURL, options: .atomic)
-    }
-
-    // MARK: - Regeln
-
-    private var alertRulesURL: URL {
-        SnapshotStore.appSupportDirectory.appendingPathComponent(Self.alertRulesFilename)
-    }
-
-    func saveAlertRule(_ rule: AlertRule) {
-        if let index = alertRules.firstIndex(where: { $0.id == rule.id }) {
-            alertRules[index] = rule
-        } else {
-            alertRules.append(rule)
-        }
-        persistAlertRules()
-        evaluateAlertRules(in: entries)
-    }
-
-    func deleteAlertRule(_ rule: AlertRule) {
-        alertRules.removeAll { $0.id == rule.id }
-        persistAlertRules()
-        evaluateAlertRules(in: entries)
-    }
-
-    func evaluateAlertRulesNow() {
-        evaluateAlertRules(in: entries)
-    }
-
-    var alertRuleMatchCount: Int {
-        latestAlertRuleMatches.reduce(0) { $0 + $1.entries.count }
-    }
-
-    var showsAlertRuleBanner: Bool {
-        alertRuleMatchCount > 0 && !isAlertRuleBannerDismissed
-    }
-
-    func dismissAlertRuleBanner() {
-        isAlertRuleBannerDismissed = true
-    }
-
-    private func loadAlertRules() {
-        guard let data = try? Data(contentsOf: alertRulesURL),
-              let loaded = try? JSONDecoder().decode([AlertRule].self, from: data)
-        else { return }
-        alertRules = loaded
-    }
-
-    private func persistAlertRules() {
-        guard let data = try? JSONEncoder().encode(alertRules) else { return }
-        try? data.write(to: alertRulesURL, options: .atomic)
-    }
-
-    // MARK: - Intelligente Sammlungen
-
-    private var smartCollectionsURL: URL {
-        SnapshotStore.appSupportDirectory.appendingPathComponent(Self.smartCollectionsFilename)
-    }
-
-    func saveSmartCollection(_ collection: SmartCollection) {
-        if let index = smartCollections.firstIndex(where: { $0.id == collection.id }) {
-            smartCollections[index] = collection
-        } else {
-            smartCollections.append(collection)
-        }
-        persistSmartCollections()
-        recomputeDisplayedEntries()
-    }
-
-    func deleteSmartCollection(_ collection: SmartCollection) {
-        smartCollections.removeAll { $0.id == collection.id }
-        if activeSmartCollectionID == collection.id {
-            activeSmartCollectionID = nil
-        }
-        persistSmartCollections()
-        recomputeDisplayedEntries()
-    }
-
-    func toggleSmartCollection(_ collection: SmartCollection) {
-        activeSmartCollectionID = activeSmartCollectionID == collection.id ? nil : collection.id
-    }
-
-    private func loadSmartCollections() {
-        guard let data = try? Data(contentsOf: smartCollectionsURL),
-              let loaded = try? JSONDecoder().decode([SmartCollection].self, from: data)
-        else { return }
-        smartCollections = loaded
-    }
-
-    private func persistSmartCollections() {
-        guard let data = try? JSONEncoder().encode(smartCollections) else { return }
-        try? data.write(to: smartCollectionsURL, options: .atomic)
-    }
-
     // MARK: - Einstellungen importieren
 
     /// Ersetzt Filtersets, Regeln, Sammlungen, Tags und ignorierte Ordner. Fehlende
@@ -1552,34 +1234,6 @@ final class IndexViewModel {
         recomputeDisplayedEntries()
     }
 
-    /// Ergänzt Filtersets. Eines mit gleicher ID oder gleichem Namen wird ersetzt.
-    func mergePresets(_ imported: [FilterPreset]) throws {
-        var merged = presets
-        var newActive = activeFilterSets
-        for preset in imported {
-            if let index = Self.matchingPresetIndex(for: preset, in: merged) {
-                newActive.replace(merged[index].id, with: preset.id)
-                merged[index] = preset
-            } else {
-                merged.append(preset)
-            }
-        }
-        try JSONEncoder().encode(merged).write(to: presetsURL, options: .atomic)
-        presets = merged
-        newActive.removeDeleted(in: merged)
-        activeFilterSets = newActive
-    }
-
-    /// Namen der vorhandenen Filtersets, die ein Import ersetzen würde.
-    func presetNamesReplaced(by imported: [FilterPreset]) -> [String] {
-        imported.compactMap { Self.matchingPresetIndex(for: $0, in: presets).map { presets[$0].name } }
-    }
-
-    private static func matchingPresetIndex(for preset: FilterPreset, in presets: [FilterPreset]) -> Int? {
-        presets.firstIndex { $0.id == preset.id }
-            ?? presets.firstIndex { $0.name.caseInsensitiveCompare(preset.name) == .orderedSame }
-    }
-
     /// Ergänzt gespeicherte Orte und gibt die Pfade zurück, die gerade nicht vorhanden sind.
     func addSavedLocations(_ paths: [String]) -> [String] {
         var missing: [String] = []
@@ -1599,26 +1253,6 @@ final class IndexViewModel {
     func replaceQuickAccess(_ paths: [String]) {
         recentScanRoots = Array(paths.map { URL(filePath: $0, directoryHint: .isDirectory) }.prefix(5))
         persistRecentScanRoots()
-    }
-
-    private func evaluateAlertRules(in entries: [FileEntry]) {
-        let now = Date()
-        latestAlertRuleMatches = alertRules
-            .filter(\.isEnabled)
-            .map { rule in
-                AlertRuleMatch(rule: rule, entries: entries.filter { rule.matches($0, now: now) })
-            }
-            .filter { !$0.entries.isEmpty }
-
-        if !latestAlertRuleMatches.isEmpty {
-            isAlertRuleBannerDismissed = false
-        }
-
-        for result in latestAlertRuleMatches where result.rule.action == .addToCleanupQueue {
-            for entry in result.entries {
-                addToCleanupQueue(entry)
-            }
-        }
     }
 
     // MARK: - Indexzustand
@@ -1673,21 +1307,5 @@ final class IndexViewModel {
         for url in savedLocationStore.load() where !scanRoots.contains(where: { sameFilePath($0, url) }) {
             scanRoots.append(url)
         }
-    }
-}
-
-// MARK: - Hilfstypen
-
-private extension Array where Element == FileTag {
-    func uniquedByTitle() -> [FileTag] {
-        var seen = Set<String>()
-        var result: [FileTag] = []
-        for tag in self where !tag.title.isEmpty {
-            let key = tag.title.lowercased()
-            if seen.insert(key).inserted {
-                result.append(tag)
-            }
-        }
-        return result
     }
 }
