@@ -5,6 +5,13 @@
 
 import Foundation
 
+/// Ein während des Scans übersprungener Pfad.
+nonisolated struct ScanFailure: Identifiable, Sendable {
+    let id = UUID()
+    let path: String
+    let reason: String
+}
+
 nonisolated struct ScanChangeSummary: Sendable {
     let diff: SnapshotDiff
 
