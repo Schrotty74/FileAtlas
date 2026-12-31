@@ -9,6 +9,8 @@ import Foundation
 import CryptoKit
 
 nonisolated struct DuplicateDetector {
+    /// Speicherort der gemerkten Prüfsummen. Ohne Angabe wird jede Datei gelesen.
+    var hashCacheURL: URL?
 
     private struct HashCandidate: Sendable {
         let index: Int
@@ -19,12 +21,14 @@ nonisolated struct DuplicateDetector {
     private struct HashDigest: Sendable {
         let index: Int
         let size: Int64
-        let value: String
+        let value: SHA256Value
+        /// Fehlt, wenn sich die Datei gerade erst geändert hat.
+        let fingerprint: FileFingerprint?
     }
 
     private struct DigestKey: Hashable, Sendable {
         let size: Int64
-        let value: String
+        let value: SHA256Value
     }
 
     /// Bounded parallelism keeps fast Apple-silicon CPUs busy without saturating
@@ -37,6 +41,22 @@ nonisolated struct DuplicateDetector {
     /// Markiert Duplikate im übergebenen Array und gibt eine aktualisierte Kopie zurück.
     /// Stufe 1: Gruppierung nach Größe (O(n)). Stufe 2: SHA-256 nur für Kandidaten.
     func markDuplicates(in entries: [FileEntry]) async -> [FileEntry] {
+        var cache = loadHashCache()
+        let result = await markDuplicates(in: entries, cache: &cache)
+        saveHashCache(&cache)
+        return result
+    }
+
+    private func loadHashCache() -> DuplicateHashCache {
+        hashCacheURL.map { DuplicateHashCache(contentsOf: $0) } ?? DuplicateHashCache()
+    }
+
+    /// Auch nach einem Abbruch: Bis dahin gelesene Dateien muss der nächste Scan nicht wiederholen.
+    private func saveHashCache(_ cache: inout DuplicateHashCache) {
+        if let hashCacheURL { cache.saveIfNeeded(to: hashCacheURL) }
+    }
+
+    private func markDuplicates(in entries: [FileEntry], cache: inout DuplicateHashCache) async -> [FileEntry] {
         var result = entries
 
         // Index der Dateien (keine Ordner) nach Position merken.
@@ -59,7 +79,10 @@ nonisolated struct DuplicateDetector {
                 ? indices.map { HashCandidate(index: $0, size: size, url: entries[$0].path) }
                 : []
         }
-        let digests = await Self.hash(candidates)
+        let digests = await Self.hash(candidates, known: cache)
+        for digest in digests {
+            if let fingerprint = digest.fingerprint { cache.remember(digest.value, for: fingerprint) }
+        }
         guard !Task.isCancelled else { return result }
 
         var byDigest: [DigestKey: [Int]] = [:]
@@ -94,10 +117,12 @@ nonisolated struct DuplicateDetector {
             }
         }
 
+        var cache = loadHashCache()
+        defer { saveHashCache(&cache) }
         var markedByID: [FileEntry.ID: FileEntry] = [:]
         for rootIndex in roots.indices {
             guard !Task.isCancelled else { return entries }
-            let marked = await markDuplicates(in: grouped[rootIndex] ?? [])
+            let marked = await markDuplicates(in: grouped[rootIndex] ?? [], cache: &cache)
             for entry in marked {
                 markedByID[entry.id] = entry
             }
@@ -119,7 +144,7 @@ nonisolated struct DuplicateDetector {
         "xlsx", "pptx",
     ]
 
-    private static func hash(_ candidates: [HashCandidate]) async -> [HashDigest] {
+    private static func hash(_ candidates: [HashCandidate], known: DuplicateHashCache) async -> [HashDigest] {
         guard !candidates.isEmpty else { return [] }
         var results: [HashDigest] = []
         results.reserveCapacity(candidates.count)
@@ -128,11 +153,7 @@ nonisolated struct DuplicateDetector {
         await withTaskGroup(of: HashDigest?.self) { group in
             for _ in 0..<min(maximumHashTasks, candidates.count) {
                 guard let candidate = iterator.next() else { break }
-                group.addTask {
-                    guard !Task.isCancelled,
-                          let value = Self.sha256(of: candidate.url) else { return nil }
-                    return HashDigest(index: candidate.index, size: candidate.size, value: value)
-                }
+                group.addTask { Self.digest(of: candidate, known: known) }
             }
 
             while let digest = await group.next() {
@@ -140,18 +161,30 @@ nonisolated struct DuplicateDetector {
                     results.append(digest)
                 }
                 guard !Task.isCancelled, let candidate = iterator.next() else { continue }
-                group.addTask {
-                    guard !Task.isCancelled,
-                          let value = Self.sha256(of: candidate.url) else { return nil }
-                    return HashDigest(index: candidate.index, size: candidate.size, value: value)
-                }
+                group.addTask { Self.digest(of: candidate, known: known) }
             }
         }
         return results
     }
 
+    private static func digest(of candidate: HashCandidate, known: DuplicateHashCache) -> HashDigest? {
+        guard !Task.isCancelled else { return nil }
+        let path = candidate.url.path(percentEncoded: false)
+        let before = FileFingerprint(path: path)
+        if let before, let value = known.digest(for: before) {
+            return HashDigest(index: candidate.index, size: candidate.size, value: value, fingerprint: before)
+        }
+
+        guard let value = sha256(of: candidate.url) else { return nil }
+        // Nur merken, wenn sich die Datei während des Lesens nicht geändert hat.
+        let after = FileFingerprint(path: path)
+        let isStable = before?.isSettled == true && before?.value == after?.value
+        return HashDigest(
+            index: candidate.index, size: candidate.size, value: value, fingerprint: isStable ? before : nil)
+    }
+
     /// Streamt die Datei in 1-MB-Blöcken durch SHA-256 (speicherschonend).
-    private static func sha256(of url: URL) -> String? {
+    private static func sha256(of url: URL) -> SHA256Value? {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
@@ -162,10 +195,14 @@ nonisolated struct DuplicateDetector {
         let chunkSize = 1024 * 1024
         while true {
             if Task.isCancelled { return nil }
-            guard let data = try? handle.read(upToCount: chunkSize), !data.isEmpty else { break }
-            hasher.update(data: data)
+            do {
+                guard let data = try handle.read(upToCount: chunkSize), !data.isEmpty else { break }
+                hasher.update(data: data)
+            } catch {
+                // Eine halb gelesene Datei darf nicht als ganze verglichen werden.
+                return nil
+            }
         }
-        let digest = hasher.finalize()
-        return digest.map { String(format: "%02x", $0) }.joined()
+        return SHA256Value(hasher.finalize())
     }
 }

@@ -873,6 +873,7 @@ final class IndexViewModel {
     }
 
     func clearIndexCache() {
+        DuplicateHashCache.remove()
         indexedEntriesByRootPath.removeAll()
         isUpdatingSelectionEntries = true
         entries = []
@@ -1237,7 +1238,7 @@ final class IndexViewModel {
             }
 
             guard !Task.isCancelled else { return }
-            let detector = DuplicateDetector()
+            let detector = DuplicateDetector(hashCacheURL: DuplicateHashCache.defaultURL)
             let marked = compareDuplicatesAcrossLocations
                 ? await detector.markDuplicates(in: buffer)
                 : await detector.markDuplicates(in: buffer, within: roots)
