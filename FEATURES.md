@@ -18,7 +18,7 @@ This page lists the stable features in detail. For installation and everyday use
 
 ## Analysis and comparison
 
-- Detects duplicates through size grouping and SHA-256 content hashing. Comparisons stay within each saved location by default; cross-location comparison is optional.
+- Detects duplicates through size grouping and SHA-256 content hashing. Comparisons stay within each saved location by default; cross-location comparison is optional. Later scans read only new and changed files. The yellow label in the list can be turned on.
 - Keeps the two newest automatic JSON snapshots per location, compares the latest one with the current scan, and summarizes what changed after a subsequent scan. Manually saved snapshots remain available separately.
 - Compares two folders directly.
 - Opens a separate, resizable Storage Analysis window with a file-type map, the largest indexed items, duplicate space, and health indicators for unavailable locations, missing backup destinations, and due backups.
