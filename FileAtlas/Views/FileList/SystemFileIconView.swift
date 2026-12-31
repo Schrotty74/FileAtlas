@@ -13,95 +13,113 @@ struct SystemFileIconView: View {
     var size: CGFloat = 16
     var iconDisplayMode: IconDisplayMode = .real
 
-    @State private var icon: NSImage?
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var loadedIcon: (key: String, image: CGImage)?
 
     var body: some View {
+        let usesFallbackIcon = SystemFileIconCache.usesFallbackIcon(for: entry)
+        let request = iconDisplayMode == .real && !usesFallbackIcon
+            ? SystemFileIconRequest(entry: entry, pixelSize: Int((size * displayScale).rounded(.up)), isDark: colorScheme == .dark)
+            : nil
+
         Group {
-            if iconDisplayMode == .real,
-               !SystemFileIconCache.usesFallbackIcon(for: entry),
-               let icon {
-                Image(nsImage: icon)
+            if let request, let icon = availableIcon(for: request) {
+                Image(decorative: icon, scale: displayScale)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
             } else {
-                genericIcon
+                genericIcon(usesFallbackIcon: iconDisplayMode == .real && usesFallbackIcon)
             }
         }
         .frame(width: size, height: size)
-        .task(id: taskKey) {
-            guard iconDisplayMode == .real,
-                  !SystemFileIconCache.usesFallbackIcon(for: entry) else {
-                icon = nil
-                return
-            }
-            icon = await SystemFileIconCache.shared.icon(for: entry)
+        .task(id: request?.key) {
+            guard let request, availableIcon(for: request) == nil,
+                  let icon = await SystemFileIconCache.shared.icon(for: request)
+            else { return }
+            loadedIcon = (request.key, icon)
         }
     }
 
-    private var genericIcon: some View {
-        Image(systemName: fallbackIconName)
+    /// Schon geladene Symbole erscheinen beim Scrollen sofort.
+    private func availableIcon(for request: SystemFileIconRequest) -> CGImage? {
+        if let loadedIcon, loadedIcon.key == request.key { return loadedIcon.image }
+        return SystemFileIconCache.cachedIcon(for: request)
+    }
+
+    private func genericIcon(usesFallbackIcon: Bool) -> some View {
+        Image(systemName: usesFallbackIcon ? "film" : FileRowView.icon(for: entry))
             .font(.system(size: max(12, size - 2)))
-            .foregroundStyle(fallbackIconColor)
-    }
-
-    private var taskKey: String {
-        iconDisplayMode.rawValue + ":" + cacheKey
-    }
-
-    private var cacheKey: String {
-        SystemFileIconCache.cacheKey(for: entry)
-    }
-
-    private var fallbackIconName: String {
-        if iconDisplayMode == .real, SystemFileIconCache.usesFallbackIcon(for: entry) {
-            return "film"
-        }
-        return FileRowView.icon(for: entry)
-    }
-
-    private var fallbackIconColor: Color {
-        if iconDisplayMode == .real, SystemFileIconCache.usesFallbackIcon(for: entry) {
-            return AppTheme.gold
-        }
-        return AppTheme.theme.accentColor
+            .foregroundStyle(usesFallbackIcon ? AppTheme.gold : AppTheme.theme.accentColor)
     }
 }
 
-private actor SystemFileIconCache {
-    static let shared = SystemFileIconCache()
-    private nonisolated static let fallbackIconExtensions: Set<String> = ["mkv"]
-    private static let maximumCachedIcons = 512
+nonisolated struct SystemFileIconRequest: Sendable {
+    let key: String
+    let path: String
+    let pixelSize: Int
+    let isDark: Bool
 
-    private var icons: [String: NSImage] = [:]
-    private var insertionOrder: [String] = []
-
-    func icon(for entry: FileEntry) -> NSImage {
-        let key = Self.cacheKey(for: entry)
-        if let cached = icons[key] {
-            return cached
-        }
-
-        let image = NSWorkspace.shared.icon(forFile: entry.path.path(percentEncoded: false))
-        if icons.count >= Self.maximumCachedIcons, let oldestKey = insertionOrder.first {
-            icons.removeValue(forKey: oldestKey)
-            insertionOrder.removeFirst()
-        }
-        icons[key] = image
-        insertionOrder.append(key)
-        return image
-    }
-
-    nonisolated static func cacheKey(for entry: FileEntry) -> String {
-        if usesFallbackIcon(for: entry) {
-            return "fallback-ext:" + FilterPreset.normalize(entry.fileExtension)
-        }
-
-        if entry.isDirectory || FilterPreset.normalize(entry.fileExtension) == "app" {
-            return "path:" + entry.path.path(percentEncoded: false)
-        }
+    init(entry: FileEntry, pixelSize: Int, isDark: Bool) {
+        path = entry.path.path(percentEncoded: false)
+        self.pixelSize = pixelSize
+        self.isDark = isDark
 
         let ext = FilterPreset.normalize(entry.fileExtension)
-        return ext.isEmpty ? "path:" + entry.path.path(percentEncoded: false) : "ext:" + ext
+        // Ordner und Apps können ein eigenes Symbol haben. Mit dem Änderungsdatum
+        // wird ein neu gesetztes Symbol nach dem nächsten Scan geladen.
+        let source = entry.isDirectory || ext == "app" || ext.isEmpty
+            ? "path:\(entry.modified.timeIntervalSinceReferenceDate):\(path)"
+            : "ext:\(ext)"
+        key = "\(pixelSize):\(isDark):\(source)"
+    }
+}
+
+/// Lädt Symbole abseits des Hauptthreads und verkleinert sie gleich auf die Anzeigegröße.
+/// Sonst müsste das große Original beim Scrollen gezeichnet werden.
+actor SystemFileIconCache {
+    static let shared = SystemFileIconCache()
+    private nonisolated static let fallbackIconExtensions: Set<String> = ["mkv"]
+
+    /// NSCache ist threadsicher. Ein Symbol belegt in der Dateiliste etwa 4 KB.
+    private nonisolated(unsafe) static let icons: NSCache<NSString, CGImage> = {
+        let cache = NSCache<NSString, CGImage>()
+        cache.totalCostLimit = 64 * 1_024 * 1_024
+        return cache
+    }()
+
+    nonisolated static func cachedIcon(for request: SystemFileIconRequest) -> CGImage? {
+        icons.object(forKey: request.key as NSString)
+    }
+
+    func icon(for request: SystemFileIconRequest) -> CGImage? {
+        if let cached = Self.cachedIcon(for: request) { return cached }
+        // Die Zeile wurde schon weitergescrollt.
+        guard !Task.isCancelled, let icon = Self.render(request) else { return nil }
+        Self.icons.setObject(icon, forKey: request.key as NSString, cost: icon.bytesPerRow * icon.height)
+        return icon
+    }
+
+    private nonisolated static func render(_ request: SystemFileIconRequest) -> CGImage? {
+        guard request.pixelSize > 0,
+              let colorSpace = CGColorSpace(name: CGColorSpace.displayP3),
+              let context = CGContext(
+                data: nil, width: request.pixelSize, height: request.pixelSize, bitsPerComponent: 8, bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+              )
+        else { return nil }
+        context.interpolationQuality = .high
+
+        let image = NSWorkspace.shared.icon(forFile: request.path)
+        let appearance = NSAppearance(named: request.isDark ? .darkAqua : .aqua) ?? .currentDrawing()
+        appearance.performAsCurrentDrawingAppearance {
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+            image.draw(in: NSRect(x: 0, y: 0, width: request.pixelSize, height: request.pixelSize))
+            NSGraphicsContext.restoreGraphicsState()
+        }
+        return context.makeImage()
     }
 
     nonisolated static func usesFallbackIcon(for entry: FileEntry) -> Bool {

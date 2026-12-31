@@ -62,12 +62,17 @@ struct FileRowView: View {
 
     // MARK: - Helpers
 
-    static func dateString(_ date: Date) -> String {
-        let df = DateFormatter()
-        df.dateStyle = .short
-        df.timeStyle = .short
-        return df.string(from: date)
-    }
+    /// Einmal für alle Zeilen, denn das Anlegen kostet beim Scrollen Zeit.
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = .autoupdatingCurrent
+        formatter.timeZone = .autoupdatingCurrent
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
+    static func dateString(_ date: Date) -> String { dateFormatter.string(from: date) }
 
     static func icon(for entry: FileEntry) -> String {
         if entry.isDirectory { return "folder.fill" }

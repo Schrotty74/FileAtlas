@@ -168,7 +168,11 @@ struct FileListView: View {
         }
         .scrollContentBackground(.hidden)
         .alternatingRowBackgrounds(AppTheme.usesWindowGlass ? .disabled : .enabled)
-        .background(GlassTableRowBackgroundConfiguration(isEnabled: AppTheme.usesWindowGlass))
+        .background(GlassTableRowBackgroundConfiguration(
+            isEnabled: AppTheme.usesWindowGlass,
+            // Die Suche in allen Ordnern zeigt unter dem Namen noch den Ort.
+            contentHeight: vm.isSearchAllFoldersActive ? nil : vm.rowDensity.rowHeight
+        ))
         .animation(listAnimation, value: vm.displayedEntriesRevision)
     }
 

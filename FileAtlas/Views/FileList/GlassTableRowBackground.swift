@@ -2,23 +2,26 @@
 //  GlassTableRowBackground.swift
 //  FileAtlas
 //
-//  Zeilenhintergrund der Dateitabelle im Glas-Theme.
+//  Zeilenhintergrund und feste Zeilenhöhe der Dateitabelle.
 //
 
 import AppKit
 import SwiftUI
 
-/// Applies the Glass-theme alternation to native row views so it spans the full table width.
+/// Applies the Glass-theme alternation to native row views so it spans the full table width,
+/// and a fixed row height so the table does not measure every new row while scrolling.
 @MainActor
 struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
     let isEnabled: Bool
+    /// Height of the cell content if it is the same in every row, otherwise `nil`.
+    var contentHeight: CGFloat?
 
     func makeNSView(context: Context) -> GlassTableRowBackgroundProbe {
         GlassTableRowBackgroundProbe()
     }
 
     func updateNSView(_ nsView: GlassTableRowBackgroundProbe, context: Context) {
-        nsView.configure(isEnabled: isEnabled)
+        nsView.configure(isEnabled: isEnabled, contentHeight: contentHeight)
     }
 }
 
@@ -26,57 +29,78 @@ struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
 final class GlassTableRowBackgroundProbe: NSView {
     private weak var tableView: NSTableView?
     private var isEnabled = false
+    private var contentHeight: CGFloat?
+    /// SwiftUI legt oben und unten je 4 Punkte um den Zelleninhalt.
+    private static let verticalCellPadding: CGFloat = 8
+    private static let glassColors = [NSColor.clear, NSColor(red: 0.025, green: 0.06, blue: 0.11, alpha: 0.46)]
 
-    deinit {
-        NotificationCenter.default.removeObserver(self)
+    private var drawObserver: CFRunLoopObserver?
+
+    /// Neue Zeilen entstehen beim Scrollen, Sortieren und Vergrößern des Fensters ohne eigene Meldung.
+    /// Deshalb bekommen sie ihre Farbe kurz bevor Core Animation zeichnet (Reihenfolge 2.000.000).
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let drawObserver { CFRunLoopObserverInvalidate(drawObserver) }
+        drawObserver = nil
+        guard window != nil else { return }
+
+        let observer = CFRunLoopObserverCreateWithHandler(
+            nil, CFRunLoopActivity.beforeWaiting.rawValue, true, 1_999_999
+        ) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                self?.applyRowStyle()
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        drawObserver = observer
     }
 
-    func configure(isEnabled: Bool) {
+    func configure(isEnabled: Bool, contentHeight: CGFloat?) {
         self.isEnabled = isEnabled
+        self.contentHeight = contentHeight
         DispatchQueue.main.async { [weak self] in
             self?.connectAndApply()
         }
     }
 
     private func connectAndApply() {
-        if tableView == nil {
-            guard let tableView = findTableView() else { return }
-            self.tableView = tableView
+        if tableView == nil { tableView = findTableView() }
+        applyRowStyle()
+    }
 
-            if let clipView = tableView.enclosingScrollView?.contentView {
-                clipView.postsBoundsChangedNotifications = true
-                NotificationCenter.default.addObserver(
-                    self,
-                    selector: #selector(handleVisibleRowsChanged),
-                    name: NSView.boundsDidChangeNotification,
-                    object: clipView
-                )
-            }
-        }
-
+    private func applyRowStyle() {
+        // SwiftUI setzt die Höhe beim Aufbau der Tabelle nachträglich zurück.
+        applyRowHeight()
+        // Sonst entstehen neue Zeilen erst beim Zeichnen und wären ein Bild lang ohne Farbe.
+        tableView?.layoutSubtreeIfNeeded()
         applyRowBackgrounds()
     }
 
-    @objc private func handleVisibleRowsChanged() {
-        applyRowBackgrounds()
+    private func applyRowHeight() {
+        guard let tableView else { return }
+
+        guard let contentHeight else {
+            if !tableView.usesAutomaticRowHeights { tableView.usesAutomaticRowHeights = true }
+            return
+        }
+        let rowHeight = contentHeight + Self.verticalCellPadding
+        if tableView.usesAutomaticRowHeights { tableView.usesAutomaticRowHeights = false }
+        if tableView.rowHeight != rowHeight { tableView.rowHeight = rowHeight }
     }
 
     private func applyRowBackgrounds() {
         guard let tableView else { return }
 
-        tableView.usesAlternatingRowBackgroundColors = !isEnabled
+        // Läuft vor jedem Zeichnen: nur vorhandene Zeilen und nur echte Änderungen.
+        if tableView.usesAlternatingRowBackgroundColors == isEnabled {
+            tableView.usesAlternatingRowBackgroundColors = !isEnabled
+        }
 
-        for row in 0..<tableView.numberOfRows {
-            guard let rowView = tableView.rowView(atRow: row, makeIfNecessary: false) else { continue }
-
-            if isEnabled {
-                rowView.backgroundColor = row.isMultiple(of: 2)
-                    ? .clear
-                    : NSColor(red: 0.025, green: 0.06, blue: 0.11, alpha: 0.46)
-            } else {
-                let colors = NSColor.alternatingContentBackgroundColors
-                rowView.backgroundColor = colors[row % colors.count]
-            }
+        let colors = isEnabled ? Self.glassColors : NSColor.alternatingContentBackgroundColors
+        tableView.enumerateAvailableRowViews { rowView, row in
+            guard row >= 0 else { return }
+            let color = colors[row % colors.count]
+            if rowView.backgroundColor != color { rowView.backgroundColor = color }
         }
     }
 
