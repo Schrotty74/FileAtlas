@@ -32,11 +32,29 @@ final class IndexViewModel {
         didSet {
             // Gleiche Dateianzahl heißt nicht gleicher Inhalt.
             if !cachedLocationStats.isEmpty { cachedLocationStats = [:] }
+            entriesRevision &+= 1
             guard !isUpdatingSelectionEntries else { return }
             recomputeDisplayedEntries()
         }
     }
-    private(set) var displayedEntries: [FileEntry] = []
+    private(set) var displayedEntries: [FileEntry] = [] {
+        didSet { displayedEntriesRevision &+= 1 }
+    }
+    /// Zählen Änderungen mit. Ansichten müssen dafür nicht die ganze Liste vergleichen.
+    private(set) var entriesRevision = 0
+    private(set) var displayedEntriesRevision = 0
+    /// Ändert sich, wenn die Liste neu aufgebaut statt zeilenweise angepasst werden soll.
+    private(set) var displayedListID = 0
+    /// Während eines Scans gefundene Treffer, die erst am Ende als Zeilen erscheinen.
+    private(set) var withheldScanCount = 0
+    private(set) var withheldScanSize: Int64 = 0
+    var displaysLargeList: Bool { displayedEntries.count > Self.largeListThreshold }
+    /// So viele `entries` sind in `displayedEntries` schon berücksichtigt.
+    @ObservationIgnored private var displayedSourceCount = 0
+    /// Ein neuer Scan wartet, bis der vorige seine Snapshots fertig gespeichert hat.
+    @ObservationIgnored private var latestScanWork: Task<Void, Never>?
+    /// Reihenfolge der Liste vor dem Scan. Ein Abbruch muss dann nicht neu sortieren.
+    @ObservationIgnored private var displayOrderBeforeScan: [FileEntry.ID] = []
     var scanRoots: [URL] = []
     private(set) var selectedScanRoot: URL? = nil {
         didSet {
@@ -62,12 +80,9 @@ final class IndexViewModel {
     var searchAllFolders = false {
         didSet { recomputeDisplayedEntries() }
     }
-    var sortField: SortField = .name {
-        didSet { recomputeDisplayedEntries() }
-    }
-    var sortDirection: SortDirection = .ascending {
-        didSet { recomputeDisplayedEntries() }
-    }
+    private(set) var sortField: SortField = .name
+    private(set) var sortDirection: SortDirection = .ascending
+    @ObservationIgnored private var sortTask: Task<Void, Never>?
     var showOnlyDuplicates = false {
         didSet { recomputeDisplayedEntries() }
     }
@@ -190,8 +205,13 @@ final class IndexViewModel {
     private static let restoreActiveFilterOnLaunchKey = "FileAtlas.restoreActiveFilterOnLaunch"
     private nonisolated static let searchDebounceDelay: Duration = .milliseconds(150)
     private nonisolated static let scanPublishInterval: Duration = .milliseconds(250)
-    private nonisolated static let scanPublishBatchSize = 400
     private nonisolated static let scanDisplayRefreshInterval: Duration = .seconds(1)
+    /// Mehr geänderte Zeilen vergleicht SwiftUI zu langsam, bei 300.000 dauert es Minuten.
+    private nonisolated static let largeListThreshold = 2_000
+    /// So viele Zeilen zeigt die Liste während eines Scans, danach wieder alle.
+    nonisolated static let scanDisplayLimit = 5_000
+    /// Nach jeder Aktualisierung bleibt die Oberfläche mindestens so viel länger frei.
+    private nonisolated static let scanDisplayPauseFactor = 4
     /// Bei neuen Default-Einträgen erhöhen, damit die Migration erneut läuft.
     private static let skippedFoldersMigrationVersion = 1
     static let defaultSkippedFolders = ["node_modules", ".git", "Firmware", "Cache", "Caches", ".Trashes", "__MACOSX"]
@@ -227,7 +247,8 @@ final class IndexViewModel {
     var selection: Set<FileEntry.ID> = []
 
     var selectedEntry: FileEntry? {
-        displayedEntries.first { selection.contains($0.id) }
+        guard !selection.isEmpty else { return nil }
+        return displayedEntries.first { selection.contains($0.id) }
             ?? displayedEntries.first { $0.id == selection.first }
     }
 
@@ -244,7 +265,8 @@ final class IndexViewModel {
     }
 
     var selectedBatchRenameEntries: [FileEntry] {
-        removingNestedBackupEntries(from: displayedEntries.filter { selection.contains($0.id) })
+        guard !selection.isEmpty else { return [] }
+        return removingNestedBackupEntries(from: displayedEntries.filter { selection.contains($0.id) })
     }
 
     func applyBatchRename(_ plans: [BatchRenamePlan]) async -> BatchRenameResult {
@@ -426,15 +448,66 @@ final class IndexViewModel {
         }
     }
 
-    func recomputeDisplayedEntries() {
+    private var displaysAllIndexedRoots: Bool {
+        (searchAllFolders && !searchText.trimmingCharacters(in: .whitespaces).isEmpty)
+            || activeSmartCollection != nil
+    }
+
+    /// - Parameter presorted: Dieselben Dateien wie `entries`, schon im Hintergrund sortiert.
+    ///   Das Sortieren einer sortierten Liste kostet kaum Zeit.
+    func recomputeDisplayedEntries(presorted: [FileEntry]? = nil) {
+        displayedSourceCount = entries.count
+        let source = displaysAllIndexedRoots ? entriesAcrossIndexedRoots() : presorted ?? entries
+        showEntries(displayFiltered(source)
+            .sorted(by: Self.comparator(for: sortField, direction: sortDirection)))
+    }
+
+    private func showEntries(_ newEntries: [FileEntry]) {
+        if Self.changedRowCount(from: displayedEntries, to: newEntries) > Self.largeListThreshold {
+            displayedListID &+= 1
+        }
+        if withheldScanCount > 0 {
+            withheldScanCount = 0
+            withheldScanSize = 0
+        }
+        displayedEntries = newEntries
+    }
+
+    /// Zeilen zwischen dem gleichen Anfang und dem gleichen Ende beider Listen.
+    nonisolated static func changedRowCount(from old: [FileEntry], to new: [FileEntry]) -> Int {
+        let shorter = min(old.count, new.count)
+        var start = 0
+        while start < shorter, old[start].id == new[start].id { start += 1 }
+        var end = 0
+        while end < shorter - start, old[old.count - 1 - end].id == new[new.count - 1 - end].id { end += 1 }
+        return max(old.count, new.count) - start - end
+    }
+
+    /// Hängt während eines Scans nur die neuen Dateien an. Sortiert wird am Ende.
+    private func appendNewEntriesToDisplay() {
+        // Hier zählt auch der frühere Stand anderer Orte, Anhängen ergäbe doppelte Zeilen.
+        guard !displaysAllIndexedRoots, displayedSourceCount <= entries.count else {
+            recomputeDisplayedEntries()
+            return
+        }
+        let newEntries = displayFiltered(Array(entries[displayedSourceCount...]))
+        displayedSourceCount = entries.count
+        let shown = newEntries.prefix(max(0, Self.scanDisplayLimit - displayedEntries.count))
+        if !shown.isEmpty { displayedEntries.append(contentsOf: shown) }
+        let withheld = newEntries.dropFirst(shown.count)
+        if !withheld.isEmpty {
+            withheldScanCount += withheld.count
+            withheldScanSize += withheld.reduce(0) { $0 + $1.size }
+        }
+    }
+
+    private func displayFiltered(_ source: [FileEntry]) -> [FileEntry] {
         let trimmed = searchText.trimmingCharacters(in: .whitespaces)
-        let shouldSearchAllFolders = searchAllFolders && !trimmed.isEmpty
-        let isShowingSmartCollection = activeSmartCollection != nil
-        let usesAllIndexedRoots = shouldSearchAllFolders || isShowingSmartCollection
-        var list = usesAllIndexedRoots ? entriesAcrossIndexedRoots() : entries
+        let usesAllIndexedRoots = displaysAllIndexedRoots
+        var list = source
 
         if let selectedScanRoot, !usesAllIndexedRoots {
-            list = list.filter { Self.isPath($0.path, inside: selectedScanRoot) }
+            list = Self.entries(list, inside: [selectedScanRoot])
         }
 
         if usesAllIndexedRoots {
@@ -480,7 +553,7 @@ final class IndexViewModel {
             list = list.filter { $0.modified < end }
         }
 
-        displayedEntries = list.sorted(by: comparator)
+        return list
     }
 
     /// Bei Treffern aus allen Orten gelten für jede Datei die Filtersets ihres eigenen Orts.
@@ -491,7 +564,7 @@ final class IndexViewModel {
             .map { (path: $0, filter: activeFilter(for: URL(fileURLWithPath: $0, isDirectory: true))) }
         let fallback = activeFilter(for: nil)
         return list.filter { entry in
-            let path = Self.normalizedPath(for: entry.path)
+            let path = entry.locationPath
             let filter = roots.first { Self.normalizedPath(path, isInsideNormalizedPath: $0.path) }?.filter ?? fallback
             return filter.isEmpty || filter.allows(entry)
         }
@@ -502,12 +575,12 @@ final class IndexViewModel {
         var result: [FileEntry] = []
 
         for cachedEntries in indexedEntriesByRootPath.values {
-            for entry in cachedEntries where seen.insert(Self.normalizedPath(for: entry.path)).inserted {
+            for entry in cachedEntries where seen.insert(entry.locationPath).inserted {
                 result.append(entry)
             }
         }
 
-        for entry in entries where seen.insert(Self.normalizedPath(for: entry.path)).inserted {
+        for entry in entries where seen.insert(entry.locationPath).inserted {
             result.append(entry)
         }
 
@@ -517,7 +590,7 @@ final class IndexViewModel {
     func searchLocationDescription(for entry: FileEntry) -> String? {
         guard isSearchAllFoldersActive else { return nil }
 
-        let entryPath = Self.normalizedPath(for: entry.path)
+        let entryPath = entry.locationPath
         guard let rootPath = indexedSearchRootPaths()
             .sorted(by: { $0.count > $1.count })
             .first(where: { Self.normalizedPath(entryPath, isInsideNormalizedPath: $0) })
@@ -547,51 +620,70 @@ final class IndexViewModel {
         return paths.filter { seen.insert($0).inserted }
     }
 
-    private var comparator: (FileEntry, FileEntry) -> Bool {
-        let asc = sortDirection == .ascending
-        switch sortField {
-        case .name:     return { asc ? $0.name.localizedStandardCompare($1.name) == .orderedAscending : $0.name.localizedStandardCompare($1.name) == .orderedDescending }
-        case .size:     return { asc ? $0.size < $1.size : $0.size > $1.size }
-        case .modified: return { asc ? $0.modified < $1.modified : $0.modified > $1.modified }
-        case .created:  return { asc ? $0.created < $1.created : $0.created > $1.created }
-        case .type:     return { asc ? $0.fileExtension < $1.fileExtension : $0.fileExtension > $1.fileExtension }
+    /// Bei gleichem Wert entscheidet der Name, unabhängig von der Richtung immer aufsteigend.
+    private nonisolated static func comparator(
+        for field: SortField,
+        direction: SortDirection
+    ) -> @Sendable (FileEntry, FileEntry) -> Bool {
+        let wanted: ComparisonResult = direction == .ascending ? .orderedAscending : .orderedDescending
+        return { first, second in
+            let result = compare(first, second, by: field)
+            guard result == .orderedSame, field != .name else { return result == wanted }
+            return compare(first, second, by: .name) == .orderedAscending
         }
     }
 
-    /// Klick auf eine Spalte: gleiche Spalte → Richtung umkehren, sonst neue Spalte aufsteigend.
-    func toggleSort(_ field: SortField) {
-        if sortField == field {
-            sortDirection.toggle()
-        } else {
-            sortField = field
-            sortDirection = .ascending
+    private nonisolated static func compare(
+        _ first: FileEntry, _ second: FileEntry, by field: SortField
+    ) -> ComparisonResult {
+        func order<Value: Comparable>(_ a: Value, _ b: Value) -> ComparisonResult {
+            a == b ? .orderedSame : a < b ? .orderedAscending : .orderedDescending
         }
+        switch field {
+        case .name:     return first.name.localizedStandardCompare(second.name)
+        case .size:     return order(first.size, second.size)
+        case .modified: return order(first.modified, second.modified)
+        case .created:  return order(first.created, second.created)
+        case .type:
+            // Wie in der Spalte „Art“: Ordner bilden eine Gruppe, Groß- und Kleinschreibung zählt nicht.
+            if first.isDirectory != second.isDirectory {
+                return first.isDirectory ? .orderedAscending : .orderedDescending
+            }
+            if first.isDirectory || first.fileExtension == second.fileExtension { return .orderedSame }
+            return first.fileExtension.caseInsensitiveCompare(second.fileExtension)
+        }
+    }
+
+    /// Sortiert die Liste im Hintergrund neu, damit die App auch bei vielen Dateien bedienbar bleibt.
+    func sort(by field: SortField, direction: SortDirection) {
+        guard field != sortField || direction != sortDirection else { return }
+        sortField = field
+        sortDirection = direction
+        sortTask?.cancel()
+        let source = displayedEntries
+        let revision = displayedEntriesRevision
+        sortTask = Task { [weak self] in
+            let sorted = await Self.sorted(source, by: field, direction: direction)
+            // Hat sich die Liste inzwischen geändert, wurde sie dabei schon neu sortiert.
+            // Während eines Scans geschieht das am Ende.
+            guard let self, !Task.isCancelled, self.displayedEntriesRevision == revision else { return }
+            self.showEntries(sorted)
+        }
+    }
+
+    @concurrent
+    private nonisolated static func sorted(
+        _ entries: [FileEntry], by field: SortField, direction: SortDirection
+    ) async -> [FileEntry] {
+        entries.sorted(by: comparator(for: field, direction: direction))
     }
 
     // MARK: - Statistik
 
-    var totalSize: Int64 { displayedEntries.reduce(0) { $0 + $1.size } }
-    var indexedSize: Int64 { entries.reduce(0) { $0 + $1.size } }
+    var matchCount: Int { displayedEntries.count + withheldScanCount }
+    var totalSize: Int64 { displayedEntries.reduce(withheldScanSize) { $0 + $1.size } }
     var duplicateCount: Int { entries.filter { $0.isDuplicate }.count }
-    var duplicateEntries: [FileEntry] { entries.filter { $0.isDuplicate } }
     var displayedDuplicateCount: Int { displayedEntries.filter { $0.isDuplicate }.count }
-    var largestIndexedEntries: [FileEntry] {
-        Array(entries.sorted { $0.size > $1.size }.prefix(20))
-    }
-    var storageTypeSummaries: [StorageTypeSummary] {
-        let files = entries.filter { !$0.isDirectory }
-        let grouped = Dictionary(grouping: files, by: { $0.fileExtension.lowercased() })
-        return grouped.map { ext, entries in
-            StorageTypeSummary(
-                fileExtension: ext,
-                fileCount: entries.count,
-                totalSize: entries.reduce(0) { $0 + $1.size }
-            )
-        }
-        .sorted { $0.totalSize > $1.totalSize }
-        .prefix(12)
-        .map { $0 }
-    }
     var cleanupQueueSize: Int64 { cleanupQueue.reduce(0) { $0 + $1.size } }
     var hasExportableContent: Bool { currentDiff != nil || !entries.isEmpty }
     var hasActiveDisplayFilter: Bool {
@@ -643,16 +735,16 @@ final class IndexViewModel {
         savedLocationStore.remove(url)
         // Dateien des Orts ausblenden, außer sie gehören auch zu einem verbliebenen Ort.
         let remainingRoots = indexedSearchRootPaths()
-        func isStillCovered(_ file: URL) -> Bool {
-            guard Self.isPath(file, inside: url) else { return true }
-            let path = Self.normalizedPath(for: file)
+        let removedPath = Self.normalizedPath(for: url)
+        func isStillCovered(_ path: String) -> Bool {
+            guard Self.normalizedPath(path, isInsideNormalizedPath: removedPath) else { return true }
             return remainingRoots.contains { Self.normalizedPath(path, isInsideNormalizedPath: $0) }
         }
-        let remainingEntries = entries.filter { isStillCovered($0.path) }
+        let remainingEntries = entries.filter { isStillCovered($0.locationPath) }
         if remainingEntries.count != entries.count { entries = remainingEntries }
         // War nur dieser Ort geladen, die schon gescannten übrigen Orte zeigen.
         if wasSelected, !isScanning { entries = entriesAcrossIndexedRoots() }
-        scanErrors.removeAll { !isStillCovered(URL(fileURLWithPath: $0.path)) }
+        scanErrors.removeAll { !isStillCovered(Self.normalizedPath(for: URL(fileURLWithPath: $0.path))) }
         // Der entfernte Ordner darf keinen Neuscan der übrigen mehr auslösen.
         if folderMonitor != nil { restartFolderMonitor() }
     }
@@ -802,11 +894,7 @@ final class IndexViewModel {
     }
 
     nonisolated static func normalizedPath(for url: URL) -> String {
-        var path = url.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
-        while path.count > 1 && path.hasSuffix("/") {
-            path.removeLast()
-        }
-        return path
+        url.resolvedLocationPath
     }
 
     private static func displayPath(for url: URL) -> String {
@@ -825,7 +913,7 @@ final class IndexViewModel {
         if let cachedEntries = indexedEntriesFromCoveringRoot(for: root, normalizedPath: key) {
             return cachedEntries
         }
-        return entries.filter { Self.isPath($0.path, inside: root) }
+        return Self.entries(entries, inside: [root])
     }
 
     private func indexedEntriesFromCoveringRoot(for root: URL, normalizedPath rootPath: String) -> [FileEntry]? {
@@ -854,8 +942,20 @@ final class IndexViewModel {
         return normalizedPath(path, isInsideNormalizedPath: rootPath)
     }
 
-    private static func normalizedPath(_ path: String, isInsideNormalizedPath rootPath: String) -> Bool {
-        return path == rootPath || path.hasPrefix(rootPath + "/")
+    nonisolated static func normalizedPath(_ path: String, isInsideNormalizedPath rootPath: String) -> Bool {
+        path == rootPath || path.hasPrefix(rootPath + "/")
+    }
+
+    /// Dateien in mindestens einem der Orte. Die Orte werden nur einmal aufgelöst.
+    nonisolated static func entries(_ entries: [FileEntry], inside roots: [URL]) -> [FileEntry] {
+        let rootPaths = roots.map { root in
+            let path = normalizedPath(for: root)
+            return (path: path, prefix: path + "/")
+        }
+        return entries.filter { entry in
+            let path = entry.locationPath
+            return rootPaths.contains { path.hasPrefix($0.prefix) || path == $0.path }
+        }
     }
 
     private static func path(_ path: String, isInsidePath rootPath: String) -> Bool {
@@ -934,7 +1034,13 @@ final class IndexViewModel {
         for root in roots {
             let rootPath = Self.normalizedPath(for: root)
             guard let snapshot = SnapshotStore.latestSnapshot(for: root, from: snapshots) else { continue }
-            let rootEntries = snapshot.entries.filter { Self.isPath($0.path, inside: root) }
+            // Gespeicherte Scans enthalten den aufgelösten Pfad nicht, hier einmal nachholen.
+            let restored = snapshot.entries.map { entry in
+                var entry = entry
+                entry.resolvedPath = entry.locationPath
+                return entry
+            }
+            let rootEntries = Self.entries(restored, inside: [root])
             if !rootEntries.isEmpty {
                 restoredByRoot[rootPath] = rootEntries
             }
@@ -996,9 +1102,11 @@ final class IndexViewModel {
         guard !roots.isEmpty, !isScanning else { return }
         stopScan()
         scanningRoots = roots
-        let baselineSnapshots = latestAutomaticSnapshots(for: roots)
         // Beim Scan einzelner Orte bleibt auch die Ansicht aller oder eines anderen Orts erhalten.
         let keepsOtherLocations = keepsSelectedLocation && roots.count < scanRoots.count
+        displayOrderBeforeScan = displayedEntries.map(\.id)
+        // Erst nach dem Leeren neu berechnen, sonst wird die alte Liste noch einmal sortiert.
+        isUpdatingSelectionEntries = true
         if !keepsOtherLocations {
             let keptLocation = keepsSelectedLocation
                 ? selectedScanRoot.flatMap { selected in roots.contains { Self.isPath(selected, inside: $0) } ? selected : nil }
@@ -1017,6 +1125,8 @@ final class IndexViewModel {
         currentDiff = nil
         latestScanSummary = nil
         entries = []
+        isUpdatingSelectionEntries = false
+        recomputeDisplayedEntries()
         selection = []
         // Robust gegen Leerzeichen/Leereinträge: trimmen, leere verwerfen.
         let skipped = Set(
@@ -1026,34 +1136,38 @@ final class IndexViewModel {
         )
         let engine = engine
         let compareDuplicatesAcrossLocations = compareDuplicatesAcrossLocations
-        scanTask = Task.detached(priority: .userInitiated) { [weak self] in
+        let snapshotStore = snapshotStore
+        let previousScanWork = latestScanWork
+        let task = Task.detached(priority: .userInitiated) { [weak self] in
+            await previousScanWork?.value
+            guard !Task.isCancelled else { return }
+            let baselineSnapshots = Self.latestAutomaticSnapshots(for: roots, in: snapshotStore)
             var buffer: [FileEntry] = []
             var pendingEntries: [FileEntry] = []
             var pendingFailures: [ScanFailure] = []
             var failedPaths = Set<String>()
             var latestPath = ""
             var latestCount = 0
-            var lastPublishCount = 0
-            var lastPublish = ContinuousClock.now
-            var lastDisplayRefresh = ContinuousClock.now
+            var lastProgress = ContinuousClock.now
+            var nextDisplayRefresh = ContinuousClock.now + Self.scanDisplayRefreshInterval
 
             func publishIfNeeded(force: Bool = false) async {
-                guard force
-                    || buffer.count - lastPublishCount >= Self.scanPublishBatchSize
-                    || lastPublish.duration(to: .now) >= Self.scanPublishInterval
-                else { return }
+                let start = ContinuousClock.now
+                guard force || start >= nextDisplayRefresh else {
+                    guard lastProgress.duration(to: start) >= Self.scanPublishInterval else { return }
+                    lastProgress = start
+                    await MainActor.run { [weak self] in
+                        guard let self, self.isScanning, !Task.isCancelled else { return }
+                        self.currentScanPath = latestPath
+                        self.scanProgressCount = latestCount
+                    }
+                    return
+                }
 
                 let entriesToPublish = pendingEntries
                 pendingEntries.removeAll(keepingCapacity: true)
                 let failures = pendingFailures
                 pendingFailures.removeAll(keepingCapacity: true)
-                lastPublishCount = buffer.count
-                lastPublish = .now
-                let shouldRefreshDisplayedEntries = force
-                    || lastDisplayRefresh.duration(to: .now) >= Self.scanDisplayRefreshInterval
-                if shouldRefreshDisplayedEntries {
-                    lastDisplayRefresh = .now
-                }
 
                 await MainActor.run { [weak self] in
                     guard let self, self.isScanning, !Task.isCancelled else { return }
@@ -1067,10 +1181,19 @@ final class IndexViewModel {
                     if !failures.isEmpty {
                         self.scanErrors.append(contentsOf: failures)
                     }
-                    if shouldRefreshDisplayedEntries {
-                        self.recomputeDisplayedEntries()
-                    }
+                    self.appendNewEntriesToDisplay()
                 }
+
+                // SwiftUI zeichnet erst nach dem Block. Die Pause zählt ab dem Ende davon und
+                // wächst mit der Dauer, damit Klicks auch bei sehr vielen Dateien ankommen.
+                try? await Task.sleep(for: .milliseconds(20))
+                await MainActor.run {}
+                let end = ContinuousClock.now
+                lastProgress = end
+                nextDisplayRefresh = end + max(
+                    Self.scanDisplayRefreshInterval,
+                    start.duration(to: end) * Self.scanDisplayPauseFactor
+                )
             }
 
             let scopedRoots = roots.map { ($0, $0.startAccessingSecurityScopedResource()) }
@@ -1121,24 +1244,49 @@ final class IndexViewModel {
             }
             let scannedRoots = roots.filter { !unreachableRoots.contains($0) }
 
-            await MainActor.run { [weak self] in
+            // Aufwendiges vorab im Hintergrund, der Main Actor übernimmt nur das Ergebnis.
+            let entriesByRoot = scannedRoots.map { (root: $0, entries: Self.entries(marked, inside: [$0])) }
+            let sorting = await MainActor.run { [weak self] in self.map { ($0.sortField, $0.sortDirection) } }
+            guard let sorting else { return }
+            let presorted = marked.sorted(by: Self.comparator(for: sorting.0, direction: sorting.1))
+
+            let isStored = await MainActor.run { [weak self] in
                 // Der Abbruch kann erfolgen, während dieser Block auf den Main Actor wartet.
-                guard let self, !Task.isCancelled else { return }
-                self.entries = marked + unreachableRoots.flatMap {
+                guard let self, !Task.isCancelled else { return false }
+                let unreachableEntries = unreachableRoots.flatMap {
                     self.indexedEntriesByRootPath[Self.normalizedPath(for: $0)] ?? []
                 }
                 self.scanProgressCount = marked.count
                 if !pendingFailures.isEmpty {
                     self.scanErrors.append(contentsOf: pendingFailures)
                 }
-                self.storeIndexedEntries(for: scannedRoots, entries: marked)
+                self.isUpdatingSelectionEntries = true
+                self.entries = marked + unreachableEntries
+                for (root, rootEntries) in entriesByRoot {
+                    self.indexedEntriesByRootPath[Self.normalizedPath(for: root)] = rootEntries
+                }
+                self.persistCachedRootPathsForAutoScan()
                 if keepsOtherLocations { self.entries = self.entriesAcrossIndexedRoots() }
-                self.saveAutomaticSnapshots(entries: marked, roots: scannedRoots, baselines: baselineSnapshots)
+                self.isUpdatingSelectionEntries = false
+                self.recomputeDisplayedEntries(
+                    presorted: keepsOtherLocations ? nil : presorted + unreachableEntries)
+                return true
+            }
+            guard isStored else { return }
+
+            // Ab hier ist der Scan übernommen. Ein Abbruch ändert die Dateiliste nicht mehr.
+            let summary = Self.saveAutomaticSnapshots(entriesByRoot, baselines: baselineSnapshots, in: snapshotStore)
+            await MainActor.run { [weak self] in
+                guard let self, !Task.isCancelled else { return }
+                if let summary { self.latestScanSummary = summary }
                 self.evaluateAlertRules(scanned: marked)
+                self.displayOrderBeforeScan = []
                 self.isScanning = false
                 self.scanTask = nil
             }
         }
+        scanTask = task
+        latestScanWork = task
     }
 
     /// Bricht auch die übrigen Scans beim Start ab und zeigt wieder den letzten Stand.
@@ -1153,11 +1301,17 @@ final class IndexViewModel {
         let scannedPaths = Array(indexedEntriesByRootPath.keys)
         isUpdatingSelectionEntries = true
         entries.removeAll { entry in
-            let path = Self.normalizedPath(for: entry.path)
+            let path = entry.locationPath
             return scannedPaths.contains { Self.normalizedPath(path, isInsideNormalizedPath: $0) }
         }
+        let restored = entriesAcrossIndexedRoots()
+        entries = restored
         isUpdatingSelectionEntries = false
-        entries = entriesAcrossIndexedRoots()
+
+        var remaining = Dictionary(restored.map { ($0.id, $0) }) { first, _ in first }
+        let ordered = displayOrderBeforeScan.compactMap { remaining.removeValue(forKey: $0) }
+        displayOrderBeforeScan = []
+        recomputeDisplayedEntries(presorted: ordered + restored.filter { remaining[$0.id] != nil })
     }
 
     private func stopScan() {
@@ -1209,14 +1363,6 @@ final class IndexViewModel {
         suppressAutoRescanUntil = Date().addingTimeInterval(10)
         pendingAutoRescanTask?.cancel()
         pendingAutoRescanTask = nil
-    }
-
-    private func storeIndexedEntries(for roots: [URL], entries: [FileEntry]) {
-        for root in roots {
-            let rootEntries = entries.filter { Self.isPath($0.path, inside: root) }
-            indexedEntriesByRootPath[Self.normalizedPath(for: root)] = rootEntries
-        }
-        persistCachedRootPathsForAutoScan()
     }
 
     // MARK: - Einstellungen importieren

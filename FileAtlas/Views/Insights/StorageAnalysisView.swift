@@ -15,6 +15,12 @@ struct StorageAnalysisView: View {
     @Environment(MotionPreferences.self) private var motion
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @State private var hasAppeared = false
+    @State private var summary: StorageSummary?
+
+    private struct SummaryTrigger: Equatable {
+        let isScanning: Bool
+        let revision: Int
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,19 +35,19 @@ struct StorageAnalysisView: View {
 
             Divider()
 
-            if vm.entries.isEmpty {
+            if vm.entries.isEmpty && !vm.isScanning {
                 ContentUnavailableView("No indexed items", systemImage: "internaldrive")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
+            } else if let summary {
                 List {
                     Section("Overview") {
-                        MotionMetricRow("Indexed items", value: vm.entries.count.formatted(), isActive: isMotionEnabled && hasAppeared)
-                        MotionMetricRow("Indexed size", value: vm.indexedSize.formattedFileSize, isActive: isMotionEnabled && hasAppeared)
-                        MotionMetricRow("Duplicates", value: vm.duplicateEntries.count.formatted(), isActive: isMotionEnabled && hasAppeared)
+                        MotionMetricRow("Indexed items", value: summary.itemCount.formatted(), isActive: isMotionEnabled && hasAppeared)
+                        MotionMetricRow("Indexed size", value: summary.totalSize.formattedFileSize, isActive: isMotionEnabled && hasAppeared)
+                        MotionMetricRow("Duplicates", value: summary.duplicateCount.formatted(), isActive: isMotionEnabled && hasAppeared)
                     }
 
                     Section(text("Speicherkarte", "Storage Map")) {
-                        StorageTreemap(types: vm.storageTypeSummaries)
+                        StorageTreemap(types: summary.types)
                     }
 
                     Section(text("Gesundheit", "Health")) {
@@ -51,7 +57,7 @@ struct StorageAnalysisView: View {
                         HealthMetricRow(title: text("Nicht erreichbare Orte", "Unavailable locations"), value: unavailable.count, symbol: "externaldrive.badge.exclamationmark", color: unavailable.isEmpty ? .green : .orange)
                         HealthMetricRow(title: text("Orte ohne Backup-Ziel", "Locations without backup destination"), value: missingDestination.count, symbol: "externaldrive.badge.questionmark", color: missingDestination.isEmpty ? .green : .orange)
                         HealthMetricRow(title: text("Fällige geplante Sicherungen", "Scheduled backups due"), value: overdue.count, symbol: "clock.badge.exclamationmark", color: overdue.isEmpty ? .green : .orange)
-                        HealthMetricRow(title: text("Potenzieller Duplikatspeicher", "Potential duplicate space"), value: vm.duplicateEntries.reduce(Int64(0)) { $0 + $1.size }.formattedFileSize, symbol: "doc.on.doc", color: AppTheme.theme.accentColor)
+                        HealthMetricRow(title: text("Potenzieller Duplikatspeicher", "Potential duplicate space"), value: summary.duplicateSize.formattedFileSize, symbol: "doc.on.doc", color: AppTheme.theme.accentColor)
                     }
 
                     Section(text("Bildanalyse", "Image Analysis")) {
@@ -66,7 +72,7 @@ struct StorageAnalysisView: View {
                     }
 
                     Section("Largest Items") {
-                        ForEach(vm.largestIndexedEntries) { entry in
+                        ForEach(summary.largestEntries) { entry in
                             Button {
                                 NSWorkspace.shared.activateFileViewerSelecting([entry.path])
                             } label: {
@@ -91,8 +97,8 @@ struct StorageAnalysisView: View {
                     }
 
                     Section("File Types") {
-                        let largestTypeSize = vm.storageTypeSummaries.map(\.totalSize).max() ?? 1
-                        ForEach(vm.storageTypeSummaries) { type in
+                        let largestTypeSize = summary.types.map(\.totalSize).max() ?? 1
+                        ForEach(summary.types) { type in
                             StorageTypeMeter(
                                 type: type,
                                 largestTypeSize: largestTypeSize,
@@ -102,10 +108,20 @@ struct StorageAnalysisView: View {
                     }
                 }
                 .listStyle(.inset)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(minWidth: 640, minHeight: 600)
         .task { hasAppeared = true }
+        // Während eines Scans bleibt der letzte Stand stehen, gerechnet wird erst danach.
+        .task(id: SummaryTrigger(isScanning: vm.isScanning, revision: vm.entriesRevision)) {
+            guard !vm.isScanning else { return }
+            let newSummary = await StorageSummary.make(from: vm.entries)
+            guard !Task.isCancelled else { return }
+            summary = newSummary
+        }
     }
 
     private var isMotionEnabled: Bool {

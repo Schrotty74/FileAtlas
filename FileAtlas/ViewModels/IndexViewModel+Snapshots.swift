@@ -14,7 +14,9 @@ extension IndexViewModel {
         let snapshot = Snapshot(
             date: Date(),
             rootPaths: roots.map { $0.path(percentEncoded: false) },
-            entries: Self.entries(entriesAcrossIndexedRoots(), inside: roots)
+            entries: roots.isEmpty
+                ? entriesAcrossIndexedRoots()
+                : Self.entries(entriesAcrossIndexedRoots(), inside: roots)
         )
         _ = try? snapshotStore.save(snapshot)
     }
@@ -37,11 +39,13 @@ extension IndexViewModel {
             id: snapshot.id,
             date: snapshot.date,
             rootPaths: snapshot.rootPaths,
-            entries: Self.entries(snapshot.entries, inside: roots),
+            entries: roots.isEmpty ? snapshot.entries : Self.entries(snapshot.entries, inside: roots),
             source: snapshot.source
         )
         currentDiff = snapshotStore.diff(
-            current: Self.entries(entriesAcrossIndexedRoots(), inside: roots),
+            current: roots.isEmpty
+                ? entriesAcrossIndexedRoots()
+                : Self.entries(entriesAcrossIndexedRoots(), inside: roots),
             baseline: baseline
         )
     }
@@ -59,31 +63,33 @@ extension IndexViewModel {
         latestScanSummary = nil
     }
 
-    func latestAutomaticSnapshots(for roots: [URL]) -> [String: Snapshot] {
+    nonisolated static func latestAutomaticSnapshots(
+        for roots: [URL],
+        in snapshotStore: SnapshotStore
+    ) -> [String: Snapshot] {
         let snapshots = snapshotStore.loadAll()
         return Dictionary(uniqueKeysWithValues: roots.compactMap { root in
             guard let snapshot = SnapshotStore.latestAutomaticSnapshot(for: root, from: snapshots) else {
                 return nil
             }
-            return (Self.normalizedPath(for: root), snapshot)
+            return (normalizedPath(for: root), snapshot)
         })
-    }
-
-    private static func entries(_ entries: [FileEntry], inside roots: [URL]) -> [FileEntry] {
-        guard !roots.isEmpty else { return entries }
-        return entries.filter { entry in roots.contains { isPath(entry.path, inside: $0) } }
     }
 
     private func snapshotRootsForCurrentEntries() -> [URL] {
         selectedScanRoot.map { [$0] } ?? scanRoots
     }
 
-    func saveAutomaticSnapshots(entries: [FileEntry], roots: [URL], baselines: [String: Snapshot]) {
+    /// Speichert je Ort einen Snapshot und liefert die Änderungen seit dem letzten Scan.
+    nonisolated static func saveAutomaticSnapshots(
+        _ entriesByRoot: [(root: URL, entries: [FileEntry])],
+        baselines: [String: Snapshot],
+        in snapshotStore: SnapshotStore
+    ) -> ScanChangeSummary? {
         var diffs: [SnapshotDiff] = []
 
-        for root in roots {
-            let rootEntries = entries.filter { Self.isPath($0.path, inside: root) }
-            let rootKey = Self.normalizedPath(for: root)
+        for (root, rootEntries) in entriesByRoot {
+            let rootKey = normalizedPath(for: root)
             let snapshot = Snapshot(
                 date: Date(),
                 rootPaths: [root.path(percentEncoded: false)],
@@ -97,8 +103,8 @@ extension IndexViewModel {
             diffs.append(snapshotStore.diff(current: rootEntries, baseline: baseline))
         }
 
-        guard !roots.isEmpty, diffs.count == roots.count else { return }
-        latestScanSummary = ScanChangeSummary(
+        guard !entriesByRoot.isEmpty, diffs.count == entriesByRoot.count else { return nil }
+        return ScanChangeSummary(
             diff: SnapshotDiff(
                 added: diffs.flatMap(\.added).sorted { $0.entry.name < $1.entry.name },
                 removed: diffs.flatMap(\.removed).sorted { $0.entry.name < $1.entry.name },

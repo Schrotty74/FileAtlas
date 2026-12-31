@@ -17,6 +17,14 @@ nonisolated struct FileEntry: Identifiable, Hashable, Codable, Sendable {
     let isDirectory: Bool
     var isDuplicate: Bool = false
     var duplicateGroupID: UUID? = nil
+    /// Pfad ohne symbolische Links für Ortsvergleiche. Der Scanner bestimmt ihn einmal,
+    /// gespeicherte Scans enthalten ihn nicht.
+    var resolvedPath: String? = nil
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, path, size, created, modified, fileExtension, isDirectory
+        case isDuplicate, duplicateGroupID
+    }
 
     init(
         id: UUID = UUID(),
@@ -53,4 +61,17 @@ nonisolated struct FileEntry: Identifiable, Hashable, Codable, Sendable {
     /// Gleichheit über den absoluten Pfad (für Snapshot-Diffs).
     var pathKey: String { path.path(percentEncoded: false) }
 
+    /// Fragt nur dann die Festplatte ab, wenn der Scanner den Pfad nicht mitgeliefert hat.
+    var locationPath: String { resolvedPath ?? path.resolvedLocationPath }
+}
+
+nonisolated extension URL {
+    /// Pfad ohne symbolische Links und ohne Schrägstrich am Ende. Liest das Dateisystem.
+    var resolvedLocationPath: String {
+        var path = standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
+        while path.count > 1 && path.hasSuffix("/") {
+            path.removeLast()
+        }
+        return path
+    }
 }

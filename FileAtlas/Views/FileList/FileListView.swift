@@ -24,7 +24,7 @@ struct FileListView: View {
         @Bindable var vm = vm
         VStack(spacing: 0) {
             if vm.isScanning {
-                scanStatusBar
+                ScanStatusBar(motionEnabled: motionEnabled)
             }
 
             if vm.isScanning && vm.displayedEntries.isEmpty {
@@ -37,9 +37,9 @@ struct FileListView: View {
             } else {
                 switch ui.fileListViewMode {
                 case .table:
-                    fileTable
+                    fileTable.id(vm.displayedListID)
                 case .list:
-                    compactList
+                    compactList.id(vm.displayedListID)
                 }
 
                 footer
@@ -52,7 +52,7 @@ struct FileListView: View {
         .background(AppTheme.windowBackground)
         .animation(motionEnabled ? FileAtlasMotion.standard : nil, value: vm.isScanning)
         .animation(motionEnabled ? FileAtlasMotion.standard : nil, value: ui.fileListViewMode)
-        .animation(motionEnabled ? FileAtlasMotion.standard : nil, value: vm.displayedEntries.map(\.id))
+        .animation(listAnimation, value: vm.displayedEntriesRevision)
         .navigationTitle("FileAtlas")
         .onAppear(perform: restoreColumnCustomization)
         // Übernimmt ein importiertes Spaltenlayout sofort.
@@ -78,8 +78,9 @@ struct FileListView: View {
 
         return Table(vm.displayedEntries,
                      selection: $vm.selection,
+                     sortOrder: sortOrder,
                      columnCustomization: $columnCustomization) {
-            TableColumn("Name") { entry in
+            TableColumn("Name", value: \.name) { entry in
                 HStack(spacing: 8) {
                     SystemFileIconView(entry: entry, size: 16, iconDisplayMode: vm.iconDisplayMode)
                     VStack(alignment: .leading, spacing: 1) {
@@ -106,7 +107,7 @@ struct FileListView: View {
             .customizationID("name")
             .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Kind") { entry in
+            TableColumn("Kind", value: \.fileExtension) { entry in
                 entry.kindLabel
                     .font(.caption)
                     .foregroundStyle(AppTheme.theme.textSecondary)
@@ -143,7 +144,7 @@ struct FileListView: View {
             .customizationID("tags")
             .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Size") { entry in
+            TableColumn("Size", value: \.size) { entry in
                 Text(entry.formattedSize)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(AppTheme.theme.textSecondary)
@@ -154,7 +155,7 @@ struct FileListView: View {
             .customizationID("size")
             .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Modified") { entry in
+            TableColumn("Modified", value: \.modified) { entry in
                 Text(FileRowView.dateString(entry.modified))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(AppTheme.theme.textSecondary)
@@ -168,7 +169,34 @@ struct FileListView: View {
         .scrollContentBackground(.hidden)
         .alternatingRowBackgrounds(AppTheme.usesWindowGlass ? .disabled : .enabled)
         .background(GlassTableRowBackgroundConfiguration(isEnabled: AppTheme.usesWindowGlass))
-        .animation(motionEnabled ? FileAtlasMotion.standard : nil, value: vm.displayedEntries.map(\.id))
+        .animation(listAnimation, value: vm.displayedEntriesRevision)
+    }
+
+    /// Verbindet die Spaltenüberschriften mit der Sortierung im Modell.
+    private var sortOrder: Binding<[KeyPathComparator<FileEntry>]> {
+        Binding(
+            get: {
+                let order: SortOrder = vm.sortDirection == .ascending ? .forward : .reverse
+                switch vm.sortField {
+                case .name:     return [KeyPathComparator(\.name, order: order)]
+                case .type:     return [KeyPathComparator(\.fileExtension, order: order)]
+                case .size:     return [KeyPathComparator(\.size, order: order)]
+                case .modified: return [KeyPathComparator(\.modified, order: order)]
+                case .created:  return [KeyPathComparator(\.created, order: order)]
+                }
+            },
+            set: { newOrder in
+                guard let first = newOrder.first else { return }
+                let field: SortField
+                switch first.keyPath {
+                case \FileEntry.fileExtension: field = .type
+                case \FileEntry.size: field = .size
+                case \FileEntry.modified: field = .modified
+                default: field = .name
+                }
+                vm.sort(by: field, direction: first.order == .forward ? .ascending : .descending)
+            }
+        )
     }
 
     private var compactList: some View {
@@ -186,7 +214,7 @@ struct FileListView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .animation(motionEnabled ? FileAtlasMotion.standard : nil, value: vm.displayedEntries.map(\.id))
+        .animation(listAnimation, value: vm.displayedEntriesRevision)
     }
 
     private func compactRow(for entry: FileEntry) -> some View {
@@ -379,84 +407,6 @@ struct FileListView: View {
         columnCustomizationData = data
     }
 
-    // MARK: - Spaltenkopf (sortierbar)
-
-    private var columnHeader: some View {
-        HStack(spacing: 0) {
-            sortButton("Name", field: .name)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            sortButton("Kind", field: .type)
-                .frame(width: FileColumnWidth.kind, alignment: .leading)
-            Text("Status")
-                .frame(width: FileColumnWidth.status, alignment: .leading)
-            sortButton("Size", field: .size, trailing: true)
-                .frame(width: FileColumnWidth.size, alignment: .trailing)
-            sortButton("Modified", field: .modified, trailing: true)
-                .frame(width: FileColumnWidth.modified, alignment: .trailing)
-        }
-        .font(.caption2.weight(.semibold))
-        .foregroundStyle(AppTheme.theme.textSecondary)
-        .textCase(.uppercase)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-    }
-
-    private func sortButton(_ title: LocalizedStringKey, field: SortField, trailing: Bool = false) -> some View {
-        Button {
-            vm.toggleSort(field)
-        } label: {
-            HStack(spacing: 3) {
-                if trailing { Spacer(minLength: 0) }
-                Text(title)
-                if vm.sortField == field {
-                    Image(systemName: vm.sortDirection == .ascending ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 8))
-                        .foregroundStyle(AppTheme.theme.accentColor)
-                }
-                if !trailing { Spacer(minLength: 0) }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Scan-Status
-
-    private var scanStatusBar: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "arrow.triangle.2.circlepath")
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(AppTheme.theme.accentColor)
-                .symbolEffect(.rotate, options: .repeating, isActive: vm.isScanning && motionEnabled)
-            Group {
-                if let autoScanLaunchMessage = vm.autoScanLaunchMessage {
-                    Text(autoScanLaunchMessage)
-                } else {
-                    Text("Scanning…")
-                }
-            }
-            .font(.callout.weight(.medium))
-            .foregroundStyle(AppTheme.theme.textPrimary)
-            Text("\(vm.scanProgressCount) files")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(AppTheme.theme.accentColor)
-                .contentTransition(motionEnabled ? .numericText() : .identity)
-            Text(vm.currentScanPath)
-                .font(.caption)
-                .foregroundStyle(AppTheme.theme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Spacer()
-            Button("Cancel") { vm.cancelScan() }
-                .buttonStyle(.plain)
-                .foregroundStyle(AppTheme.theme.accentColor)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(.thinMaterial)
-        .transition(.move(edge: .top).combined(with: .opacity))
-    }
-
     // MARK: - Onboarding
 
     @ViewBuilder
@@ -554,7 +504,7 @@ struct FileListView: View {
     }
 
     private var fileCountText: String {
-        let visibleCount = vm.displayedEntries.count.formatted()
+        let visibleCount = vm.matchCount.formatted()
         if vm.hasActiveDisplayFilter {
             return String(
                 format: appText(vm.entries.count == 1 ? "%@ of %@ file" : "%@ of %@ files", language: language.effectiveLanguage),
@@ -563,7 +513,7 @@ struct FileListView: View {
             )
         }
         return String(
-            format: appText(vm.displayedEntries.count == 1 ? "%@ file" : "%@ files", language: language.effectiveLanguage),
+            format: appText(vm.matchCount == 1 ? "%@ file" : "%@ files", language: language.effectiveLanguage),
             visibleCount
         )
     }
@@ -602,6 +552,11 @@ struct FileListView: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
+    /// Laufend neue Zeilen während eines Scans und sehr lange Listen werden nicht animiert.
+    private var listAnimation: Animation? {
+        motionEnabled && !vm.isScanning && !vm.displaysLargeList ? FileAtlasMotion.standard : nil
+    }
+
     private var motionEnabled: Bool {
         !motion.reduceMotion && !systemReduceMotion
     }
@@ -610,5 +565,46 @@ struct FileListView: View {
         motionEnabled
             ? .opacity.combined(with: .move(edge: .bottom))
             : .identity
+    }
+}
+
+/// Eigene Ansicht, damit der laufende Zähler nicht die ganze Dateiliste neu aufbaut.
+private struct ScanStatusBar: View {
+    @Environment(IndexViewModel.self) private var vm
+    let motionEnabled: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(AppTheme.theme.accentColor)
+                .symbolEffect(.rotate, options: .repeating, isActive: vm.isScanning && motionEnabled)
+            Group {
+                if let autoScanLaunchMessage = vm.autoScanLaunchMessage {
+                    Text(autoScanLaunchMessage)
+                } else {
+                    Text("Scanning…")
+                }
+            }
+            .font(.callout.weight(.medium))
+            .foregroundStyle(AppTheme.theme.textPrimary)
+            Text("\(vm.scanProgressCount) files")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(AppTheme.theme.accentColor)
+                .contentTransition(motionEnabled ? .numericText() : .identity)
+            Text(vm.currentScanPath)
+                .font(.caption)
+                .foregroundStyle(AppTheme.theme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer()
+            Button("Cancel") { vm.cancelScan() }
+                .buttonStyle(.plain)
+                .foregroundStyle(AppTheme.theme.accentColor)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.thinMaterial)
+        .transition(.move(edge: .top).combined(with: .opacity))
     }
 }

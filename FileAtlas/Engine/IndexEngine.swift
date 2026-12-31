@@ -40,9 +40,10 @@ actor IndexEngine {
         let fm = FileManager.default
         let keys: [URLResourceKey] = [
             .isDirectoryKey, .isPackageKey, .fileSizeKey, .creationDateKey,
-            .contentModificationDateKey, .nameKey,
+            .contentModificationDateKey, .nameKey, .isSymbolicLinkKey,
         ]
         var count = 0
+        var pathResolver = LocationPathResolver()
 
         for root in roots {
             if Task.isCancelled { break }
@@ -60,7 +61,9 @@ actor IndexEngine {
                 )
                 if isSingleEntry {
                     count += 1
-                    continuation.yield(.found(Self.packageEntry(for: root, values: values)))
+                    var entry = Self.packageEntry(for: root, values: values)
+                    entry.resolvedPath = root.resolvedLocationPath
+                    continuation.yield(.found(entry))
                     continue
                 }
             }
@@ -99,7 +102,7 @@ actor IndexEngine {
                 let isSkippedFolder = isDir
                     && skippedFolderNames.contains { lowerName.hasPrefix($0) }
 
-                let entry: FileEntry
+                var entry: FileEntry
                 if isSkippedFolder {
                     // Konfigurierter Ordnername (z. B. node_modules, .git, Firmware):
                     // als ein Ordner-Eintrag mit Gesamtgröße, ohne hineinzugehen.
@@ -119,6 +122,9 @@ actor IndexEngine {
                 } else {
                     entry = Self.fileEntry(for: fileURL, values: values, isDirectory: isDir)
                 }
+
+                entry.resolvedPath = pathResolver.path(
+                    for: fileURL, isSymbolicLink: values.isSymbolicLink ?? true)
 
                 count += 1
                 continuation.yield(.found(entry))
@@ -218,5 +224,22 @@ actor IndexEngine {
             total += Int64(v.fileSize ?? 0)
         }
         return total
+    }
+}
+
+/// Löst Pfade beim Scannen auf. Dateien eines Ordners teilen sich dessen Ergebnis,
+/// nur symbolische Links brauchen eine eigene Abfrage.
+private nonisolated struct LocationPathResolver {
+    private var folder: (path: String, resolved: String)?
+
+    mutating func path(for url: URL, isSymbolicLink: Bool) -> String {
+        guard !isSymbolicLink else { return url.resolvedLocationPath }
+        let parent = url.deletingLastPathComponent()
+        let parentPath = parent.path(percentEncoded: false)
+        if folder?.path != parentPath {
+            folder = (parentPath, parent.resolvedLocationPath)
+        }
+        let resolved = folder?.resolved ?? parent.resolvedLocationPath
+        return (resolved == "/" ? "" : resolved) + "/" + url.lastPathComponent
     }
 }
