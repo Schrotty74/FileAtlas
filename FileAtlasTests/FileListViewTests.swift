@@ -103,16 +103,12 @@ private struct HostedList {
     var firstVisibleRow: Int { table.map { $0.rows(in: $0.visibleRect).location } ?? -1 }
 
     func clickSizeHeader() throws {
-        let header = try #require(table?.headerView)
-        let point = header.convert(NSPoint(x: header.headerRect(ofColumn: 4).midX, y: header.bounds.midY), to: nil)
-        func event(_ type: NSEvent.EventType) throws -> NSEvent {
-            try #require(NSEvent.mouseEvent(
-                with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
-        }
-        // `mouseDown` wartet auf das Loslassen, deshalb liegt es schon bereit.
-        NSApp.postEvent(try event(.leftMouseUp), atStart: false)
-        header.mouseDown(with: try event(.leftMouseDown))
+        // Wie AppKit bei einem Klick. Künstliche Mausklicks kommen nicht auf jedem Rechner an.
+        let table = try #require(table)
+        let column = try #require(table.tableColumns.dropFirst(4).first?.sortDescriptorPrototype)
+        let current = table.sortDescriptors.first
+        let next = current?.key == column.key ? current?.reversedSortDescriptor as? NSSortDescriptor : column
+        table.sortDescriptors = [try #require(next)]
     }
 
     /// Großzügige Grenze: Auf langsamen Rechnern dauert alles länger.
