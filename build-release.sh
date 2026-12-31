@@ -9,6 +9,7 @@ set -e
 # Voraussetzung: gh CLI installiert (https://cli.github.com)
 # Aufruf: ./build-release.sh v1.0.1
 # Beta:   ./build-release.sh v1.0.1-beta.1
+# Bricht ab, solange die offenen Punkte nicht freigegeben sind (siehe Sperre unten).
 # Optional fuer ein Final: FILEATLAS_ADDITIONAL_RELEASE_NOTES=/pfad/notizen.md ./build-release.sh v1.0.1
 # ---------------------------------------------------------------------------
 
@@ -27,6 +28,25 @@ if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]]; then
   echo "Erwartet: vX.Y.Z oder vX.Y.Z-beta.N (z. B. v1.8.1 oder v1.9.0-beta.1)"
   exit 1
 fi
+# --- Sperre: offene Punkte ---
+# Vor jeder Beta und jedem Final entscheidet der Entwickler, welche offenen Punkte noch erledigt werden.
+# Die Freigabe gilt nur fuer die genannte Version und nur fuer diesen Aufruf.
+NEXT_STEPS_PATH="$(cd "$(dirname "$0")" && pwd)/NEXT_STEPS.md"
+echo "=== Offene Punkte vor $VERSION ==="
+if [ -f "$NEXT_STEPS_PATH" ]; then
+  OPEN_POINTS=$(awk '/^## /{show = /^## Open Points/; next} show && NF' "$NEXT_STEPS_PATH")
+  echo "${OPEN_POINTS:-Keine eingetragen.}"
+else
+  echo "NEXT_STEPS.md fehlt, offene Punkte sind unbekannt."
+fi
+echo ""
+if [ "${FILEATLAS_OPEN_POINTS_APPROVED:-}" != "$VERSION" ]; then
+  echo "ABGEBROCHEN: Die Freigabe fuer $VERSION fehlt. Es wurde nichts gebaut."
+  echo "Erst diese Punkte dem Entwickler verstaendlich zeigen und seine Entscheidung abwarten."
+  echo "Danach: FILEATLAS_OPEN_POINTS_APPROVED=$VERSION ./build-release.sh $VERSION"
+  exit 1
+fi
+
 APP_VERSION="${VERSION#v}"
 RELEASE_VERSION="${APP_VERSION%%-beta.*}"
 IS_PRERELEASE=false
