@@ -16,7 +16,7 @@ struct FileListView: View {
     @Environment(MotionPreferences.self) private var motion
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @AppStorage("FileListColumnCustomization") private var columnCustomizationData = Data()
-    @State private var columnCustomization = TableColumnCustomization<FileEntry>()
+    @State private var columnCustomization = TableColumnCustomization<FileTableRow>()
     @State private var tagPickerEntry: FileEntry?
     @State private var newTagName = ""
 
@@ -37,9 +37,9 @@ struct FileListView: View {
             } else {
                 switch ui.fileListViewMode {
                 case .table:
-                    fileTable.id(vm.displayedListID)
+                    fileTable.id(tableID)
                 case .list:
-                    compactList.id(vm.displayedListID)
+                    compactList.id(tableID)
                 }
 
                 footer
@@ -74,13 +74,12 @@ struct FileListView: View {
     // MARK: - Tabelle
 
     private var fileTable: some View {
-        @Bindable var vm = vm
-
-        return Table(vm.displayedEntries,
-                     selection: $vm.selection,
-                     sortOrder: sortOrder,
-                     columnCustomization: $columnCustomization) {
-            TableColumn("Name", value: \.name) { entry in
+        Table(rows,
+              selection: rowSelection,
+              sortOrder: sortOrder,
+              columnCustomization: $columnCustomization) {
+            TableColumn("Name", value: \.entry.name) { row in
+                let entry = row.entry
                 HStack(spacing: 8) {
                     SystemFileIconView(entry: entry, size: 16, iconDisplayMode: vm.iconDisplayMode)
                     VStack(alignment: .leading, spacing: 1) {
@@ -107,8 +106,11 @@ struct FileListView: View {
             .customizationID("name")
             .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Kind", value: \.fileExtension) { entry in
-                entry.kindLabel
+            TableColumn("Kind", value: \.entry.fileExtension) { row in
+                let entry = row.entry
+                Text(verbatim: entry.isDirectory
+                     ? appText("Folder", language: language.effectiveLanguage)
+                     : entry.fileExtension.uppercased())
                     .font(.caption)
                     .foregroundStyle(AppTheme.theme.textSecondary)
                     .lineLimit(1)
@@ -119,12 +121,13 @@ struct FileListView: View {
             .customizationID("kind")
             .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Status") { entry in
+            TableColumn("Status") { row in
+                let entry = row.entry
                 Group {
                     if entry.isDuplicate && vm.showsDuplicateBadges {
                         DuplicateBadge()
                     } else {
-                        Text("—")
+                        Text(verbatim: "—")
                             .foregroundStyle(AppTheme.theme.textSecondary.opacity(0.5))
                     }
                 }
@@ -135,7 +138,8 @@ struct FileListView: View {
             .customizationID("status")
             .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Tags") { entry in
+            TableColumn("Tags") { row in
+                let entry = row.entry
                 tagMenu(for: entry, alignment: .leading)
                     .frame(maxWidth: .infinity, minHeight: vm.rowDensity.rowHeight, alignment: .leading)
                     .contextMenu { rowContextMenu(for: entry) }
@@ -144,7 +148,8 @@ struct FileListView: View {
             .customizationID("tags")
             .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Size", value: \.size) { entry in
+            TableColumn("Size", value: \.entry.size) { row in
+                let entry = row.entry
                 Text(entry.formattedSize)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(AppTheme.theme.textSecondary)
@@ -155,7 +160,8 @@ struct FileListView: View {
             .customizationID("size")
             .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Modified", value: \.modified) { entry in
+            TableColumn("Modified", value: \.entry.modified) { row in
+                let entry = row.entry
                 Text(FileRowView.dateString(entry.modified))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(AppTheme.theme.textSecondary)
@@ -170,32 +176,58 @@ struct FileListView: View {
         .alternatingRowBackgrounds(AppTheme.usesWindowGlass ? .disabled : .enabled)
         .background(GlassTableRowBackgroundConfiguration(
             isEnabled: AppTheme.usesWindowGlass,
+            listID: vm.displayedListID,
+            revision: vm.displayedEntriesRevision,
+            selectedRows: selectedRows,
             // Die Suche in allen Ordnern zeigt unter dem Namen noch den Ort.
             contentHeight: vm.isSearchAllFoldersActive ? nil : vm.rowDensity.rowHeight
         ))
         .animation(listAnimation, value: vm.displayedEntriesRevision)
     }
 
+    /// Ein neuer Wert baut die Tabelle neu auf.
+    private var tableID: Int? { vm.keepsRowsWhenSorting ? nil : vm.displayedListID }
+
+    private var rows: FileTableRows {
+        FileTableRows(entries: vm.displayedEntries, usesPositions: vm.keepsRowsWhenSorting)
+    }
+
+    private var rowSelection: Binding<Set<FileTableRow.ID>> {
+        let rows = rows
+        // Einmal je Aktualisierung, denn SwiftUI fragt die Auswahl mehrmals ab.
+        let selected = rows.rowIDs(for: vm.selection)
+        return Binding(
+            get: { selected },
+            set: { vm.selection = rows.entryIDs(for: $0) }
+        )
+    }
+
+    /// Sonst markiert SwiftUI die Zeilen selbst.
+    private var selectedRows: (@MainActor () -> IndexSet)? {
+        guard vm.keepsRowsWhenSorting else { return nil }
+        return { FileTableRows(entries: vm.displayedEntries, usesPositions: true).positions(of: vm.selection) }
+    }
+
     /// Verbindet die Spaltenüberschriften mit der Sortierung im Modell.
-    private var sortOrder: Binding<[KeyPathComparator<FileEntry>]> {
+    private var sortOrder: Binding<[KeyPathComparator<FileTableRow>]> {
         Binding(
             get: {
                 let order: SortOrder = vm.sortDirection == .ascending ? .forward : .reverse
                 switch vm.sortField {
-                case .name:     return [KeyPathComparator(\.name, order: order)]
-                case .type:     return [KeyPathComparator(\.fileExtension, order: order)]
-                case .size:     return [KeyPathComparator(\.size, order: order)]
-                case .modified: return [KeyPathComparator(\.modified, order: order)]
-                case .created:  return [KeyPathComparator(\.created, order: order)]
+                case .name:     return [KeyPathComparator(\.entry.name, order: order)]
+                case .type:     return [KeyPathComparator(\.entry.fileExtension, order: order)]
+                case .size:     return [KeyPathComparator(\.entry.size, order: order)]
+                case .modified: return [KeyPathComparator(\.entry.modified, order: order)]
+                case .created:  return [KeyPathComparator(\.entry.created, order: order)]
                 }
             },
             set: { newOrder in
                 guard let first = newOrder.first else { return }
                 let field: SortField
                 switch first.keyPath {
-                case \FileEntry.fileExtension: field = .type
-                case \FileEntry.size: field = .size
-                case \FileEntry.modified: field = .modified
+                case \FileTableRow.entry.fileExtension: field = .type
+                case \FileTableRow.entry.size: field = .size
+                case \FileTableRow.entry.modified: field = .modified
                 default: field = .name
                 }
                 vm.sort(by: field, direction: first.order == .forward ? .ascending : .descending)
@@ -204,11 +236,10 @@ struct FileListView: View {
     }
 
     private var compactList: some View {
-        @Bindable var vm = vm
-
         // Eine Tabelle ohne Überschriften braucht beim Scrollen etwa halb so viel Zeit je Zeile wie `List`.
-        return Table(vm.displayedEntries, selection: $vm.selection) {
-            TableColumn("Name") { entry in
+        Table(rows, selection: rowSelection) {
+            TableColumn("Name") { row in
+                let entry = row.entry
                 compactRow(for: entry)
                     .contextMenu { rowContextMenu(for: entry) }
             }
@@ -219,6 +250,9 @@ struct FileListView: View {
         .background(GlassTableRowBackgroundConfiguration(
             isEnabled: false,
             isPlainList: true,
+            listID: vm.displayedListID,
+            revision: vm.displayedEntriesRevision,
+            selectedRows: selectedRows,
             contentHeight: vm.isSearchAllFoldersActive
                 ? nil
                 : vm.rowDensity.rowHeight - GlassTableRowBackgroundProbe.verticalCellPadding
@@ -394,7 +428,8 @@ struct FileListView: View {
     private func tagSummary(for entry: FileEntry) -> some View {
         let tags = Array(vm.tags(for: entry)).sorted { $0.title < $1.title }
         if tags.isEmpty {
-            Text("Add tag")
+            // Je Zeile: `Text` mit Übersetzung liest dafür jedes Mal die Textdatei neu ein.
+            Text(verbatim: appText("Add tag", language: language.effectiveLanguage))
                 .font(.caption)
                 .foregroundStyle(AppTheme.theme.textSecondary)
         } else {
@@ -408,13 +443,13 @@ struct FileListView: View {
 
     private func restoreColumnCustomization() {
         guard !columnCustomizationData.isEmpty,
-              let restored = try? JSONDecoder().decode(TableColumnCustomization<FileEntry>.self, from: columnCustomizationData),
+              let restored = try? JSONDecoder().decode(TableColumnCustomization<FileTableRow>.self, from: columnCustomizationData),
               restored != columnCustomization
         else { return }
         columnCustomization = restored
     }
 
-    private func persistColumnCustomization(_ customization: TableColumnCustomization<FileEntry>) {
+    private func persistColumnCustomization(_ customization: TableColumnCustomization<FileTableRow>) {
         guard let data = try? JSONEncoder().encode(customization) else { return }
         columnCustomizationData = data
     }

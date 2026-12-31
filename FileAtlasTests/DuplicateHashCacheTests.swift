@@ -47,15 +47,21 @@ struct DuplicateHashCacheTests {
     @Test
     func recentlyChangedFilesAreNotRemembered() async throws {
         try await withFiles(["a.bin": "same-data", "b.bin": "same-data"]) { folder, entries in
+            // Ein Datum in der Zukunft gilt immer als gerade geändert, egal wie lange der Test braucht.
+            let modified = Date(timeIntervalSince1970: (Date().timeIntervalSince1970 + 3_600).rounded())
+            for entry in entries {
+                try FileManager.default.setAttributes(
+                    [.modificationDate: modified], ofItemAtPath: entry.path.path(percentEncoded: false))
+            }
             let url = folder.appending(path: "cache.bin")
             let marked = await DuplicateDetector(hashCacheURL: url).markDuplicates(in: entries)
             #expect(duplicateCount(marked) == 2)
+            #expect(DuplicateHashCache(contentsOf: url).records.isEmpty)
 
             let path = entries[0].path.path(percentEncoded: false)
-            let current = try #require(FileFingerprint(path: path))
-            #expect(!current.isSettled)
-            #expect(DuplicateHashCache(contentsOf: url).digest(for: current) == nil)
-            let later = try #require(FileFingerprint(path: path, now: Date().addingTimeInterval(60)))
+            let early = try #require(FileFingerprint(path: path, now: modified.addingTimeInterval(3)))
+            #expect(!early.isSettled)
+            let later = try #require(FileFingerprint(path: path, now: modified.addingTimeInterval(4)))
             #expect(later.isSettled)
         }
     }

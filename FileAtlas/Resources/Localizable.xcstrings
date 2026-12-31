@@ -1037,6 +1037,7 @@
       }
     },
     "Duplicate" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {

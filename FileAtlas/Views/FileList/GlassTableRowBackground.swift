@@ -15,6 +15,12 @@ struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
     let isEnabled: Bool
     /// Rows of the compact list: full width, without alternating backgrounds.
     var isPlainList = false
+    /// A new value scrolls back to the first row, because the list shows something else.
+    var listID = 0
+    /// Counts changes to the entries. Set together with `selectedRows`.
+    var revision = 0
+    /// Rows to select again after a change. SwiftUI drops the highlight when rows are identified by position.
+    var selectedRows: (@MainActor () -> IndexSet)?
     /// Height of the cell content if it is the same in every row, otherwise `nil`.
     var contentHeight: CGFloat?
 
@@ -24,6 +30,7 @@ struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
 
     func updateNSView(_ nsView: GlassTableRowBackgroundProbe, context: Context) {
         nsView.configure(isEnabled: isEnabled, isPlainList: isPlainList, contentHeight: contentHeight)
+        nsView.entriesChanged(listID: listID, revision: revision, selectedRows: selectedRows)
     }
 }
 
@@ -32,6 +39,8 @@ final class GlassTableRowBackgroundProbe: NSView {
     private weak var tableView: NSTableView?
     private var isEnabled = false
     private var isPlainList = false
+    private var listID: Int?
+    private var revision: Int?
     private var contentHeight: CGFloat?
     /// SwiftUI legt oben und unten je 4 Punkte um den Zelleninhalt.
     static let verticalCellPadding: CGFloat = 8
@@ -64,6 +73,22 @@ final class GlassTableRowBackgroundProbe: NSView {
         self.contentHeight = contentHeight
         DispatchQueue.main.async { [weak self] in
             self?.applyRowStyle()
+        }
+    }
+
+    func entriesChanged(listID: Int, revision: Int, selectedRows: (@MainActor () -> IndexSet)?) {
+        let isOtherList = self.listID != nil && self.listID != listID
+        let isChanged = self.revision != nil && self.revision != revision
+        self.listID = listID
+        self.revision = revision
+        guard isOtherList || isChanged else { return }
+        // Erst nachdem SwiftUI die Tabelle angepasst hat.
+        DispatchQueue.main.async { [weak self] in
+            guard let tableView = self?.tableView, tableView.numberOfRows > 0 else { return }
+            if let rows = selectedRows?(), rows != tableView.selectedRowIndexes, (rows.last ?? 0) < tableView.numberOfRows {
+                tableView.selectRowIndexes(rows, byExtendingSelection: false)
+            }
+            if isOtherList { tableView.scrollRowToVisible(0) }
         }
     }
 

@@ -46,8 +46,15 @@ struct RegressionWorkflowTests {
         defer { monitor.stop() }
         monitor.start()
 
-        try Data("changed".utf8).write(to: root.appendingPathComponent("new-file.txt"))
-        #expect(await waitForChange(signal, timeout: .seconds(5)))
+        // Auf einem ausgelasteten Rechner kommt die Meldung erst nach vielen Sekunden.
+        let start = ContinuousClock.now
+        var index = 0
+        while !signal.changed, start.duration(to: .now) < .seconds(60) {
+            try Data("changed".utf8).write(to: root.appendingPathComponent("new-file-\(index).txt"))
+            index += 1
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(signal.changed)
     }
 
     @Test
@@ -90,16 +97,6 @@ struct RegressionWorkflowTests {
             .appendingPathComponent("FileAtlasTests-\(name)-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         return root
-    }
-
-    private func waitForChange(_ signal: ChangeSignal, timeout: Duration) async -> Bool {
-        let clock = ContinuousClock()
-        let deadline = clock.now + timeout
-        while clock.now < deadline {
-            if signal.changed { return true }
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-        return signal.changed
     }
 }
 

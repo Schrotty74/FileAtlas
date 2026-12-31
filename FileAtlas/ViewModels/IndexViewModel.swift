@@ -43,12 +43,16 @@ final class IndexViewModel {
     /// Zählen Änderungen mit. Ansichten müssen dafür nicht die ganze Liste vergleichen.
     private(set) var entriesRevision = 0
     private(set) var displayedEntriesRevision = 0
-    /// Ändert sich, wenn die Liste neu aufgebaut statt zeilenweise angepasst werden soll.
+    /// Ändert sich, wenn die Liste weitgehend anders ist und wieder oben beginnen soll.
+    /// Außer bei `keepsRowsWhenSorting` wird sie dann neu aufgebaut statt zeilenweise angepasst.
     private(set) var displayedListID = 0
     /// Während eines Scans gefundene Treffer, die erst am Ende als Zeilen erscheinen.
     private(set) var withheldScanCount = 0
     private(set) var withheldScanSize: Int64 = 0
     var displaysLargeList: Bool { displayedEntries.count > Self.largeListThreshold }
+    /// Mittelgroße Listen behalten beim Sortieren ihre Tabelle, das spart etwa die halbe Zeit je Klick.
+    /// Bei sehr vielen Zeilen ist ein Neuaufbau schneller.
+    var keepsRowsWhenSorting: Bool { displaysLargeList && displayedEntries.count <= 10_000 }
     /// So viele `entries` sind in `displayedEntries` schon berücksichtigt.
     @ObservationIgnored private var displayedSourceCount = 0
     /// Ein neuer Scan wartet, bis der vorige seine Snapshots fertig gespeichert hat.
