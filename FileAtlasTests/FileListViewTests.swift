@@ -25,6 +25,37 @@ struct FileListViewTests {
         try await list.wait { $0.vm.displayedEntries.first?.size == 0 }
     }
 
+    /// macOS verarbeitet die Klicks hier nicht, also wie bei einem Doppelklick oder einer kleinen Mausbewegung.
+    @Test
+    func aClickIgnoredByMacOSStillSorts() async throws {
+        let list = try await makeList(fileCount: 40)
+        defer { list.close() }
+
+        try list.press(column: 4)
+        try await list.wait { $0.vm.sortField == .size && $0.vm.sortDirection == .ascending }
+        try list.press(column: 4, movedBy: 4)
+        try await list.wait { $0.vm.sortDirection == .descending }
+
+        // Verschieben, Spaltenrand und Spalten ohne Sortierung.
+        try list.press(column: 4, movedBy: 20)
+        try list.press(column: 4, atEdge: true)
+        try list.press(column: 2)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(list.vm.sortField == .size)
+        #expect(list.vm.sortDirection == .descending)
+    }
+
+    @Test
+    func aClickHandledByMacOSSortsOnlyOnce() async throws {
+        let list = try await makeList(fileCount: 40)
+        defer { list.close() }
+
+        try list.press(column: 4) { try list.clickSizeHeader() }
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(list.vm.sortField == .size)
+        #expect(list.vm.sortDirection == .ascending)
+    }
+
     @Test(arguments: [40, 2_500])
     func theSelectedFileStaysSelectedWhenItMoves(fileCount: Int) async throws {
         let list = try await makeList(fileCount: fileCount)
@@ -88,6 +119,7 @@ struct FileListViewTests {
         let list = HostedList(vm: vm, window: window, root: root)
         for _ in 0..<1_500 where list.table?.numberOfRows != fileCount { try await Task.sleep(for: .milliseconds(20)) }
         try #require(list.table?.numberOfRows == fileCount)
+        try await list.wait { $0.isReadyForClicks }
         return list
     }
 }
@@ -109,6 +141,30 @@ private struct HostedList {
         let current = table.sortDescriptors.first
         let next = current?.key == column.key ? current?.reversedSortDescriptor as? NSSortDescriptor : column
         table.sortDescriptors = [try #require(next)]
+    }
+
+    /// Meldet Drücken und Loslassen nur an `HeaderClickHelper`.
+    func press(
+        column: Int, movedBy distance: CGFloat = 0, atEdge: Bool = false, macOS: () throws -> Void = {}
+    ) throws {
+        let header = try #require(table?.headerView)
+        let helper = try #require(window.contentView.flatMap(probe)).headerClicks
+        let rect = header.headerRect(ofColumn: column)
+        let point = header.convert(NSPoint(x: atEdge ? rect.maxX - 1 : rect.midX, y: rect.midY), to: nil)
+        func event(_ type: NSEvent.EventType, x: CGFloat) throws -> NSEvent {
+            try #require(NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: x, y: point.y), modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+        helper.handle(try event(.leftMouseDown, x: point.x))
+        helper.handle(try event(.leftMouseUp, x: point.x + distance))
+        try macOS()
+    }
+
+    var isReadyForClicks: Bool { table != nil && window.contentView.flatMap(probe)?.tableView === table }
+
+    private func probe(in view: NSView) -> GlassTableRowBackgroundProbe? {
+        (view as? GlassTableRowBackgroundProbe) ?? view.subviews.lazy.compactMap { probe(in: $0) }.first
     }
 
     /// Großzügige Grenze: Auf langsamen Rechnern dauert alles länger.

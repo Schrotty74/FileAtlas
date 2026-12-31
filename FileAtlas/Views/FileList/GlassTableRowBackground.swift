@@ -36,7 +36,7 @@ struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
 
 @MainActor
 final class GlassTableRowBackgroundProbe: NSView {
-    private weak var tableView: NSTableView?
+    private(set) weak var tableView: NSTableView?
     private var isEnabled = false
     private var isPlainList = false
     private var listID: Int?
@@ -47,6 +47,7 @@ final class GlassTableRowBackgroundProbe: NSView {
     private static let glassColors = [NSColor.clear, NSColor(red: 0.025, green: 0.06, blue: 0.11, alpha: 0.46)]
 
     private var drawObserver: CFRunLoopObserver?
+    private(set) lazy var headerClicks = HeaderClickHelper { [weak self] in self?.tableView }
 
     /// Neue Zeilen entstehen beim Scrollen, Sortieren und Vergrößern des Fensters ohne eigene Meldung.
     /// Deshalb bekommen sie ihre Farbe kurz bevor Core Animation zeichnet (Reihenfolge 2.000.000).
@@ -54,7 +55,11 @@ final class GlassTableRowBackgroundProbe: NSView {
         super.viewDidMoveToWindow()
         if let drawObserver { CFRunLoopObserverInvalidate(drawObserver) }
         drawObserver = nil
-        guard window != nil else { return }
+        guard window != nil else {
+            headerClicks.stop()
+            return
+        }
+        headerClicks.start()
 
         let observer = CFRunLoopObserverCreateWithHandler(
             nil, CFRunLoopActivity.beforeWaiting.rawValue, true, 1_999_999
