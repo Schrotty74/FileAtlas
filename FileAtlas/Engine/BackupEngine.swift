@@ -282,8 +282,13 @@ nonisolated struct BackupEngine {
         var hasher = SHA256()
         while true {
             if shouldCancel() { return nil }
-            guard let data = try? handle.read(upToCount: 8 * 1024 * 1024), !data.isEmpty else { break }
-            hasher.update(data: data)
+            // Ohne eigenen Pool bleibt jeder Block bis zum Ende der Sicherung im Speicher.
+            let isAtEnd = autoreleasepool {
+                guard let data = try? handle.read(upToCount: 8 * 1024 * 1024), !data.isEmpty else { return true }
+                hasher.update(data: data)
+                return false
+            }
+            if isAtEnd { break }
         }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }

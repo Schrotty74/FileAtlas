@@ -38,7 +38,10 @@ final class IndexViewModel {
         }
     }
     private(set) var displayedEntries: [FileEntry] = [] {
-        didSet { displayedEntriesRevision &+= 1 }
+        didSet {
+            displayedEntriesRevision &+= 1
+            entriesBeingSorted = nil
+        }
     }
     /// Zählen Änderungen mit. Ansichten müssen dafür nicht die ganze Liste vergleichen.
     private(set) var entriesRevision = 0
@@ -87,6 +90,8 @@ final class IndexViewModel {
     private(set) var sortField: SortField = .name
     private(set) var sortDirection: SortDirection = .ascending
     @ObservationIgnored private var sortTask: Task<Void, Never>?
+    /// Inhalt der Liste, der gerade im Hintergrund sortiert wird und noch nicht zu sehen ist.
+    @ObservationIgnored private var entriesBeingSorted: [FileEntry]?
     var showOnlyDuplicates = false {
         didSet { recomputeDisplayedEntries() }
     }
@@ -669,8 +674,14 @@ final class IndexViewModel {
         guard field != sortField || direction != sortDirection else { return }
         sortField = field
         sortDirection = direction
+        showSortedInBackground(entriesBeingSorted ?? displayedEntries)
+    }
+
+    private func showSortedInBackground(_ source: [FileEntry]) {
         sortTask?.cancel()
-        let source = displayedEntries
+        entriesBeingSorted = source
+        let field = sortField
+        let direction = sortDirection
         let revision = displayedEntriesRevision
         sortTask = Task { [weak self] in
             let sorted = await Self.sorted(source, by: field, direction: direction)
@@ -845,7 +856,14 @@ final class IndexViewModel {
         isUpdatingSelectionEntries = false
         selection = []
         currentDiff = nil
-        recomputeDisplayedEntries()
+        // Kurze Listen erscheinen sofort, lange würden beim Sortieren die App anhalten.
+        let shown = displayFiltered(entries)
+        guard !displaysAllIndexedRoots, shown.count > Self.largeListThreshold else {
+            recomputeDisplayedEntries()
+            return
+        }
+        displayedSourceCount = entries.count
+        showSortedInBackground(shown)
     }
 
     func rescanSelectedRoot() {

@@ -91,9 +91,9 @@ nonisolated struct ZipArchiver {
 
             let file = archiveFile.url
             let name = archiveFile.name
-            let canStreamStored = password?.isEmpty ?? true
+            let password = password.flatMap { $0.isEmpty ? nil : $0 }
             let fileSize = Int64((try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
-            let shouldStreamStored = canStreamStored && fileSize > maxInMemoryCompressionSize
+            let shouldStreamStored = fileSize > maxInMemoryCompressionSize
 
             var uncompSize: UInt64
             var compSize: UInt64
@@ -110,12 +110,12 @@ nonisolated struct ZipArchiver {
                 input = try? FileHandle(forReadingFrom: file)
                 guard input != nil else { skip(file); continue }
                 uncompSize = UInt64(max(0, fileSize))
-                compSize = UInt64(max(0, fileSize))
+                compSize = UInt64(max(0, fileSize)) + (password == nil ? 0 : UInt64(AESStream.overhead))
                 headerCRC = 0
-                storedMethod = 0
-                aesExtra = nil
+                storedMethod = password == nil ? 0 : 99
+                aesExtra = password == nil ? nil : aesExtraField(actualMethod: 0)
                 fileData = nil
-                usesDataDescriptor = true
+                usesDataDescriptor = password == nil
             } else {
                 if shouldCancel() { throw ZipError.cancelled }
                 guard let raw = try? Data(contentsOf: file) else { skip(file); continue }
@@ -125,7 +125,7 @@ nonisolated struct ZipArchiver {
                 if shouldCancel() { throw ZipError.cancelled }
 
                 // Optional verschlüsseln (WinZip AE-2).
-                if let password, !password.isEmpty {
+                if let password {
                     if shouldCancel() { throw ZipError.cancelled }
                     let encrypted = encryptAES(payload, password: password)
                     uncompSize = UInt64(raw.count)
@@ -181,6 +181,13 @@ nonisolated struct ZipArchiver {
             try handle.write(contentsOf: local)
             if let fileData {
                 try handle.write(contentsOf: fileData)
+            } else if let input, let password {
+                // Die Größe steht schon im Kopf. Eine inzwischen kürzere Datei gilt als nicht lesbar.
+                guard try writeEncryptedFile(input, size: fileSize, password: password, to: handle, shouldCancel: shouldCancel) else {
+                    try handle.truncate(atOffset: localOffset)
+                    skip(file)
+                    continue
+                }
             } else if let input {
                 // Höchstens die angekündigte Größe lesen; ist die Datei inzwischen kürzer,
                 // zählt die tatsächlich geschriebene Menge.
@@ -460,13 +467,39 @@ nonisolated struct ZipArchiver {
         var crc: UInt32 = 0xFFFFFFFF
         while size < limit {
             if shouldCancel() { throw ZipError.cancelled }
-            let data = try input.read(upToCount: Int(min(limit - size, 8 * 1024 * 1024))) ?? Data()
-            if data.isEmpty { break }
-            size += Int64(data.count)
-            crc = updateCRC(crc, with: data)
-            try handle.write(contentsOf: data)
+            // Ohne eigenen Pool bleibt jeder Block bis zum Ende der Sicherung im Speicher.
+            let count = try autoreleasepool {
+                let data = try input.read(upToCount: Int(min(limit - size, 8 * 1024 * 1024))) ?? Data()
+                crc = updateCRC(crc, with: data)
+                try handle.write(contentsOf: data)
+                return data.count
+            }
+            if count == 0 { break }
+            size += Int64(count)
         }
         return (size, crc ^ 0xFFFFFFFF)
+    }
+
+    /// - Returns: `false`, wenn die Datei kürzer ist als `size`.
+    private static func writeEncryptedFile(
+        _ input: FileHandle, size: Int64, password: String, to handle: FileHandle, shouldCancel: () -> Bool
+    ) throws -> Bool {
+        var stream = AESStream(password: password)
+        try handle.write(contentsOf: stream.header)
+        var remaining = size
+        while remaining > 0 {
+            if shouldCancel() { throw ZipError.cancelled }
+            let count = Int(min(remaining, 8 * 1024 * 1024))
+            let isComplete = try autoreleasepool {
+                guard let data = try input.read(upToCount: count), data.count == count else { return false }
+                try handle.write(contentsOf: stream.encrypt(data))
+                return true
+            }
+            guard isComplete else { return false }
+            remaining -= Int64(count)
+        }
+        try handle.write(contentsOf: stream.authenticationCode())
+        return true
     }
 
     private static func dataDescriptor(crc: UInt32, comp: UInt64, uncomp: UInt64, zip64: Bool) -> Data {
@@ -501,32 +534,52 @@ nonisolated struct ZipArchiver {
     }
 
     private static func encryptAES(_ payload: Data, password: String) -> Data {
-        let salt = randomBytes(16)                                   // AES-256 → 16-Byte-Salt
-        let dk = pbkdf2(password: password, salt: salt, rounds: 1000, length: 2 * 32 + 2)
-        let encKey = dk.subdata(in: 0..<32)
-        let authKey = dk.subdata(in: 32..<64)
-        let pv = dk.subdata(in: 64..<66)                             // password verification value
+        var stream = AESStream(password: password)
+        return stream.header + stream.encrypt(payload) + stream.authenticationCode()
+    }
 
-        let cipher = aesCTR(payload, key: encKey)
-        let mac = hmacSHA1(key: authKey, data: cipher).prefix(10)
+    /// Verschlüsselt eine Datei in Teilen. Alle Teile außer dem letzten müssen ein Vielfaches von 16 Byte lang sein.
+    private struct AESStream {
+        /// Salt, Passwortprüfwert und Prüfcode.
+        static let overhead = 16 + 2 + 10
 
-        var out = Data()
-        out.append(salt)
-        out.append(pv)
-        out.append(cipher)
-        out.append(contentsOf: mac)
-        return out
+        let header: Data
+        private let key: Data
+        private var hmac = CCHmacContext()
+        private var nextBlock: UInt64 = 1
+
+        init(password: String) {
+            let salt = randomBytes(16)                                   // AES-256 → 16-Byte-Salt
+            let dk = pbkdf2(password: password, salt: salt, rounds: 1000, length: 2 * 32 + 2)
+            key = dk.subdata(in: 0..<32)
+            header = salt + dk.subdata(in: 64..<66)                      // password verification value
+            let authKey = dk.subdata(in: 32..<64)
+            authKey.withUnsafeBytes { CCHmacInit(&hmac, CCHmacAlgorithm(kCCHmacAlgSHA1), $0.baseAddress, $0.count) }
+        }
+
+        mutating func encrypt(_ data: Data) -> Data {
+            let cipher = aesCTR(data, key: key, firstBlock: nextBlock)
+            nextBlock += UInt64((data.count + 15) / 16)
+            cipher.withUnsafeBytes { CCHmacUpdate(&hmac, $0.baseAddress, $0.count) }
+            return cipher
+        }
+
+        mutating func authenticationCode() -> Data {
+            var mac = Data(count: Int(CC_SHA1_DIGEST_LENGTH))
+            mac.withUnsafeMutableBytes { CCHmacFinal(&hmac, $0.baseAddress) }
+            return mac.prefix(10)
+        }
     }
 
     /// AES-256 im CTR-Modus mit 128-Bit-Little-Endian-Zähler ab 1 (WinZip-Konvention).
-    private static func aesCTR(_ data: Data, key: Data) -> Data {
+    private static func aesCTR(_ data: Data, key: Data, firstBlock: UInt64) -> Data {
         guard !data.isEmpty else { return Data() }
         let blocks = (data.count + 15) / 16
         var counters = Data(count: blocks * 16)
         counters.withUnsafeMutableBytes { buf in
             let p = buf.bindMemory(to: UInt8.self).baseAddress!
             for i in 0..<blocks {
-                let v = UInt64(i + 1)
+                let v = firstBlock + UInt64(i)
                 for b in 0..<8 { p[i * 16 + b] = UInt8((v >> (8 * b)) & 0xFF) }
             }
         }
@@ -579,21 +632,6 @@ nonisolated struct ZipArchiver {
             }
         }
         return status == kCCSuccess ? out : Data(count: length)
-    }
-
-    private static func hmacSHA1(key: Data, data: Data) -> Data {
-        var mac = Data(count: Int(CC_SHA1_DIGEST_LENGTH))
-        mac.withUnsafeMutableBytes { m in
-            key.withUnsafeBytes { k in
-                data.withUnsafeBytes { d in
-                    CCHmac(CCHmacAlgorithm(kCCHmacAlgSHA1),
-                           k.baseAddress, key.count,
-                           d.baseAddress, data.count,
-                           m.baseAddress)
-                }
-            }
-        }
-        return mac
     }
 
     private static func randomBytes(_ count: Int) -> Data {

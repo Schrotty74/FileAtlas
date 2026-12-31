@@ -80,7 +80,8 @@ nonisolated enum ArchiveInspector {
     /// FileAtlas-Versionen nicht. Die Namen stehen in einer Datei, weil `Process`
     /// Argumente umkodiert und macOS die Länge eines Befehls begrenzt.
     private static func extract(
-        _ patterns: [String], from archiveURL: URL, options: [String], includesErrors: Bool = true
+        _ patterns: [String], from archiveURL: URL, options: [String], includesErrors: Bool = true,
+        onOutput: ((Data) -> Void)? = nil
     ) -> (status: Int32, data: Data) {
         let list = FileManager.default.temporaryDirectory.appendingPathComponent("FileAtlas-\(UUID().uuidString).list")
         defer { try? FileManager.default.removeItem(at: list) }
@@ -96,7 +97,8 @@ nonisolated enum ArchiveInspector {
             // Das Platzhalter-Passwort verhindert, dass `bsdtar` auf eine Eingabe wartet.
             ["-x", "--passphrase", "-", "-f", archiveURL.path(percentEncoded: false)] + options
                 + ["--null", "-T", list.path(percentEncoded: false)],
-            includesErrors: includesErrors
+            includesErrors: includesErrors,
+            onOutput: onOutput
         )
     }
 
@@ -145,11 +147,14 @@ nonisolated enum ArchiveInspector {
         }
 
         for record in records {
-            let extracted = extract([literalPattern(record.path)], from: archiveURL, options: ["-O", "-q"], includesErrors: false)
+            var hasher = SHA256()
+            let extracted = extract(
+                [literalPattern(record.path)], from: archiveURL, options: ["-O", "-q"], includesErrors: false,
+                onOutput: { hasher.update(data: $0) })
             guard extracted.status == 0 else {
                 return .failed(reason: String(format: appText("%@ could not be read from the archive."), record.path))
             }
-            let digest = SHA256.hash(data: extracted.data).map { String(format: "%02x", $0) }.joined()
+            let digest = hasher.finalize().map { String(format: "%02x", $0) }.joined()
             guard digest == record.hash else {
                 return .failed(reason: String(format: appText("The hash for %@ does not match."), record.path))
             }
@@ -162,10 +167,12 @@ nonisolated enum ArchiveInspector {
         return (result.status, String(decoding: result.data, as: UTF8.self))
     }
 
+    /// - Parameter onOutput: Bekommt die Ausgabe in Teilen, statt sie ganz im Speicher zu sammeln.
     private static func runData(
         _ executable: String,
         _ arguments: [String],
-        includesErrors: Bool
+        includesErrors: Bool,
+        onOutput: ((Data) -> Void)? = nil
     ) -> (status: Int32, data: Data) {
         let process = Process()
         let pipe = Pipe()
@@ -180,7 +187,16 @@ nonisolated enum ArchiveInspector {
             return (1, Data(error.localizedDescription.utf8))
         }
         // Erst lesen, dann warten: Bei viel Ausgabe wartet `unzip` sonst auf einen Leser.
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        var data = Data()
+        if let onOutput {
+            while autoreleasepool(invoking: {
+                let part = pipe.fileHandleForReading.availableData
+                onOutput(part)
+                return !part.isEmpty
+            }) {}
+        } else {
+            data = pipe.fileHandleForReading.readDataToEndOfFile()
+        }
         process.waitUntilExit()
         return (process.terminationStatus, data)
     }

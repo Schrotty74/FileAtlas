@@ -30,7 +30,7 @@ nonisolated struct FileFingerprint: Hashable, Sendable {
 
     init?(path: String, now: Date = Date()) {
         var info = stat()
-        guard stat(path, &info) == 0 else { return nil }
+        guard Self.isReliable(fileSystem: Self.fileSystem(of: path)), stat(path, &info) == 0 else { return nil }
 
         // Die Statusänderung (ctime) lässt sich anders als das Änderungsdatum nicht zurücksetzen.
         let numbers = [
@@ -45,6 +45,18 @@ nonisolated struct FileFingerprint: Hashable, Sendable {
 
         let lastChange = max(info.st_mtimespec.tv_sec, info.st_ctimespec.tv_sec)
         isSettled = Int(now.timeIntervalSince1970) - lastChange > 3
+    }
+
+    /// Andere Dateisysteme wie exFAT haben keine eigene Statusänderung. Dort bliebe eine geänderte
+    /// Datei mit zurückgesetztem Datum unbemerkt, deshalb wird sie jedes Mal gelesen.
+    static func isReliable(fileSystem: String?) -> Bool {
+        fileSystem == "apfs" || fileSystem == "hfs"
+    }
+
+    private static func fileSystem(of path: String) -> String? {
+        var info = statfs()
+        guard statfs(path, &info) == 0 else { return nil }
+        return withUnsafeBytes(of: info.f_fstypename) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
     }
 }
 

@@ -135,22 +135,53 @@ struct LargeScanTests {
         for _ in 0..<3_000 where vm.isScanning { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!vm.isScanning)
 
-        let clock = ContinuousClock()
-        let start = clock.now
+        // Die alte Liste bleibt stehen, bis das Ergebnis aus dem Hintergrund kommt. Eine Zeitmessung
+        // hinge von der Auslastung des Rechners ab.
         let revision = vm.displayedEntriesRevision
         vm.sort(by: .name, direction: .descending)
-        var longestBlock = start.duration(to: clock.now)
-        while vm.displayedEntriesRevision == revision, start.duration(to: clock.now) < .seconds(30) {
-            let tick = clock.now
-            try await Task.sleep(for: .milliseconds(5))
-            longestBlock = max(longestBlock, tick.duration(to: clock.now))
-        }
+        #expect(vm.displayedEntriesRevision == revision)
+        for _ in 0..<6_000 where vm.displayedEntriesRevision == revision { try await Task.sleep(for: .milliseconds(10)) }
 
         #expect(vm.displayedEntries.count == 30_030)
         #expect(zip(vm.displayedEntries, vm.displayedEntries.dropFirst()).allSatisfy {
             $0.name.localizedStandardCompare($1.name) != .orderedAscending
         })
-        #expect(longestBlock < .seconds(1), "Hauptthread belegt: \(longestBlock)")
+    }
+
+    @Test
+    func changingToALargeLocationSortsInTheBackground() async throws {
+        let large = try temporaryDirectory()
+        let small = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: large)
+            try? FileManager.default.removeItem(at: small)
+        }
+        try makeFiles(count: 5_000, in: large)
+        try Data(count: 1).write(to: small.appendingPathComponent("klein.txt"))
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        vm.startScan(roots: [large, small])
+        for _ in 0..<6_000 where vm.isScanning { try await Task.sleep(for: .milliseconds(10)) }
+        try #require(!vm.isScanning)
+
+        vm.selectOrScanRoot(small)
+        #expect(vm.displayedEntries.map(\.name) == ["klein.txt"])
+        vm.selectOrScanRoot(large)
+        #expect(vm.selectedScanRoot == large)
+        #expect(vm.displayedEntries.count == 1)
+        // Ein Klick auf eine Überschrift währenddessen gilt schon für den neuen Ort.
+        vm.sort(by: .name, direction: .descending)
+        for _ in 0..<6_000 where vm.displayedEntries.count == 1 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(vm.displayedEntries.count == 5_005)
+        #expect(zip(vm.displayedEntries, vm.displayedEntries.dropFirst()).allSatisfy {
+            $0.name.localizedStandardCompare($1.name) != .orderedAscending
+        })
+
+        // Schnell zurück: Das verspätete Ergebnis des großen Orts darf nicht mehr erscheinen.
+        vm.selectOrScanRoot(large)
+        vm.selectOrScanRoot(small)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(vm.displayedEntries.map(\.name) == ["klein.txt"])
     }
 
     private func makeFiles(count: Int, in root: URL) throws {

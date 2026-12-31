@@ -84,6 +84,16 @@ struct DuplicateHashCacheTests {
         }
     }
 
+    /// exFAT und Netzlaufwerke zeigen nicht jede Änderung an.
+    @Test
+    func onlyMacFileSystemsAreTrusted() {
+        #expect(FileFingerprint.isReliable(fileSystem: "apfs"))
+        #expect(FileFingerprint.isReliable(fileSystem: "hfs"))
+        for other in ["exfat", "msdos", "smbfs", "nfs", nil] {
+            #expect(!FileFingerprint.isReliable(fileSystem: other))
+        }
+    }
+
     @Test
     func aDamagedCacheIsIgnored() async throws {
         try await withFiles(["a.bin": "same-data", "b.bin": "same-data"]) { folder, entries in

@@ -249,6 +249,24 @@ struct BackupSafetyTests {
         #expect(try Data(contentsOf: target.appendingPathComponent("empty.txt")).isEmpty)
     }
 
+    /// Ab 64 MB wird in Teilen verschlüsselt.
+    @Test
+    func largeEncryptedFilesCanBeUnpacked() throws {
+        defer { cleanUp() }
+        let content = Data((0..<(65 * 1_048_576 + 5)).map { UInt8(truncatingIfNeeded: $0 &* 31 &+ $0 >> 13) })
+        try content.write(to: source.appendingPathComponent("large.bin"))
+        let archive = try fullZip(password: "geheim")
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/bsdtar")
+        process.arguments = ["-x", "--passphrase", "geheim", "-f", archive.path, "-C", destination.path]
+        process.standardInput = FileHandle.nullDevice
+        try process.run()
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0)
+        #expect(try Data(contentsOf: destination.appendingPathComponent("large.bin")) == content)
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func restoringFromAnEncryptedArchiveKeepsExistingFiles() throws {
         defer { cleanUp() }
