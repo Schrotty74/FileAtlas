@@ -67,7 +67,7 @@ struct DetailPanelView: View {
                             .font(.headline)
                             .foregroundStyle(AppTheme.theme.textPrimary)
                             .lineLimit(2)
-                        if entry.isDuplicate { DuplicateBadge() }
+                        if entry.isDuplicate && vm.showsDuplicateBadges { DuplicateBadge() }
                     }
                     entry.kindLabel
                         .font(.subheadline)

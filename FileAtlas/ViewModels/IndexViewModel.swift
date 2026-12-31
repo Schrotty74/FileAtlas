@@ -116,6 +116,10 @@ final class IndexViewModel {
     var compareDuplicatesAcrossLocations: Bool {
         didSet { UserDefaults.standard.set(compareDuplicatesAcrossLocations, forKey: Self.compareDuplicatesAcrossLocationsKey) }
     }
+    /// Standard aus. Nur die Anzeige: Gesucht wird nach jedem Scan, auch für „Nur Duplikate“.
+    var showsDuplicateBadges: Bool {
+        didSet { UserDefaults.standard.set(showsDuplicateBadges, forKey: Self.showsDuplicateBadgesKey) }
+    }
     var automaticUpdateChecksEnabled: Bool {
         didSet { UserDefaults.standard.set(automaticUpdateChecksEnabled, forKey: Self.automaticUpdateChecksEnabledKey) }
     }
@@ -197,6 +201,7 @@ final class IndexViewModel {
     private static let iconDisplayModeKey = "FileAtlas.iconDisplayMode"
     private static let autoScanOnLaunchModeKey = "FileAtlas.autoScanOnLaunchMode"
     private static let rescansOnFolderChangeKey = "FileAtlas.rescansOnFolderChange"
+    private static let showsDuplicateBadgesKey = "FileAtlas.showsDuplicateBadges"
     private static let compareDuplicatesAcrossLocationsKey = "FileAtlas.compareDuplicatesAcrossLocations"
     private static let cachedRootPathsOnQuitKey = "FileAtlas.cachedRootPathsOnQuit"
     private static let recentScanRootsKey = "FileAtlas.recentScanRoots"
@@ -360,6 +365,7 @@ final class IndexViewModel {
             .flatMap(AutoScanOnLaunchMode.init(rawValue:)) ?? .off
         self.rescansOnFolderChange = defaults.bool(forKey: Self.rescansOnFolderChangeKey)
         self.compareDuplicatesAcrossLocations = defaults.bool(forKey: Self.compareDuplicatesAcrossLocationsKey)
+        self.showsDuplicateBadges = defaults.bool(forKey: Self.showsDuplicateBadgesKey)
         self.automaticUpdateChecksEnabled = defaults.object(forKey: Self.automaticUpdateChecksEnabledKey) as? Bool ?? true
         self.updateReleaseChannel = defaults.string(forKey: Self.updateReleaseChannelKey)
             .flatMap(UpdateReleaseChannel.init(rawValue:)) ?? .betaAndFinal

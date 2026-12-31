@@ -25,6 +25,7 @@ nonisolated struct SettingsBackup: Codable, Equatable, Sendable {
         var autoScanOnLaunchMode: String?
         var rescansOnFolderChange: Bool?
         var compareDuplicatesAcrossLocations: Bool?
+        var showsDuplicateBadges: Bool?
         var restoreActiveFilterOnLaunch: Bool?
         var automaticUpdateChecksEnabled: Bool?
         var updateReleaseChannel: String?
@@ -152,6 +153,7 @@ extension SettingsBackup {
                 autoScanOnLaunchMode: vm.autoScanOnLaunchMode.rawValue,
                 rescansOnFolderChange: vm.rescansOnFolderChange,
                 compareDuplicatesAcrossLocations: vm.compareDuplicatesAcrossLocations,
+                showsDuplicateBadges: vm.showsDuplicateBadges,
                 restoreActiveFilterOnLaunch: vm.restoreActiveFilterOnLaunch,
                 automaticUpdateChecksEnabled: vm.automaticUpdateChecksEnabled,
                 updateReleaseChannel: vm.updateReleaseChannel.rawValue,
@@ -198,6 +200,7 @@ extension SettingsBackup {
         if let value = preferences.autoScanOnLaunchMode.flatMap(AutoScanOnLaunchMode.init(rawValue:)) { vm.autoScanOnLaunchMode = value }
         if let value = preferences.rescansOnFolderChange { vm.rescansOnFolderChange = value }
         if let value = preferences.compareDuplicatesAcrossLocations { vm.compareDuplicatesAcrossLocations = value }
+        if let value = preferences.showsDuplicateBadges { vm.showsDuplicateBadges = value }
         if let value = preferences.restoreActiveFilterOnLaunch { vm.restoreActiveFilterOnLaunch = value }
         if let value = preferences.automaticUpdateChecksEnabled { vm.automaticUpdateChecksEnabled = value }
         if let value = preferences.updateReleaseChannel.flatMap(UpdateReleaseChannel.init(rawValue:)) { vm.updateReleaseChannel = value }

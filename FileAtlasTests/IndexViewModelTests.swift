@@ -148,6 +148,20 @@ struct IndexViewModelTests {
     }
 
     @Test
+    func duplicateBadgesAreHiddenUnlessSwitchedOn() {
+        let key = "FileAtlas.showsDuplicateBadges"
+        let stored = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(stored, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+
+        let vm = IndexViewModel()
+        #expect(!vm.showsDuplicateBadges)
+
+        vm.showsDuplicateBadges = true
+        #expect(IndexViewModel().showsDuplicateBadges)
+    }
+
+    @Test
     func foldersAreOnlyWatchedWhenTheSettingIsOn() async throws {
         let key = "FileAtlas.rescansOnFolderChange"
         UserDefaults.standard.removeObject(forKey: key)

@@ -103,6 +103,11 @@ struct FilterSettingsSection: View {
             Section(language.text("Duplikate", "Duplicates")) {
                 Toggle(language.text("Nur Duplikate", "Only duplicates"), isOn: $vm.showOnlyDuplicates)
                     .tint(AppTheme.theme.accentColor)
+                Toggle(language.text("Duplikate markieren", "Mark duplicates"), isOn: $vm.showsDuplicateBadges)
+                    .tint(AppTheme.theme.accentColor)
+                Text(language.text("Zeigt bei doppelten Dateien die gelbe Markierung „Duplikat“. FileAtlas sucht auch dann nach Duplikaten, wenn das aus ist.", "Shows the yellow “Duplicate” label on duplicate files. FileAtlas looks for duplicates even when this is off."))
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.theme.textSecondary)
             }
 
             Section(language.text("Tags", "Tags")) {

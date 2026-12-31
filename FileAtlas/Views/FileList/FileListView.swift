@@ -121,7 +121,7 @@ struct FileListView: View {
 
             TableColumn("Status") { entry in
                 Group {
-                    if entry.isDuplicate {
+                    if entry.isDuplicate && vm.showsDuplicateBadges {
                         DuplicateBadge()
                     } else {
                         Text("—")
@@ -206,18 +206,23 @@ struct FileListView: View {
     private var compactList: some View {
         @Bindable var vm = vm
 
-        return List(selection: $vm.selection) {
-            ForEach(vm.displayedEntries) { entry in
+        // Eine Tabelle ohne Überschriften braucht beim Scrollen etwa halb so viel Zeit je Zeile wie `List`.
+        return Table(vm.displayedEntries, selection: $vm.selection) {
+            TableColumn("Name") { entry in
                 compactRow(for: entry)
-                    .tag(entry.id)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
-                    .listRowBackground(Color.clear)
                     .contextMenu { rowContextMenu(for: entry) }
-                    .transition(rowTransition)
             }
         }
-        .listStyle(.plain)
+        .tableColumnHeaders(.hidden)
         .scrollContentBackground(.hidden)
+        .alternatingRowBackgrounds(.disabled)
+        .background(GlassTableRowBackgroundConfiguration(
+            isEnabled: false,
+            isPlainList: true,
+            contentHeight: vm.isSearchAllFoldersActive
+                ? nil
+                : vm.rowDensity.rowHeight - GlassTableRowBackgroundProbe.verticalCellPadding
+        ))
         .animation(listAnimation, value: vm.displayedEntriesRevision)
     }
 
@@ -254,7 +259,10 @@ struct FileListView: View {
                 .frame(width: 76, alignment: .trailing)
         }
         .frame(minHeight: vm.rowDensity.rowHeight)
+        .padding(.horizontal, 10)
         .contentShape(Rectangle())
+        // Gleicht den Abstand aus, den Tabellenzellen oben und unten hinzufügen.
+        .padding(.vertical, -GlassTableRowBackgroundProbe.verticalCellPadding / 2)
     }
 
     @ViewBuilder
@@ -563,12 +571,6 @@ struct FileListView: View {
 
     private var motionEnabled: Bool {
         !motion.reduceMotion && !systemReduceMotion
-    }
-
-    private var rowTransition: AnyTransition {
-        motionEnabled
-            ? .opacity.combined(with: .move(edge: .bottom))
-            : .identity
     }
 }
 

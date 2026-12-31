@@ -70,6 +70,7 @@ nonisolated struct ChannelTransfer: Sendable {
         static let autoScanOnLaunchMode = "FileAtlas.autoScanOnLaunchMode"
         static let rescansOnFolderChange = "FileAtlas.rescansOnFolderChange"
         static let compareDuplicates = "FileAtlas.compareDuplicatesAcrossLocations"
+        static let showsDuplicateBadges = "FileAtlas.showsDuplicateBadges"
         static let restoreActiveFilter = "FileAtlas.restoreActiveFilterOnLaunch"
         static let automaticUpdateChecks = "FileAtlas.automaticUpdateChecksEnabled"
         static let activePresetIDs = "FileAtlas.activePresetIDs"
@@ -123,6 +124,7 @@ nonisolated struct ChannelTransfer: Sendable {
                 autoScanOnLaunchMode: defaults.string(forKey: Key.autoScanOnLaunchMode),
                 rescansOnFolderChange: bool(Key.rescansOnFolderChange),
                 compareDuplicatesAcrossLocations: bool(Key.compareDuplicates),
+                showsDuplicateBadges: bool(Key.showsDuplicateBadges),
                 restoreActiveFilterOnLaunch: bool(Key.restoreActiveFilter),
                 automaticUpdateChecksEnabled: bool(Key.automaticUpdateChecks),
                 activePresetIDs: activePresets?.compactMap(UUID.init(uuidString:)),

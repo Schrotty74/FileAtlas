@@ -13,6 +13,8 @@ import SwiftUI
 @MainActor
 struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
     let isEnabled: Bool
+    /// Rows of the compact list: full width, without alternating backgrounds.
+    var isPlainList = false
     /// Height of the cell content if it is the same in every row, otherwise `nil`.
     var contentHeight: CGFloat?
 
@@ -21,7 +23,7 @@ struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: GlassTableRowBackgroundProbe, context: Context) {
-        nsView.configure(isEnabled: isEnabled, contentHeight: contentHeight)
+        nsView.configure(isEnabled: isEnabled, isPlainList: isPlainList, contentHeight: contentHeight)
     }
 }
 
@@ -29,9 +31,10 @@ struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
 final class GlassTableRowBackgroundProbe: NSView {
     private weak var tableView: NSTableView?
     private var isEnabled = false
+    private var isPlainList = false
     private var contentHeight: CGFloat?
     /// SwiftUI legt oben und unten je 4 Punkte um den Zelleninhalt.
-    private static let verticalCellPadding: CGFloat = 8
+    static let verticalCellPadding: CGFloat = 8
     private static let glassColors = [NSColor.clear, NSColor(red: 0.025, green: 0.06, blue: 0.11, alpha: 0.46)]
 
     private var drawObserver: CFRunLoopObserver?
@@ -55,20 +58,19 @@ final class GlassTableRowBackgroundProbe: NSView {
         drawObserver = observer
     }
 
-    func configure(isEnabled: Bool, contentHeight: CGFloat?) {
+    func configure(isEnabled: Bool, isPlainList: Bool, contentHeight: CGFloat?) {
         self.isEnabled = isEnabled
+        self.isPlainList = isPlainList
         self.contentHeight = contentHeight
         DispatchQueue.main.async { [weak self] in
-            self?.connectAndApply()
+            self?.applyRowStyle()
         }
     }
 
-    private func connectAndApply() {
-        if tableView == nil { tableView = findTableView() }
-        applyRowStyle()
-    }
-
     private func applyRowStyle() {
+        guard let window else { return }
+        // Beim Wechsel der Liste steht die alte Tabelle noch kurz im Fenster und kann zuerst gefunden werden.
+        if tableView?.window !== window { tableView = findTableView() }
         // SwiftUI setzt die Höhe beim Aufbau der Tabelle nachträglich zurück.
         applyRowHeight()
         // Sonst entstehen neue Zeilen erst beim Zeichnen und wären ein Bild lang ohne Farbe.
@@ -91,6 +93,11 @@ final class GlassTableRowBackgroundProbe: NSView {
     private func applyRowBackgrounds() {
         guard let tableView else { return }
 
+        if isPlainList {
+            if tableView.style != .plain { tableView.style = .plain }
+            return
+        }
+
         // Läuft vor jedem Zeichnen: nur vorhandene Zeilen und nur echte Änderungen.
         if tableView.usesAlternatingRowBackgroundColors == isEnabled {
             tableView.usesAlternatingRowBackgroundColors = !isEnabled
@@ -108,9 +115,6 @@ final class GlassTableRowBackgroundProbe: NSView {
         var view: NSView? = superview
 
         while let current = view {
-            if let tableView = current as? NSTableView {
-                return tableView
-            }
             if let tableView = firstTableView(in: current) {
                 return tableView
             }
@@ -120,9 +124,15 @@ final class GlassTableRowBackgroundProbe: NSView {
         return nil
     }
 
+    /// Schließt andere Tabellen im Fenster aus, zum Beispiel die Seitenleiste.
+    private func isInFront(_ tableView: NSTableView) -> Bool {
+        guard let scrollView = tableView.enclosingScrollView else { return false }
+        return convert(scrollView.bounds, from: scrollView).contains(NSPoint(x: bounds.midX, y: bounds.midY))
+    }
+
     private func firstTableView(in view: NSView) -> NSTableView? {
         for subview in view.subviews {
-            if let tableView = subview as? NSTableView {
+            if let tableView = subview as? NSTableView, isInFront(tableView) {
                 return tableView
             }
             if let tableView = firstTableView(in: subview) {
