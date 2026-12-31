@@ -9,7 +9,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Indiziert mehrere ausgewählte Ordner rekursiv mit Live-Fortschritt.
 - Scannt auf Wunsch automatisch neu, wenn sich Dateien ändern. Der Schalter in den Scan-Einstellungen ist zunächst aus.
 - Behält den Zugriff auf ausgewählte Ordner über App-Neustarts hinweg mit Security-Scoped Bookmarks.
-- Bietet sortierbare und neu anordenbare Spalten für Name, Typ, Status, Tags, Größe und Geändert sowie kompakte, normale und große Zeilenhöhen.
+- Bietet neu anordenbare Spalten für Name, Typ, Status, Tags, Größe und Geändert, sortierbar nach Name, Typ, Größe und Geändert, sowie kompakte, normale und große Zeilenhöhen.
 - Bietet eine kompakte Listenansicht und eine Tabellenansicht, QuickLook mit der Leertaste sowie eine Inline-Vorschau im Detailbereich.
 - Durchsucht Namen, Endungen und Größen, einschließlich Abfragen wie `> 10 MB` und `< 500 KB`.
 - Speichert Filter mit Ein- und Ausschlusslisten und unterstützt ignorierte Ordner, Bundle-Erkennung, Endungs-Whitelists und Unterordneranzeige ohne die Oberfläche zu blockieren.
@@ -18,7 +18,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 
 ## Analyse und Vergleich
 
-- Erkennt Duplikate über Größengruppierung und SHA-256-Inhaltshashes. Vergleiche bleiben standardmäßig innerhalb jedes gespeicherten Orts; ein ortsübergreifender Vergleich ist optional. Bei weiteren Scans liest FileAtlas nur neue und geänderte Dateien. Die gelbe Markierung in der Liste lässt sich einschalten.
+- Erkennt Duplikate über Größengruppierung und SHA-256-Inhaltshashes. Vergleiche bleiben standardmäßig innerhalb jedes gespeicherten Orts; ein ortsübergreifender Vergleich ist optional. Auf Mac-formatierten Laufwerken (APFS und Mac OS Extended) liest FileAtlas bei weiteren Scans nur neue und geänderte Dateien; auf anderen, zum Beispiel exFAT, liest es sie jedes Mal neu. Die gelbe Markierung in der Liste lässt sich einschalten.
 - Behält pro Ort die zwei neuesten automatischen JSON-Snapshots, vergleicht den neuesten mit dem aktuellen Scan und fasst Änderungen nach einem weiteren Scan zusammen. Manuell gespeicherte Snapshots bleiben separat verfügbar.
 - Vergleicht zwei Ordner direkt.
 - Öffnet ein separates, größenveränderbares Fenster für die Speicheranalyse mit Dateityp-Karte, den größten indizierten Einträgen, Duplikatspeicher und Statushinweisen für nicht verfügbare Orte, fehlende Backup-Ziele und fällige Backups.

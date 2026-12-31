@@ -9,7 +9,7 @@ This page lists the stable features in detail. For installation and everyday use
 - Recursively indexes multiple selected folders with live scan progress.
 - Can rescan automatically when files change. This is off by default and can be turned on in the scan settings.
 - Keeps access to selected folders across app restarts with security-scoped bookmarks.
-- Supports sortable and reorderable Name, Type, Status, Tags, Size, and Modified columns, plus Compact, Normal, and Large row heights.
+- Supports reorderable Name, Type, Status, Tags, Size, and Modified columns, sortable by Name, Type, Size, and Modified, plus Compact, Normal, and Large row heights.
 - Offers a compact list view and a table view, QuickLook with the Space bar, and an inline detail preview.
 - Searches names, extensions, and sizes, including queries such as `> 10 MB` and `< 500 KB`.
 - Saves include/exclude filter sets, supports ignored folders, bundle recognition, extension whitelists, and subfolder expansion without blocking the interface.
@@ -18,7 +18,7 @@ This page lists the stable features in detail. For installation and everyday use
 
 ## Analysis and comparison
 
-- Detects duplicates through size grouping and SHA-256 content hashing. Comparisons stay within each saved location by default; cross-location comparison is optional. Later scans read only new and changed files. The yellow label in the list can be turned on.
+- Detects duplicates through size grouping and SHA-256 content hashing. Comparisons stay within each saved location by default; cross-location comparison is optional. On Mac-formatted volumes (APFS and Mac OS Extended), later scans read only new and changed files; on others, such as exFAT, files are read again every time. The yellow label in the list can be turned on.
 - Keeps the two newest automatic JSON snapshots per location, compares the latest one with the current scan, and summarizes what changed after a subsequent scan. Manually saved snapshots remain available separately.
 - Compares two folders directly.
 - Opens a separate, resizable Storage Analysis window with a file-type map, the largest indexed items, duplicate space, and health indicators for unavailable locations, missing backup destinations, and due backups.
