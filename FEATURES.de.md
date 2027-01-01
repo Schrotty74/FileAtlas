@@ -76,7 +76,7 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 
 - Verwendet ausschließlich Apple-Frameworks und keine Drittanbieter-Abhängigkeiten.
 - Speichert Scan-Daten und Einstellungen lokal auf dem Mac.
-- Die optionale Startpruefung kann fuer nur Final oder Beta und Final aktiviert werden; ein sichtbarer Hinweis oeffnet ein gefundenes Release erst nach einem Klick.
+- Die optionale Startprüfung kann für nur Final oder Beta und Final aktiviert werden; ein sichtbarer Hinweis öffnet ein gefundenes Release erst nach einem Klick.
 - Bei aktivem Filterset zeigen Ortszeilen die passenden Dateien aus der gesamten Indexanzahl und nennen den angewendeten Filter.
 - „Zuletzt zwischengespeicherte Ordner wiederherstellen“ zeigt beim Start sofort den zuletzt gespeicherten lokalen Index ohne automatischen erneuten Scan. Aktive Filtersets lassen sich nach einem Neustart auf Wunsch ebenfalls wiederherstellen.
 - Bietet Handbuch und KI-Hilfe jederzeit über das KI-Symbol (Sterne) oben links und das Menü „Hilfe“.

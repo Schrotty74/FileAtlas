@@ -12,26 +12,26 @@
 
 ## Überblick
 
-FileAtlas ist eine native macOS-App zum Indizieren und Vergleichen von Dateien, entwickelt ausschliesslich mit Apple-Frameworks. Die App hilft beim Scannen von Ordnern, Pruefen von Metadaten, Finden von Duplikaten, Vergleichen von Snapshots, Exportieren von Berichten und Verwalten von Backups ohne externe Abhaengigkeiten.
+FileAtlas ist eine native macOS-App zum Indizieren und Vergleichen von Dateien, entwickelt ausschließlich mit Apple-Frameworks. Die App hilft beim Scannen von Ordnern, Prüfen von Metadaten, Finden von Duplikaten, Vergleichen von Snapshots, Exportieren von Berichten und Verwalten von Backups ohne externe Abhängigkeiten.
 
-> **Sicherheit:** Es wurden keine privaten Daten, API-Keys oder Zertifikate veroeffentlicht. FileAtlas speichert Scan-Daten lokal. Wenn Update-Checks aktiviert sind, kontaktiert die App ausschliesslich GitHub Releases, um nach einer neueren Version zu suchen. Siehe [SECURITY.md](SECURITY.md) fuer den vollstaendigen Audit.
+> **Sicherheit:** Es wurden keine privaten Daten, API-Keys oder Zertifikate veröffentlicht. FileAtlas speichert Scan-Daten lokal. Wenn Update-Checks aktiviert sind, kontaktiert die App ausschließlich GitHub Releases, um nach einer neueren Version zu suchen. Siehe [SECURITY.de.md](SECURITY.de.md) für den vollständigen Audit.
 
 ## Hilfe in der App
 
-Solange FileAtlas noch keine gespeicherten Orte oder indizierten Eintraege hat, bietet die Startansicht eine Ordnerauswahl, das Handbuch und optionale Hilfe von ChatGPT, Google Gemini oder Claude. Beim Auswaehlen eines Dienstes kopiert FileAtlas eine allgemeine, datensparsame Frage mit dem oeffentlichen Handbuch-Link in die Zwischenablage und oeffnet danach den Dienst. Lokale Dateidaten oder andere Nutzerdaten werden niemals automatisch uebertragen.
+Solange FileAtlas noch keine gespeicherten Orte oder indizierten Einträge hat, bietet die Startansicht eine Ordnerauswahl, das Handbuch und optionale Hilfe von ChatGPT, Google Gemini oder Claude. Beim Auswählen eines Dienstes kopiert FileAtlas eine allgemeine, datensparsame Frage mit dem öffentlichen Handbuch-Link in die Zwischenablage und öffnet danach den Dienst. Lokale Dateidaten oder andere Nutzerdaten werden niemals automatisch übertragen.
 
-Das Handbuch und die drei KI-Dienste bleiben danach erreichbar: ueber das KI-Symbol (Sterne) oben links im Fenster oder das Menue **Hilfe**. Details stehen in [KI-Hilfe und Datenschutzhinweise](AI_HELP.md).
+Das Handbuch und die drei KI-Dienste bleiben danach erreichbar: über das KI-Symbol (Sterne) oben links im Fenster oder das Menü **Hilfe**. Details stehen in [KI-Hilfe und Datenschutzhinweise](AI_HELP.md).
 
 ## Funktionen
 
 - Private lokale Indizierung mehrerer Ordner mit dauerhaftem Zugriff, Live-Fortschritt, Suche, Filtern, Tags und QuickLook-Vorschau.
-- Duplikaterkennung, Ordnervergleich, Speicheranalyse und lokale Analyse aehnlicher Bilder.
+- Duplikaterkennung, Ordnervergleich, Speicheranalyse und lokale Analyse ähnlicher Bilder.
 - Snapshot-Vergleiche zeigen hinzugefügte, geänderte und entfernte Einträge zuverlässig an. Automatische Scans behalten pro gespeichertem Ordner die zwei neuesten Snapshots; manuell gespeicherte Snapshots bleiben getrennt verfügbar.
-- Sichere Organisation mit Stapel-Umbenennen, pruefbarer Aufraeumwarteschlange, Regeln, Smart Collections und Schnellzugriff auf zuletzt verwendete Orte.
-- Flexible Backups: Index, Vollbackup, inkrementelle oder gezielt ausgewaehlte ZIP-Backups mit optionaler AES-256-Verschluesselung, SHA-256-Pruefung, Archivinspektion, selektiver Wiederherstellung, Zeitplan und Aufbewahrung.
+- Sichere Organisation mit Stapel-Umbenennen, prüfbarer Aufräumwarteschlange, Regeln, Smart Collections und Schnellzugriff auf zuletzt verwendete Orte.
+- Flexible Backups: Index, Vollbackup, inkrementelle oder gezielt ausgewählte ZIP-Backups mit optionaler AES-256-Verschlüsselung, SHA-256-Prüfung, Archivinspektion, selektiver Wiederherstellung, Zeitplan und Aufbewahrung.
 - Export nach Excel, PDF und CSV.
-- Deutsche und englische Oberflaeche, Hell/Dunkel/System-Darstellung, sechs Themes, Reduce Motion und konfigurierbare Tooltips.
-- Handbuch und KI-Hilfe sind jederzeit erreichbar. Hilfe und optionale Update-Pruefungen sind datenschutzbewusst: Ein gefundenes Release wird erst nach einem Klick geöffnet. FileAtlas hat keine externen Abhaengigkeiten.
+- Deutsche und englische Oberfläche, Hell/Dunkel/System-Darstellung, sechs Themes, Reduce Motion und konfigurierbare Tooltips.
+- Handbuch und KI-Hilfe sind jederzeit erreichbar. Hilfe und optionale Update-Prüfungen sind datenschutzbewusst: Ein gefundenes Release wird erst nach einem Klick geöffnet. FileAtlas hat keine externen Abhängigkeiten.
 - Der zuletzt gespeicherte Index kann beim Start sofort wiederhergestellt werden; aktive Filtersets bleiben auf Wunsch auch nach einem Neustart aktiv.
 - Mehrere Filtersets können gleichzeitig aktiv sein. Gelten sie für denselben Ordner, ergänzen sie sich.
 - Alle Einstellungen oder nur Filtersets lassen sich in einer Datei sichern und wieder importieren.
@@ -43,13 +43,13 @@ Siehe die vollständige, gruppierte [Funktionsübersicht](FEATURES.de.md).
 ## Voraussetzungen
 
 - macOS 26.5+
-- Xcode mit Swift-6-Unterstuetzung
-- Keine externen Abhaengigkeiten
+- Xcode mit Swift-6-Unterstützung
+- Keine externen Abhängigkeiten
 
 ## Installation
 
 1. Repository klonen.
-2. `FileAtlas.xcodeproj` in Xcode oeffnen.
+2. `FileAtlas.xcodeproj` in Xcode öffnen.
 3. App bauen und starten.
 
 Alternativ das aktuelle DMG oder ZIP von der [Releases](../../releases)-Seite herunterladen.
@@ -58,15 +58,15 @@ Alternativ das aktuelle DMG oder ZIP von der [Releases](../../releases)-Seite he
 
 FileAtlas ist nicht mit einem Apple-Entwicklerzertifikat signiert. Beim ersten Start kann macOS die App blockieren.
 
-**So oeffnest du die App:**
+**So öffnest du die App:**
 
-1. `FileAtlas.app` einmal normal oeffnen — macOS blockiert den Start.
-2. **Systemeinstellungen → Datenschutz & Sicherheit** oeffnen.
-3. Zum Bereich **Sicherheit** scrollen und bei FileAtlas **Dennoch oeffnen** waehlen.
-4. Die Warnung mit **Oeffnen** bestaetigen und bei Bedarf authentifizieren.
+1. `FileAtlas.app` einmal normal öffnen — macOS blockiert den Start.
+2. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen.
+3. Zum Bereich **Sicherheit** scrollen und bei FileAtlas **Dennoch öffnen** wählen.
+4. Die Warnung mit **Öffnen** bestätigen und bei Bedarf authentifizieren.
 
-Die Option **Dennoch oeffnen** erscheint nur fuer begrenzte Zeit nach dem blockierten Startversuch. Verwende sie nur fuer eine FileAtlas-Version aus dem offiziellen GitHub-Release. Dadurch wird nur fuer diese konkrete App eine Ausnahme angelegt; Gatekeeper wird nicht systemweit deaktiviert.
+Die Option **Dennoch öffnen** erscheint nur für begrenzte Zeit nach dem blockierten Startversuch. Verwende sie nur für eine FileAtlas-Version aus dem offiziellen GitHub-Release. Dadurch wird nur für diese konkrete App eine Ausnahme angelegt; Gatekeeper wird nicht systemweit deaktiviert.
 
 ## Lizenz
 
-FileAtlas ist unter der GNU General Public License v3.0 lizenziert. Der vollstaendige Lizenztext steht in [LICENSE](LICENSE).
+FileAtlas ist unter der GNU General Public License v3.0 lizenziert. Der vollständige Lizenztext steht in [LICENSE](LICENSE).
