@@ -120,7 +120,7 @@ struct FileAtlasCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button(menuText("Ordner hinzufügen…", "Add Folder…")) { vm.addFolders() }
                 .keyboardShortcut("o", modifiers: .command)
-            Button(menuText("Erneut scannen", "Rescan")) { vm.startScan() }
+            Button(menuText("Erneut scannen", "Rescan")) { vm.rescanSelectedRoot() }
                 .keyboardShortcut("r", modifiers: .command)
                 .disabled(vm.scanRoots.isEmpty)
             Button(menuText("Scan abbrechen", "Cancel Scan")) { vm.cancelScan() }

@@ -219,13 +219,6 @@ struct LocationTreeRow: View {
         kind == .quickAccess && isSavedRoot ? "clock.fill" : "folder.fill"
     }
 
-    private var disclosureIcon: String {
-        if let children, children.isEmpty {
-            return "chevron.right"
-        }
-        return isExpanded ? "chevron.down" : "chevron.right"
-    }
-
     @ViewBuilder
     private var disclosureControl: some View {
         if isLoadingChildren {
@@ -233,7 +226,7 @@ struct LocationTreeRow: View {
                 .controlSize(.mini)
                 .frame(width: 18, height: 22)
         } else {
-            Image(systemName: disclosureIcon)
+            Image(systemName: "chevron.right")
                 .font(.caption2)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 .animation(motionEnabled ? FileAtlasMotion.quick : nil, value: isExpanded)

@@ -24,7 +24,7 @@ struct LargeScanTests {
         while vm.isScanning, start.duration(to: .now) < .seconds(300) {
             try await Task.sleep(for: .milliseconds(10))
             // Unten stehen immer alle Treffer, auch wenn die Liste noch gekürzt ist.
-            #expect(vm.matchCount == vm.entries.count)
+            #expect(vm.matchCount == vm.fileCount)
             guard vm.displayedEntriesRevision != revision else { continue }
             revision = vm.displayedEntriesRevision
             // Am Ende erscheint einmal die vollständige, sortierte Liste.

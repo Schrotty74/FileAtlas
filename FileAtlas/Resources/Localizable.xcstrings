@@ -808,12 +808,12 @@
         }
       }
     },
-    "Choose one or more folders to index. FileAtlas never modifies your files." : {
+    "Choose one or more folders to index. Scanning doesn't change your files." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle einen oder mehrere Ordner zum Indexieren. FileAtlas verändert deine Dateien niemals."
+            "value" : "Wähle einen oder mehrere Ordner zum Indexieren. Beim Scannen bleiben deine Dateien unverändert."
           }
         }
       }

@@ -225,7 +225,7 @@ private struct StorageTypeMeter: View {
                     .overlay(alignment: .leading) {
                         Capsule()
                             .fill(AppTheme.theme.accentColor)
-                            .frame(width: isActive ? proxy.size.width * fraction : 0)
+                            .frame(width: proxy.size.width * fraction)
                     }
             }
             .frame(height: 5)

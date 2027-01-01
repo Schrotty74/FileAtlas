@@ -29,6 +29,28 @@ struct IndexViewModelTests {
     }
 
     @Test
+    func foldersAreNotCountedAsFiles() async throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appendingPathComponent("RAW", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(count: 1).write(to: folder.appendingPathComponent("b.dng"))
+        // Apps sind für macOS Ordner, in der Liste aber ein einzelner Eintrag.
+        try FileManager.default.createDirectory(
+            at: root.appendingPathComponent("Sample.app"), withIntermediateDirectories: true)
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+
+        try await scan(root, with: vm)
+        #expect(vm.entries.count == 3)
+        #expect(vm.fileCount == 2)
+        #expect(vm.matchCount == 2)
+        #expect(vm.scanProgressCount == 2)
+        #expect(vm.locationStats(for: root)?.totalCount == 2)
+        #expect(vm.locationStats(for: folder)?.totalCount == 1)
+    }
+
+    @Test
     func removedLocationIsNoLongerMonitored() async throws {
         let kept = try temporaryDirectory()
         let removed = try temporaryDirectory()

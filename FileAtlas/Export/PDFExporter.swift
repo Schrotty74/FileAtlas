@@ -29,7 +29,7 @@ nonisolated struct PDFExporter {
              e.isDirectory ? appText("Ordner") : e.fileExtension.uppercased()]
         }
         let subtitle = String(format: appText("Ordner: %@"), roots.map { $0.lastPathComponent }.joined(separator: ", "))
-        return render(columns: columns, rows: rows, subtitle: subtitle, count: entries.count)
+        return render(columns: columns, rows: rows, subtitle: subtitle, count: entries.count { !$0.isDirectory })
     }
 
     static func makeDiffData(for diff: SnapshotDiff) -> Data {
@@ -45,7 +45,7 @@ nonisolated struct PDFExporter {
             return [CSVExporter.statusLabel(change.status), e.name, e.pathKey,
                     e.formattedSize, dateString(e.modified)]
         }
-        return render(columns: columns, rows: rows, subtitle: appText("Snapshot-Vergleich"), count: diff.all.count)
+        return render(columns: columns, rows: rows, subtitle: appText("Snapshot-Vergleich"), count: diff.all.count { !$0.entry.isDirectory })
     }
 
     // MARK: - Rendering

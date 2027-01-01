@@ -41,7 +41,7 @@ nonisolated struct BackupEngine {
         let url = unusedURL(
             in: destinationDir, name: "FileAtlas_Backup_\(location.lastPathComponent)_\(timestamp)_index", fileExtension: "json")
         try data.write(to: url, options: .atomic)
-        return IndexBackupResult(url: url, itemCount: entries.count)
+        return IndexBackupResult(url: url, itemCount: entries.count { !$0.isDirectory })
     }
 
     /// Vollständige Metadaten-Liste einer Datei oder eines Ordners.

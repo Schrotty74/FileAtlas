@@ -51,6 +51,7 @@ final class IndexViewModel {
     private(set) var displayedListID = 0
     /// Während eines Scans gefundene Treffer, die erst am Ende als Zeilen erscheinen.
     private(set) var withheldScanCount = 0
+    private(set) var withheldFileCount = 0
     private(set) var withheldScanSize: Int64 = 0
     var displaysLargeList: Bool { displayedEntries.count > Self.largeListThreshold }
     /// Mittelgroße Listen behalten beim Sortieren ihre Tabelle, das spart etwa die halbe Zeit je Klick.
@@ -483,6 +484,7 @@ final class IndexViewModel {
         }
         if withheldScanCount > 0 {
             withheldScanCount = 0
+            withheldFileCount = 0
             withheldScanSize = 0
         }
         displayedEntries = newEntries
@@ -512,6 +514,7 @@ final class IndexViewModel {
         let withheld = newEntries.dropFirst(shown.count)
         if !withheld.isEmpty {
             withheldScanCount += withheld.count
+            withheldFileCount += withheld.count { !$0.isDirectory }
             withheldScanSize += withheld.reduce(0) { $0 + $1.size }
         }
     }
@@ -701,7 +704,9 @@ final class IndexViewModel {
 
     // MARK: - Statistik
 
-    var matchCount: Int { displayedEntries.count + withheldScanCount }
+    /// Dateien im Index. Ordner stehen als eigene Zeilen in der Liste, zählen hier aber nicht mit.
+    var fileCount: Int { entries.count { !$0.isDirectory } }
+    var matchCount: Int { displayedEntries.count { !$0.isDirectory } + withheldFileCount }
     var totalSize: Int64 { displayedEntries.reduce(withheldScanSize) { $0 + $1.size } }
     var duplicateCount: Int { entries.filter { $0.isDuplicate }.count }
     var displayedDuplicateCount: Int { displayedEntries.filter { $0.isDuplicate }.count }
@@ -793,8 +798,8 @@ final class IndexViewModel {
         let visible = isFiltered ? indexed.filter { currentFilter.allows($0) } : indexed
 
         let values = LocationStats(
-            visibleCount: visible.count,
-            totalCount: indexed.count,
+            visibleCount: visible.count { !$0.isDirectory },
+            totalCount: indexed.count { !$0.isDirectory },
             totalSize: indexed.reduce(0) { $0 + $1.size },
             isFiltered: isFiltered
         )
@@ -1239,11 +1244,10 @@ final class IndexViewModel {
                     buffer.append(entry)
                     pendingEntries.append(entry)
                     latestPath = entry.path.path(percentEncoded: false)
-                    latestCount = buffer.count
+                    if !entry.isDirectory { latestCount += 1 }
                     await publishIfNeeded()
-                case .progress(let path, let count):
+                case .progress(let path, _):
                     latestPath = path
-                    latestCount = count
                     await publishIfNeeded()
                 case .failed(let path, let reason):
                     pendingFailures.append(ScanFailure(
@@ -1253,8 +1257,7 @@ final class IndexViewModel {
                     ))
                     failedPaths.insert(Self.normalizedPath(for: URL(fileURLWithPath: path)))
                     await publishIfNeeded()
-                case .finished(let total):
-                    latestCount = total
+                case .finished:
                     await publishIfNeeded(force: true)
                 }
             }
@@ -1285,7 +1288,7 @@ final class IndexViewModel {
                 let unreachableEntries = unreachableRoots.flatMap {
                     self.indexedEntriesByRootPath[Self.normalizedPath(for: $0)] ?? []
                 }
-                self.scanProgressCount = marked.count
+                self.scanProgressCount = latestCount
                 if !pendingFailures.isEmpty {
                     self.scanErrors.append(contentsOf: pendingFailures)
                 }

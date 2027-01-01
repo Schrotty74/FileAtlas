@@ -468,7 +468,7 @@ struct FileListView: View {
                 Text("Add a folder to get started")
                     .font(.title3.weight(.medium))
                     .foregroundStyle(AppTheme.theme.textPrimary)
-                Text("Choose one or more folders to index. FileAtlas never modifies your files.")
+                Text("Choose one or more folders to index. Scanning doesn't change your files.")
                     .font(.callout)
                     .foregroundStyle(AppTheme.theme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -556,9 +556,9 @@ struct FileListView: View {
         let visibleCount = vm.matchCount.formatted()
         if vm.hasActiveDisplayFilter {
             return String(
-                format: appText(vm.entries.count == 1 ? "%@ of %@ file" : "%@ of %@ files", language: language.effectiveLanguage),
+                format: appText(vm.fileCount == 1 ? "%@ of %@ file" : "%@ of %@ files", language: language.effectiveLanguage),
                 visibleCount,
-                vm.entries.count.formatted()
+                vm.fileCount.formatted()
             )
         }
         return String(

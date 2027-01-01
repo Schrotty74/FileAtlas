@@ -62,7 +62,7 @@ nonisolated struct Snapshot: Identifiable, Codable, Sendable {
         return df.string(from: date)
     }
 
-    var fileCount: Int { entries.count }
+    var fileCount: Int { entries.count { !$0.isDirectory } }
 }
 
 /// Eine einzelne Änderung im Snapshot-Vergleich.
