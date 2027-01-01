@@ -21,6 +21,52 @@ extension IndexViewModel {
         cleanupQueue.removeAll()
     }
 
+    /// Nimmt Dateien heraus, die außerhalb von FileAtlas gelöscht oder verschoben wurden.
+    func removeMissingFilesFromCleanupQueue() async {
+        guard !cleanupQueue.isEmpty else { return }
+        // Gespeicherte Pfade vergleichen: Gelöschte lassen sich auf der Festplatte nicht mehr auflösen.
+        let roots = (scanRoots + recentScanRoots).map { root in
+            (path: root.path(percentEncoded: false),
+             plain: root.pathComponents.joined(separator: "/"),
+             resolved: Self.normalizedPath(for: root))
+        }
+        let candidates = cleanupQueue.map { entry in
+            let plain = entry.path.pathComponents.joined(separator: "/")
+            let root = roots.first {
+                Self.normalizedPath(plain, isInsideNormalizedPath: $0.plain)
+                    || Self.normalizedPath(entry.resolvedPath ?? entry.pathKey, isInsideNormalizedPath: $0.resolved)
+            }
+            return (path: entry.pathKey, root: root?.path)
+        }
+        let scopedRoots = scanRoots.filter { $0.startAccessingSecurityScopedResource() }
+        let missing = await Self.missingPaths(in: candidates)
+        scopedRoots.forEach { $0.stopAccessingSecurityScopedResource() }
+
+        guard !missing.isEmpty else { return }
+        cleanupQueue.removeAll { missing.contains($0.pathKey) }
+    }
+
+    /// Nur sicher gelöschte Dateien. Ist der Ort oder sein Laufwerk nicht erreichbar
+    /// oder der Zugriff verweigert, gilt die Datei nicht als gelöscht.
+    @concurrent
+    private nonisolated static func missingPaths(in candidates: [(path: String, root: String?)]) async -> Set<String> {
+        func isMissing(_ path: String) -> Bool {
+            var info = stat()
+            return lstat(path, &info) != 0 && (errno == ENOENT || errno == ENOTDIR)
+        }
+        func exists(_ path: String) -> Bool {
+            var info = stat()
+            return lstat(path, &info) == 0
+        }
+        return Set(candidates.filter { candidate in
+            guard isMissing(candidate.path) else { return false }
+            let folder = candidate.root ?? (candidate.path as NSString).deletingLastPathComponent
+            guard exists(folder) else { return false }
+            let parts = candidate.path.split(separator: "/")
+            return parts.first != "Volumes" || parts.count < 2 || exists("/Volumes/\(parts[1])")
+        }.map(\.path))
+    }
+
     func isInCleanupQueue(_ entry: FileEntry) -> Bool {
         cleanupQueue.contains { $0.pathKey == entry.pathKey }
     }

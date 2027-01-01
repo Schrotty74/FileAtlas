@@ -78,6 +78,10 @@ struct CleanupQueueView: View {
             .padding()
         }
         .frame(width: 640, height: 520)
+        .task { await vm.removeMissingFilesFromCleanupQueue() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await vm.removeMissingFilesFromCleanupQueue() }
+        }
         .confirmationDialog(
             "Move \(vm.cleanupQueue.count) items to Trash?",
             isPresented: $showsTrashConfirmation,

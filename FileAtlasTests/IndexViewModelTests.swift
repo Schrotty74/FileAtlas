@@ -456,6 +456,49 @@ struct IndexViewModelTests {
         #expect(vm.alertRuleMatchCount == 1)
     }
 
+    @Test(arguments: [true, false])
+    func cleanupQueueDropsFilesDeletedOutsideTheApp(isSavedLocation: Bool) async throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appendingPathComponent("Ordner", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for path in ["bleibt.bin", "weg.bin", "Ordner/auch weg.bin"] {
+            try Data(count: 1).write(to: root.appendingPathComponent(path))
+        }
+        let vm = IndexViewModel()
+        // Ohne gespeicherten Ort steht der Ordner nur im Schnellzugriff.
+        if isSavedLocation { vm.scanRoots = [root] } else { vm.addRecentScanRoot(root) }
+        defer { vm.removeRecentScanRoot(root) }
+        try await scan(root, with: vm)
+        for entry in vm.entries where !entry.isDirectory { vm.addToCleanupQueue(entry) }
+        try #require(vm.cleanupQueue.count == 3)
+
+        try FileManager.default.removeItem(at: root.appendingPathComponent("weg.bin"))
+        try FileManager.default.removeItem(at: folder)
+        await vm.removeMissingFilesFromCleanupQueue()
+        #expect(vm.cleanupQueue.map(\.name) == ["bleibt.bin"])
+    }
+
+    @Test
+    func cleanupQueueKeepsFilesOfAnUnreachableLocation() async throws {
+        let root = try temporaryDirectory()
+        let moved = root.deletingLastPathComponent().appendingPathComponent(root.lastPathComponent + "-weg")
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: moved)
+        }
+        try Data(count: 1).write(to: root.appendingPathComponent("a.bin"))
+        let vm = IndexViewModel()
+        vm.scanRoots = [root]
+        try await scan(root, with: vm)
+        for entry in vm.entries { vm.addToCleanupQueue(entry) }
+
+        // Wie ein abgezogenes Laufwerk: Der ganze Ort fehlt.
+        try FileManager.default.moveItem(at: root, to: moved)
+        await vm.removeMissingFilesFromCleanupQueue()
+        #expect(vm.cleanupQueue.map(\.name) == ["a.bin"])
+    }
+
     @Test
     func addedLocationIsWatchedWithoutAScan() throws {
         let root = try temporaryDirectory()
