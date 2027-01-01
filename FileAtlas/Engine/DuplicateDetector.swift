@@ -175,12 +175,22 @@ nonisolated struct DuplicateDetector {
             return HashDigest(index: candidate.index, size: candidate.size, value: value, fingerprint: before)
         }
 
-        guard let value = sha256(of: candidate.url) else { return nil }
+        // Lesen würde macOS zwingen, die Datei aus iCloud zu laden.
+        guard !isOnlyInCloud(path: path), let value = sha256(of: candidate.url) else { return nil }
         // Nur merken, wenn sich die Datei während des Lesens nicht geändert hat.
         let after = FileFingerprint(path: path)
         let isStable = before?.isSettled == true && before?.value == after?.value
         return HashDigest(
             index: candidate.index, size: candidate.size, value: value, fingerprint: isStable ? before : nil)
+    }
+
+    static func isOnlyInCloud(path: String) -> Bool {
+        var info = stat()
+        return stat(path, &info) == 0 && isOnlyInCloud(flags: info.st_flags)
+    }
+
+    static func isOnlyInCloud(flags: UInt32) -> Bool {
+        flags & UInt32(SF_DATALESS) != 0
     }
 
     /// Streamt die Datei in 1-MB-Blöcken durch SHA-256 (speicherschonend).

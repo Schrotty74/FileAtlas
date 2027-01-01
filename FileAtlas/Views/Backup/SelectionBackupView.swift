@@ -74,7 +74,7 @@ struct SelectionBackupView: View {
             }
             .formStyle(.grouped)
         }
-        .frame(width: 500, height: 480)
+        .resizableSheetFrame(width: 500, height: 640)
     }
 
     private func chooseDestination() {

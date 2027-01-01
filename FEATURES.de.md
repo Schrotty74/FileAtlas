@@ -47,6 +47,8 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Zeigt App-Bundle-Metadaten wie Name, Version, Entwickler und Bundle-Kennung im Detailbereich.
 - Bietet unabhängige Darstellungsmodi Hell, Dunkel und System sowie die Themes Midnight Teal, Retro, Graphite Lime, Herbst, Winter und Glas.
 - Das Glas-Theme verwendet einen vollflächigen transparenten AppKit-Hintergrund; die Seitenleiste fügt keine separate Materialebene hinzu.
+- Ein Regler für die Transparenz des Glas-Themes (Einstellungen > Darstellung) reicht von durchsichtig bis deckend und zeigt den Wert in Prozent an. Er wirkt nicht, solange in macOS „Transparenz reduzieren“ eingeschaltet ist.
+- Knöpfe verwenden in allen Themes den Glas-Stil des Systems, ab macOS 27 mit dessen zusätzlichen Effekten.
 - Bietet optionale Tooltips, eine Reduce-Motion-Einstellung mit Beachtung der macOS-Bedienungshilfen und optionales Scannen beim App-Start.
 - Verwendet standardmäßig die Systemsprache und bietet Deutsch und Englisch. Die DACH-Sprachregel wählt Deutsch für `de_AT`, `de_DE` und `de_CH`.
 - Enthält ein Einstellungsfenster mit Seitenleistennavigation, Darstellungsoptionen, Cache-Leerung, Umschalter für generische Icons sowie einem Info-&-Kontakt-Bereich.
@@ -68,5 +70,6 @@ Diese Seite beschreibt die stabilen Funktionen ausführlich. Installation und t�
 - Die optionale Startpruefung kann fuer nur Final oder Beta und Final aktiviert werden; ein sichtbarer Hinweis oeffnet ein gefundenes Release erst nach einem Klick.
 - Bei aktivem Filterset zeigen Ortszeilen die passenden Dateien aus der gesamten Indexanzahl und nennen den angewendeten Filter.
 - „Zuletzt zwischengespeicherte Ordner wiederherstellen“ zeigt beim Start sofort den zuletzt gespeicherten lokalen Index ohne automatischen erneuten Scan. Aktive Filtersets lassen sich nach einem Neustart auf Wunsch ebenfalls wiederherstellen.
-- Zeigt Erststart-Hilfe nur ohne gespeicherte Orte, zuletzt verwendete Orte und indizierte Einträge. Die KI-Hilfe kopiert eine feste, datensparsame Frage mit einem öffentlichen Handbuch-Link und öffnet den gewählten Dienst erst nach einem Klick; lokale Dateidaten werden nie automatisch übertragen.
+- Bietet Handbuch und KI-Hilfe jederzeit über das KI-Symbol (Sterne) oben links und das Menü „Hilfe“.
+- Zeigt die Startseite nur ohne gespeicherte Orte, zuletzt verwendete Orte und indizierte Einträge. Die KI-Hilfe kopiert eine feste, datensparsame Frage mit einem öffentlichen Handbuch-Link und öffnet den gewählten Dienst erst nach einem Klick; lokale Dateidaten werden nie automatisch übertragen.
 - Veröffentlicht und benötigt keine privaten Daten, API-Keys, Zertifikate, Konten, Analysedienste oder Cloud-Synchronisation.

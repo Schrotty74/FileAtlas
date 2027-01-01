@@ -25,10 +25,11 @@ struct MainToolbar: ToolbarContent {
                 Text("FileAtlas")
                     .font(.title3.weight(.semibold))
                     .fixedSize()
-                DiscordMark(size: 30)
+                    .padding(.trailing, 6)
+                HelpMenuButton(size: 30)
                 GitHubMark(size: 30)
             }
-            .padding(.leading, 8)
+            .padding(.horizontal, 8)
         }
 
         ToolbarItem(placement: .principal) {

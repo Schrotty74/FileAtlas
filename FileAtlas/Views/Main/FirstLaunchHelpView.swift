@@ -40,14 +40,14 @@ struct FirstLaunchHelpView: View {
                 } label: {
                     Label(content.addFolderTitle, systemImage: "folder.badge.plus")
                 }
-                .fileAtlasPrimaryActionStyle()
+                .buttonStyle(.glassProminent)
 
                 Button {
                     FirstLaunchHelpAction.openManual(for: language.effectiveLanguage)
                 } label: {
                     Label(content.manualButtonTitle, systemImage: "book")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
             }
 
             VStack(spacing: 10) {
@@ -59,7 +59,7 @@ struct FirstLaunchHelpView: View {
                         FirstLaunchAIServiceButton(service: service) {
                             FirstLaunchHelpAction.copyPromptAndOpen(
                                 service,
-                                language: language.effectiveLanguage
+                                prompt: content.prompt
                             )
                         }
                         .fileAtlasTooltip(text: Text(verbatim: content.serviceHelp(service)))
@@ -102,7 +102,7 @@ private struct FirstLaunchAIServiceButton: View {
                 Text(service.title)
             }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.glass)
         .scaleEffect(isMotionEnabled && isHovered ? 1.025 : 1)
         .offset(y: isMotionEnabled && isHovered ? -2 : 0)
         .shadow(
@@ -123,20 +123,10 @@ private struct AIServiceLogo: View {
     let service: FirstLaunchAIService
 
     var body: some View {
-        Image(nsImage: image)
+        Image(nsImage: service.logoImage(size: 18))
             .resizable()
             .scaledToFit()
             .frame(width: 18, height: 18)
             .accessibilityHidden(true)
-    }
-
-    private var image: NSImage {
-        guard let url = Bundle.main.url(
-            forResource: service.logoResource.name,
-            withExtension: service.logoResource.fileExtension
-        ) else {
-            return NSImage()
-        }
-        return NSImage(contentsOf: url) ?? NSImage()
     }
 }

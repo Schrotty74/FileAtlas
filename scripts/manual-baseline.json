@@ -2,476 +2,448 @@
   "documents" : {
     "FileAtlas-Handbuch.pdf" : [
       {
-        "digest" : "e821f5af4d77d54147c57000a4a620dbe754dd76b4bee69f7037d915eacc7ee5",
+        "digest" : "8f00e7c8c8bee5ef12bf936ef2a815e0f0be0e308f3eee0830f352f4fbe8b0d1",
         "fonts" : [
-          "Helvetica"
+          "Avenir Next"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "0c11a21624d8c5a2f706144018461baba224d8643f883e3f7a30709e54543979",
+        "digest" : "18bc5c3c7a19a5a375744223e3581b5ae18df6c0d173dece147c1ad13b9b69cc",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "d3d27b3acfa15845c8d7d08c17630b1e11e77b1c17e13f4ccba627d37769c8b7",
+        "digest" : "bfd0152cd534d7d411baa1f54ca6b5a0596182de508c407f794d2ab73c91394e",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "875b2af67bb68f2540c3e85d93671d0b067d4cefa7386e77b6de4d9fbb83f367",
+        "digest" : "313c94fa8d348f49fa43f3c68eae093004bc24383bb94f69da95f842b86b4aef",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "37b80feca6b024af290a9b789128a1c58b15fa1d9d09d05ee0b7753e956ee2a9",
+        "digest" : "4fd06c5520ca18225864b6fc7beecdfb3b081b51fa8b0a1852373f14c32d5f2d",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "33f194449f82e1dba9ae02cdee83b97c01436a18fe2197c450912f3970956936",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "43d9520ccda9b4c262c48073a69c3c8bf62657764619c75a5853283473cb2c63",
+        "digest" : "595cfef6b688e911f27c68bbcd8dde1ef8fb2edcedca5059015788b2881c9433",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "8d35fdbc945d53b901e1990a895533f364b039c1a96e35f4f2365953c67d2be4",
+        "digest" : "f863f218eb21d8ec8b9bf37e2a368a35432de631e79333b3f1fa539f1e26128d",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "dd60bae96579c661487bb6df22208cf74fc990e60f4b6eace83992b7e00622ac",
+        "digest" : "64675dd2ee1a39103c7bdd472fd62c4b7b9ecdd7d650f5766243056d0b06ee51",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "583842f53de5d7b9d5bd250c3260bb88c0ca2b47c01dc9134a15890b8380219d",
+        "digest" : "f584cc6653526559d4e8e1054f751bb0b85e212d835eefab0638a7a86ea44eda",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "7c38ff31a7e063f621bf8f4798d17e0c22e65c7752778f5bee66c2a6ce4c3e59",
+        "digest" : "deee240bf579b92e19e77ee1a048e375ed15e77772b7595c71095b1e47b933a5",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "d013aaf174ad2ef607413e4dd32a6ab494c96a591c9b8c14b3facfdee54668ac",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "939d940fa8db580989a68d86cb01b6509da851db3141cb0dfa0b090c2dc845e0",
+        "digest" : "b7b6b3b103313bab2ae77d27496e1623ea019d4a3ed9ceddcf938f471596bb60",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "388ab98de14a6aba106f258d217809dffb5098588074e78fd309a733373dfa97",
+        "digest" : "983a9a9b9a1516d07268e7f85accf63ade5b7039ca4081d351803d9969ca7304",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "1b11ed9ed291fc4c53a30e1ea41f81e4882023ecf0ccd1fa4fa66474f4b1e404",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "36fdab27599fe8682000be99ce8fea83a207d455a9bcca7033bd3967186cd187",
+        "digest" : "1a867b8a1ddf059b59e548b4186334d3e7d5a1fc903b20002dcb9e3d27379ec5",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "cfd0717139289b6d9603ae969a5a27c57f6e8fdaf12bbc9d35ccbf70aa40e828",
+        "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "861a73e73b43606f35e00d59c01cf4223ee95a3c3ffdf1679c12a08a05b46037",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "082cfc2c46a0bbe24ec783fd0861bd4e7d953a5a050ced6966b0710f92a470ab",
+        "digest" : "e70c2d4edb4022b5b93051186cc6ccdeabd2f002f9ec09547d1facb5dd3ef36e",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "15306fe3ce37a466ca45e194a94b4880333861e5a2ebacb9a7dd40b49ef4916e",
+        "digest" : "b3344729ca5420e746460029d2b18e7e416f6fc368f58a2727be97a33d3a9af3",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "c676eb7efca5f4ce3328ad5ae6b4c74a6bfae8d32c03e20280c9b4014e77a624",
+        "digest" : "35e6243b092cc32bd35ff6c8371d8f24290899d017333d71d09bf1989a15bb5a",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "7a88e75c235a0a0d4b081024757b07599a9b79a5a1609ad230f7489f65e97cec",
+        "digest" : "e705159950b712d3c40280038f029c6271c9c92fa40d0b14bed667f49b47747c",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "1c70ead9a873fe517b32cb31a9e6e63c40b76f3282e9891c68056ebc74b5ac5f",
+        "digest" : "e33c8f1e0ab0ef844e39dae1d9303e99bdcdf7bdf821603cc4edc8244b8fb982",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "375e566b13846cdf5cbdf7d029f3a21607f85f37656cb19cf23ad7f7a0772241",
+        "digest" : "1db5bd63a2a06a88589efcc5f55758f6810ce1151f9b87b7e30fc552c31bede9",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "ee69cb5f774f83864918551cbd7db48aaf710cb0dc0a3f013079072b26804042",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "ee336b43c1d2f9f6c104c96c8c2b6c61d282fa8a3940c2ac7351850886d2aeb7",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "e02309d657cde9cb837ca4ce26dd9937d13692c305d25c9d4bd5424d01bb9609",
-        "fonts" : [
-
-        ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "c2ec2dd17338a40ac114c115bb9aecd681a1f19cf3956bb3b18f1b311fdc5abf",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "e807cfbdd2ff79943d33a3cbd7d1c745dc8e396ed833d7a9d5363ae908e1a81d",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "3271c1a5ce22b8ae37149047697e1bc0df15d0f8931d5fc191e3d6237e851b50",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "833d8856553c5efe27e90b40ca94828d2e7b7cdcdb5ace84c0742a96c1cb703b",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "c4da8464fcc6e6f8d30cfa2bf5d1519b72cf3d46820f4b13417416c23f9a7d7f",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "d0a5438f68da8182d2f9f9b59748d66bb853e5369c3d82b383ba0296048cac9c",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "6c7955ce7d39656b4ccdba35e33efccc43816b0ac0e59f6812ca23ef3c94092e",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "bc3cb8513e0ac8fb8f1b91ac164ee983626b408a57e9668f0258dc6f82acffcb",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
+        "height" : 841.91998,
+        "width" : 594.95996
       }
     ],
     "FileAtlas-Manual-EN.pdf" : [
       {
-        "digest" : "1d0a5afa6b2f4315a0177d446ac3b356227a3bb93b19ded257ba5ac50f50d11b",
+        "digest" : "de3087816ee4756ca4b840f8f90d7e9883e1f07feb082658ec4509aad7328296",
         "fonts" : [
-          "Helvetica"
+          "Avenir Next"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "89e8f9fd11c368c04f184025b4135e4dfa2424d71c06e47f458e906b49bdfa73",
+        "digest" : "283d241c23c3222f08909a5c301f3a7b5efb35d53b61bf03dab6bf69ce00204c",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "c227c526bacd4b9336f38b4e47abed49e0963beeb42217dbf28da7bffab51af8",
+        "digest" : "cdd635ab26ef862cf6c76baa5c8218eb6fbd64a7ea5fe41b7e9dcde34a919a80",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "f0a11f29720bca1c45c47f5c2b8580054c706d871f038e0138a108bb5db4846d",
+        "digest" : "0886ee153f22d2fab6a9a2af70ff6e3f2141706c97782712f8de7a27bb5956b2",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "dd5f2560aee723ed4528fc93ace93a2912bd77e28c2c8b5aa2aae8cc0aefad93",
+        "digest" : "d6b440c918303e60716c2661ce6244e6e70695a0e4f669060c7c5f45ccb89b43",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "f2d73582b63295a3c7f8c976702f831b3176843eba8229ba72486985df926a63",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "8f6798b31ebdd75318af794d80f099f3f53d8a67f365fa796acbcd270efff889",
+        "digest" : "acce954bf230631bb388fe10e2578701ca3c3561d1966c07227b98da2f826c7a",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "ad5f57a98cd87f2cb2249d63b5415060aaaf53852c2d92326080284b8f5b1cf7",
+        "digest" : "8c6235c1159c4a8c97ad6a63e5da1e814a97615c040976100698b8f15d2b867c",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "7606d0ad42ea438979b3886239600c0878f3dc9690fc211a371e020182a30424",
+        "digest" : "695fd5122d3ba1215c1aff4336df5d83f9165f91cf71eac44322172f266b0bb1",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "fa5e38dd8e683f1615b2887cb9c8d949c5875d3a1b08e41b4eebeefb0e61de7d",
+        "digest" : "0c4fe102188f63afcb8bb49ce002f84b767c123c6e8eeba899cdcb37c24567ec",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "cf7be9f4f5787157b6b253676c70db22b04aa11e9222b81126808dde9e27d674",
+        "digest" : "4e08d9ec9ae1f124b9c4ba86b41a10cceb7785636d859eb5813d9fa518c92e56",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "79faab378c8bf2e3d4c880ac08376e3bf5535c168624f02a6a8849f1a1db7038",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "2a70f3ef24af49c57bd752e599cd028f9476a52e6b0de74e79253e5d5d7be9a3",
+        "digest" : "96c5e920b288ff5898fd87d3eaf07fb08b782979f6e2cc424a70adfba78c547e",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "855fa7744790cd6c230ef04ed5152b4d57af5ad0d4d59e0e23945482bcd5cb5c",
+        "digest" : "eeb00d8ab52eedee41bcbdd4090e1d1f3a51ccc9085f618ccebc9a888eb5ba74",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "a9210967bbd2af7221ab436f854f49733a8c258aa866fcee9f5c22c15f7fc92f",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "474c72da66722267ab10f353a8f95eb151448a895780bc29b9871283e43468dd",
+        "digest" : "2c6886b0f50db72b88cf89b6516e8427be0ac3f5fb452302759fc44012421361",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "fb585b90f439bef6ca21bed46dce1c5fb3b3e7d75261c00c1366fb8fa45e62d8",
+        "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "52e305d9231642b5eb77b3b78dc9a0f52b7a439fdbc5a27275961ee201e9366e",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "f0acd0830472c954a901c74a56b9310ed69065c75c54cd3ff7ea172a3a5aad38",
+        "digest" : "0419675238b69f1b0d938f392aa995155338e44c94eb96b26d488912f97acb1d",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "e69b6ce8eaa1faf1d07da5ee3ab61956905f512dc07cd81a31d5892cf21774ed",
+        "digest" : "ceac599e3cc3b92eef3a965181e8ceef2614722d341e96f6654600734e40890b",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "3de10515f769e432241ad603b946e499d60db3013e1f96ce3837d3028cb18358",
+        "digest" : "c61abc5707a91df33d9064077316399289207d41b050d55e7fec8b033fd0e335",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "13e03b9a7836d3769550a1c8ca1db3f7128cfacffa5100b124e617d58ec9e291",
+        "digest" : "b27c740dbb8f2763493db6e23244e31b28eb38685ca499fea6976b856b9cf1ce",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "71012fd17fedde0b0a0856c5e0fae207f3989640597ab700e428b29778de2c2e",
+        "digest" : "b45304c86efe1f61dc7c37b03a88e7aaa680b00ebbe8c6573b74b74fc3abdc9b",
         "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
+        "height" : 841.91998,
+        "width" : 594.95996
       },
       {
-        "digest" : "958c40248e8f7d3a86375b49ac0fc06cab55a4474f407198fb7e909570fa2759",
+        "digest" : "b0a90d2c263ced187c1493b49a09e46fc2e5a38ea1d39f7c15ec2a09f96d0595",
         "fonts" : [
+          "Avenir Next"
+        ],
+        "height" : 841.91998,
+        "width" : 594.95996
+      },
+      {
+        "digest" : "4aa48d7afba0b6d0e12e7f95a5aae6d1be6e3ca76b271671379d382ec8aacb6a",
+        "fonts" : [
+          "Avenir Next",
           "Helvetica"
         ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "5381e8a05e385a539f4d6a107405020fb2ffab26e394434e88ee69b6c4bf8046",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "896b3f89afeb2aa3215fea0eb9a9b1680b18252808e292ef2b2fa32e16b0dae2",
-        "fonts" : [
-
-        ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "173329b206c7cdaaf3d229778f80cf3917285d5261b81bbd2e72bb501257c4a5",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "dfb000be679581faceedb7bc82383038ac32de73abc071bdc7da0a027259aec7",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.89,
-        "width" : 595.2760000000001
-      },
-      {
-        "digest" : "5ec5609403dc7ca4b222d331e817109f299c73feda7562399b210347c6f7cb8b",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "998711b7384c21575dbb0a38df85c9f4c36836c777197131aac5ec61ebccf54f",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "4b4c4ce026dc2ac2c277a233988b70e639ceafd3c32de6bc5fa5eddd937ea96d",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "c0db82cffe2cfb9de57f9908e114fddc5b02cc21e80bddfe783ff6c4f0353cb2",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "529c2e7a806d2eba2180ab56cc99cdc08ff1acc52706655543324fc8498191a7",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
-      },
-      {
-        "digest" : "2d575095fc18348b3901298ab179a48f109facf5c3fcd5c541dcae22e55dd270",
-        "fonts" : [
-          "Helvetica"
-        ],
-        "height" : 841.8898,
-        "width" : 595.2756
+        "height" : 841.91998,
+        "width" : 594.95996
       }
     ]
   },
   "schema" : 1,
   "sources" : {
-    "FileAtlas-Handbuch.pdf" : "00d63c1cc05e75c35878b446789836b72e028cc18a0401cb64c0a4cf0fc0aee3",
-    "FileAtlas-Manual-EN.pdf" : "2ce3fa4393d3dd93a3a11f3a173dadc63e1560560964c8db15088a6bfeab40e6"
+    "FileAtlas-Handbuch.pdf" : "bcc5bb1ca202cd4356b4a13090060e1a52f15fb90b14591ab57c0372b419ff84",
+    "FileAtlas-Manual-EN.pdf" : "87616a6e921761ae204600e5ae6373775eea310269a688b8dc83d7f430e3b523"
   }
 }

@@ -38,5 +38,7 @@ struct SearchField: View {
                 .controlSize(.small)
                 .fileAtlasTooltip("Search all folders")
         }
+        // Die Werkzeugleiste legt eine runde Fläche um das Feld; ohne Abstand stößt die Schrift an deren Rand.
+        .padding(.trailing, 10)
     }
 }

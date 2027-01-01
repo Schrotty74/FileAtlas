@@ -14,6 +14,7 @@ final class AppearanceManager {
 
     private static let key = "FileAtlas.appearanceMode"
     nonisolated static let colorThemeKey = "FileAtlas.colorTheme"
+    nonisolated static let glassOpacityKey = "FileAtlas.glassOpacity"
     private let defaults: UserDefaults
     private let appliesToApplication: Bool
 
@@ -30,6 +31,13 @@ final class AppearanceManager {
         }
     }
 
+    /// Deckkraft des Themas „Glas“: 0 = durchsichtig, 0,5 = Standard, 1 = deckend.
+    var glassOpacity: Double {
+        didSet {
+            defaults.set(glassOpacity, forKey: Self.glassOpacityKey)
+        }
+    }
+
     init(defaults: UserDefaults = .standard, appliesToApplication: Bool = true) {
         self.defaults = defaults
         self.appliesToApplication = appliesToApplication
@@ -37,6 +45,9 @@ final class AppearanceManager {
         self.mode = stored.flatMap(AppearanceMode.init(rawValue:)) ?? .system
         let storedTheme = defaults.string(forKey: Self.colorThemeKey)
         self.colorTheme = storedTheme.flatMap(ColorTheme.init(rawValue:)) ?? .midnightTeal
+        self.glassOpacity = defaults.object(forKey: Self.glassOpacityKey) == nil
+            ? GlassLevel.standardOpacity
+            : min(max(defaults.double(forKey: Self.glassOpacityKey), 0), 1)
         applyToApp()
     }
 

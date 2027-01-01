@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import FileAtlas
@@ -49,6 +50,27 @@ struct FirstLaunchHelpTests {
     }
 
     @Test
+    func glassOpacityPersistsAndStaysReadable() {
+        let suiteName = "FileAtlasTests.GlassOpacity.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let appearance = AppearanceManager(defaults: defaults, appliesToApplication: false)
+        #expect(appearance.glassOpacity == 0.5)
+        appearance.glassOpacity = 0
+        #expect(AppearanceManager(defaults: defaults, appliesToApplication: false).glassOpacity == 0)
+        defaults.set(7.0, forKey: AppearanceManager.glassOpacityKey)
+        #expect(AppearanceManager(defaults: defaults, appliesToApplication: false).glassOpacity == 1)
+
+        // Mitte: wie bisher. Links: nie ganz durchsichtig. Rechts: ganz deckend.
+        let standard = GlassLevel(opacity: 0.5, reduceTransparency: false)
+        #expect(standard.material == 1 && standard.cover == 0)
+        #expect(GlassLevel(opacity: 0, reduceTransparency: false).material == GlassLevel.minimumMaterial)
+        #expect(GlassLevel(opacity: 1, reduceTransparency: false).cover == 1)
+        #expect(GlassLevel(opacity: 0, reduceTransparency: true) == standard)
+    }
+
+    @Test
     func duplicateComparisonDefaultsToSeparateLocations() {
         let suiteName = "FileAtlasTests.DuplicateScope.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
@@ -71,6 +93,8 @@ struct FirstLaunchHelpTests {
         let prompts = [
             FirstLaunchHelpContent(language: .de).prompt,
             FirstLaunchHelpContent(language: .en).prompt,
+            FirstLaunchHelpContent(language: .de).questionPrompt,
+            FirstLaunchHelpContent(language: .en).questionPrompt,
         ]
 
         for prompt in prompts {
@@ -81,6 +105,15 @@ struct FirstLaunchHelpTests {
             #expect(!prompt.localizedCaseInsensitiveContains("token"))
             #expect(!prompt.localizedCaseInsensitiveContains("password"))
             #expect(!prompt.localizedCaseInsensitiveContains("health"))
+        }
+    }
+
+    @Test
+    func everyServiceHasALogoInMenuSize() {
+        for service in FirstLaunchAIService.allCases {
+            let logo = service.logoImage(size: 16)
+            #expect(logo.isValid)
+            #expect(logo.size == NSSize(width: 16, height: 16))
         }
     }
 

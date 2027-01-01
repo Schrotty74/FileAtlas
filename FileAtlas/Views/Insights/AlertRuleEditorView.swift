@@ -84,7 +84,7 @@ struct AlertRuleEditorView: View {
             }
             .formStyle(.grouped)
         }
-        .frame(width: 460, height: 500)
+        .resizableSheetFrame(width: 460, height: 790)
         .onAppear(perform: load)
     }
 

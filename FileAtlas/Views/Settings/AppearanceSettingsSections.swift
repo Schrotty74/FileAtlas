@@ -13,6 +13,12 @@ struct AppearanceSettingsSection: View {
     @Environment(LanguageManager.self) private var language
     @Environment(MotionPreferences.self) private var motion
     @Environment(TooltipPreferences.self) private var tooltips
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    /// 100 % ist die durchsichtigste Stellung, 0 % ganz deckend.
+    private var transparencyPercent: String {
+        (1 - appearance.glassOpacity).formatted(.percent.precision(.fractionLength(0)).locale(Locale(identifier: language.effectiveLanguage == .de ? "de_DE" : "en_US")))
+    }
 
     var body: some View {
         @Bindable var appearance = appearance
@@ -35,6 +41,35 @@ struct AppearanceSettingsSection: View {
                     Text(language.text("Herbst", "Autumn")).tag(ColorTheme.autumn)
                     Text("Winter").tag(ColorTheme.winter)
                     Text(language.text("Glas", "Glass")).tag(ColorTheme.glass)
+                }
+
+                if appearance.colorTheme == .glass {
+                    LabeledContent(language.text("Transparenz", "Transparency")) {
+                        HStack(spacing: 8) {
+                            Slider(value: $appearance.glassOpacity, in: 0...1) {
+                                Text(language.text("Transparenz", "Transparency"))
+                            } minimumValueLabel: {
+                                Text(language.text("Durchsichtig", "Clear")).font(.caption).foregroundStyle(AppTheme.theme.textSecondary)
+                            } maximumValueLabel: {
+                                Text(language.text("Deckend", "Opaque")).font(.caption).foregroundStyle(AppTheme.theme.textSecondary)
+                            }
+                            .labelsHidden()
+                            .tint(AppTheme.theme.accentColor)
+                            .accessibilityValue(transparencyPercent)
+                            Text(verbatim: transparencyPercent)
+                                .monospacedDigit()
+                                .foregroundStyle(AppTheme.theme.textPrimary)
+                                // Feste Breite, damit der Regler beim Ziehen nicht wandert.
+                                .frame(width: 46, alignment: .trailing)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .disabled(reduceTransparency)
+                    if reduceTransparency {
+                        Text(language.text("In macOS ist „Transparenz reduzieren“ eingeschaltet. Der Regler hat deshalb keine Wirkung.", "Reduce transparency is turned on in macOS, so this slider has no effect."))
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.theme.textSecondary)
+                    }
                 }
 
                 Picker(language.text("Zeilenhöhe", "Row height"), selection: $vm.rowDensity) {

@@ -2,28 +2,18 @@ import AppKit
 import SwiftUI
 
 struct GitHubMark: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     let size: CGFloat
 
     var body: some View {
         Button {
             NSWorkspace.shared.open(URL(string: "https://github.com/Schrotty74/FileAtlas")!)
         } label: {
-            ZStack {
-                RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
-                    .fill(colorScheme == .dark ? Color.white.opacity(0.96) : Color.black.opacity(0.88))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
-                            .strokeBorder(colorScheme == .dark ? Color.white.opacity(0.72) : Color.black.opacity(0.42), lineWidth: 1)
-                    }
-
-                Image(nsImage: image(named: colorScheme == .dark ? "github-invertocat-black" : "github-invertocat-white"))
-                    .resizable()
-                    .scaledToFit()
-                    .padding(size * 0.12)
-            }
-            .frame(width: size, height: size)
+            Image(nsImage: image(named: "github-invertocat-black"))
+                .resizable()
+                .renderingMode(.template)
+                .scaledToFit()
+                .padding(size * 0.12)
+                .toolbarLogoTile(size: size)
         }
         .buttonStyle(.plain)
         .fileAtlasTooltip("FileAtlas auf GitHub")
@@ -31,27 +21,35 @@ struct GitHubMark: View {
     }
 }
 
-struct DiscordMark: View {
+/// Gemeinsame Fläche der Logos in der Werkzeugleiste. Farben kommen aus dem
+/// gewählten Farbthema und folgen der hellen oder dunklen Darstellung.
+private struct ToolbarLogoTile: ViewModifier {
+    @Environment(AppearanceManager.self) private var appearance
     let size: CGFloat
+    @Environment(MotionPreferences.self) private var motion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @State private var isHovered = false
 
-    var body: some View {
-        Button {
-            NSWorkspace.shared.open(URL(string: "https://discord.gg/RbsvqRCPQ")!)
-        } label: {
-            ZStack {
-                RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
-                    .fill(Color(red: 0.35, green: 0.40, blue: 0.95))
-
-                Image(nsImage: image(named: "discord-mark-white"))
-                    .resizable()
-                    .scaledToFit()
-                    .padding(size * 0.14)
-            }
+    func body(content: Content) -> some View {
+        // Der Zugriff sorgt dafür, dass ein Themenwechsel die Logos neu zeichnet.
+        let _ = appearance.colorTheme
+        let shape = RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+        content
+            .foregroundStyle(AppTheme.toolbarLogo)
             .frame(width: size, height: size)
-        }
-        .buttonStyle(.plain)
-        .fileAtlasTooltip("FileAtlas-Community auf Discord")
-        .accessibilityLabel("FileAtlas-Community auf Discord")
+            .background(AppTheme.surfaceRaised, in: shape)
+            .overlay(shape.strokeBorder(isHovered ? AppTheme.toolbarLogo : AppTheme.stroke, lineWidth: 1))
+            .scaleEffect(isHovered && !motion.reduceMotion && !systemReduceMotion ? 1.1 : 1)
+            .animation(FileAtlasMotion.quick, value: isHovered)
+            .onHover { hovering in
+                if #available(macOS 27.0, *) { isHovered = hovering }
+            }
+    }
+}
+
+extension View {
+    func toolbarLogoTile(size: CGFloat) -> some View {
+        modifier(ToolbarLogoTile(size: size))
     }
 }
 

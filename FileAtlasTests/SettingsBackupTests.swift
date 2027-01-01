@@ -19,7 +19,7 @@ struct SettingsBackupTests {
                 compressionEnabled: true, hashManifestEnabled: false, incrementalEnabled: false,
                 retentionCount: 3, destinationPath: "/Catalog/Ziel/"
             )],
-            preferences: .init(colorTheme: "glass", showTooltips: false, activePresetIDs: [UUID(), UUID()])
+            preferences: .init(colorTheme: "glass", glassOpacity: 0.25, showTooltips: false, activePresetIDs: [UUID(), UUID()])
         )
         #expect(!original.containsOnlyPresets)
         #expect(try SettingsBackup.decoded(from: original.encoded()) == original)

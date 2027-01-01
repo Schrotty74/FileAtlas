@@ -9,6 +9,20 @@ swift scripts/check-manuals.swift --self-test
 
 The checker uses PDFKit, AppKit and CryptoKit included with macOS. It needs no additional packages. Both GitHub workflows and the local release script run the check before publication.
 
+## Building the manuals
+
+Both PDFs are generated. Do not edit them directly.
+
+```sh
+python3 scripts/manual/build-manuals.py
+```
+
+- Needs Google Chrome in the Applications folder; it runs hidden with a temporary profile. No Python packages are required.
+- `scripts/manual/de.html` and `en.html` contain the texts, one `<section>` per page. Keep the same pages in both languages. The table of contents is filled in automatically from each `id`.
+- `style.css` contains the design, `img/de` and `img/en` the app pictures. Use only made-up example files in pictures.
+- The script picks the text size per page (13 to 16.6 px), prints the unused height of each page, and fails if something does not fit.
+- The version is only on the cover of each language.
+
 ## What it checks
 
 - Both named German and English PDFs must open, contain pages and have matching page counts.
@@ -16,7 +30,7 @@ The checker uses PDFKit, AppKit and CryptoKit included with macOS. It needs no a
 - Page appearance, page count and extracted font families are compared with `manual-baseline.json`. Existing page changes and added pages require review.
 - Exact PDF file hashes allow unchanged documents to pass comparison across macOS renderer versions. Changed PDFs use per-page rendered hashes; rendering differences can require a fresh visual review even when the design looks unchanged.
 
-The original manual pages contain rasterized content. Font extraction cannot identify typography inside images; the appearance comparison detects changes there. Light-content detection is only a blank-page/contrast heuristic. It does not prove that text is correct, readable, unclipped or free of overlaps.
+Font extraction cannot identify typography inside images; the appearance comparison detects changes there. Light-content detection is only a blank-page/contrast heuristic. It does not prove that text is correct, readable, unclipped or free of overlaps.
 
 ## Reviewing a manual update
 

@@ -128,7 +128,7 @@ struct SmartCollectionEditorView: View {
             }
             .formStyle(.grouped)
         }
-        .frame(width: 520, height: 680)
+        .resizableSheetFrame(width: 520, height: 840)
         .onAppear(perform: load)
     }
 

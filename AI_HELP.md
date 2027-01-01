@@ -2,16 +2,21 @@
 
 ## Purpose
 
-FileAtlas shows optional AI help only on the first-start screen, while no saved
-scan locations, recent locations, or indexed entries exist. As soon as the
-person adds a folder or FileAtlas has content, the standard three-column view
-is shown instead.
+FileAtlas offers the manual and optional AI help in three places:
+
+- on the start screen, while no saved scan locations, recent locations, or
+  indexed entries exist
+- behind the AI symbol (sparkles) at the top left of the window
+- in the Help menu in the menu bar
+
+The start screen copies a question for people who are new to the app. The
+other two copy a question for people who already use it and need help.
 
 ## Privacy
 
-The help prompt is fixed in the app source. It includes only the app name,
-general first-start instructions, and the public manual URL for the selected
-app language. It never includes local paths, catalog contents, file metadata,
+Both questions are fixed in the app source. They include only the app name,
+general instructions, and the public manual URL for the selected app language.
+They never include local paths, catalog contents, file metadata,
 health data, license data, credentials, passwords, tokens, or any other user
 data.
 
@@ -27,7 +32,7 @@ the text with Cmd+V and send it.
 
 ## Local Service Logos
 
-The first-start screen packages the following unmodified, local files solely
+The app includes the following unmodified, local files solely
 to identify the optional services. No image is downloaded at runtime.
 
 - `FileAtlas/Resources/AI/fileatlas-chatgpt-logo.jpg`: official ChatGPT app

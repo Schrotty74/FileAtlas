@@ -2,7 +2,7 @@
 //  FirstLaunchHelp.swift
 //  FileAtlas
 //
-//  Privacy-safe first-launch assistance. It never includes local app data.
+//  Privacy-safe help on the start screen and in the help menus. It never includes local app data.
 //
 
 import AppKit
@@ -29,6 +29,17 @@ enum FirstLaunchAIService: String, CaseIterable, Identifiable {
         case .gemini: ("fileatlas-gemini-logo", "svg")
         case .claude: ("fileatlas-claude-logo", "png")
         }
+    }
+
+    func logoImage(size: CGFloat) -> NSImage {
+        guard let url = Bundle.main.url(
+            forResource: logoResource.name,
+            withExtension: logoResource.fileExtension
+        ), let image = NSImage(contentsOf: url) else {
+            return NSImage()
+        }
+        image.size = NSSize(width: size, height: size)
+        return image
     }
 
     var websiteURL: URL {
@@ -77,6 +88,29 @@ struct FirstLaunchHelpContent {
         }
     }
 
+    /// Für die dauerhaften Hilfe-Menüs: Der Nutzer kennt die App schon und hat eine Frage.
+    var questionPrompt: String {
+        language == .de
+            ? """
+            Ich nutze die Mac-App FileAtlas und habe eine Frage dazu. Antworte freundlich und in einfacher Sprache und sag mir, wo ich die Funktion in der App finde. Frag mich zuerst, wobei ich Hilfe brauche. Verwende dieses offizielle Handbuch:
+            \(handbookURL.absoluteString)
+            """
+            : """
+            I use the Mac app FileAtlas and have a question about it. Answer in a friendly and simple way, and tell me where to find the feature in the app. First ask me what I need help with. Use this official manual:
+            \(handbookURL.absoluteString)
+            """
+    }
+
+    var helpButtonTitle: String { language == .de ? "KI-Hilfe" : "AI Help" }
+    var helpButtonTooltip: String {
+        language == .de
+            ? "Handbuch öffnen oder eine KI zu FileAtlas fragen"
+            : "Open the manual or ask an AI about FileAtlas"
+    }
+    var aiMenuHeading: String {
+        language == .de ? "Frage kopieren und öffnen (Einfügen mit Cmd+V)" : "Copy question and open (paste with Cmd+V)"
+    }
+
     var title: String { language == .de ? "Willkommen bei FileAtlas" : "Welcome to FileAtlas" }
 
     var introduction: String {
@@ -104,10 +138,9 @@ struct FirstLaunchHelpContent {
 
 @MainActor
 enum FirstLaunchHelpAction {
-    static func copyPromptAndOpen(_ service: FirstLaunchAIService, language: AppLanguage) {
-        let content = FirstLaunchHelpContent(language: language)
+    static func copyPromptAndOpen(_ service: FirstLaunchAIService, prompt: String) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(content.prompt, forType: .string)
+        NSPasteboard.general.setString(prompt, forType: .string)
         NSWorkspace.shared.open(service.websiteURL)
     }
 

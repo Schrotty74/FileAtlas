@@ -142,12 +142,20 @@ struct AppTheme {
     }
 
     static var usesWindowGlass: Bool { selectedTheme == .glass }
+    /// Deckende Grundfarbe, die das Thema „Glas“ auf Wunsch undurchsichtig macht.
+    static let glassCover = Color(
+        light: Color(red: 0.91, green: 0.95, blue: 0.97), dark: Color(red: 0.05, green: 0.10, blue: 0.16))
     static var theme: AppTheme { palette.appTheme }
     static var windowBackground: Color { palette.windowBackground }
     static var surface: Color { palette.surface }
     static var surfaceRaised: Color { palette.surfaceRaised }
     static var stroke: Color { palette.stroke }
     static var gold: Color { palette.gold }
+    /// Akzentfarbe für kleine Symbole auf `surfaceRaised`, hell abgedunkelt und dunkel aufgehellt.
+    static var toolbarLogo: Color {
+        let accent = palette.accentColor
+        return Color(light: accent.mix(with: .black, by: 0.45), dark: accent.mix(with: .white, by: 0.25))
+    }
     static var textPrimary: Color { palette.textPrimary }
     static var textSecondary: Color { palette.textSecondary }
 }
@@ -186,28 +194,16 @@ extension ShapeStyle where Self == Color {
 
 // MARK: - macOS 27 Liquid Glass
 
-private struct FileAtlasPrimaryActionStyle: ViewModifier {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(macOS 27.0, *), !reduceTransparency {
-            content.buttonStyle(.glassProminent)
-        } else {
-            content.buttonStyle(.borderedProminent)
-        }
-    }
-}
-
 private struct FileAtlasStatusGlassStyle: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(macOS 27.0, *), !reduceTransparency {
-            content.glassEffect(.regular, in: Capsule())
+            content.glassEffect(.regular.tint(AppTheme.surfaceRaised), in: Capsule())
         } else {
             content
+                .background(AppTheme.surfaceRaised.opacity(0.85), in: Capsule())
                 .background(.regularMaterial, in: Capsule())
                 .overlay(Capsule().stroke(AppTheme.stroke, lineWidth: 0.5))
         }
@@ -215,10 +211,9 @@ private struct FileAtlasStatusGlassStyle: ViewModifier {
 }
 
 extension View {
-    /// Uses the system's interactive prominent Liquid Glass button only where a
-    /// single primary action benefits from extra affordance.
-    func fileAtlasPrimaryActionStyle() -> some View {
-        modifier(FileAtlasPrimaryActionStyle())
+    /// Glas-Knöpfe für alle Knöpfe darin, die keinen eigenen Stil setzen.
+    func fileAtlasGlassButtons() -> some View {
+        buttonStyle(.glass).buttonBorderShape(.capsule)
     }
 
     /// Gives transient status UI a single system-managed Glass surface without

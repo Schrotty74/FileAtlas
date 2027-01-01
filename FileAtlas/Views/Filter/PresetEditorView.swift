@@ -93,7 +93,7 @@ struct PresetEditorView: View {
             }
             .formStyle(.grouped)
         }
-        .frame(width: 460, height: 540)
+        .resizableSheetFrame(width: 460, height: 720)
         .onAppear(perform: load)
     }
 

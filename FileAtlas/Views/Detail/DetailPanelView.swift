@@ -224,7 +224,7 @@ struct DetailPanelView: View {
                 Label("Show in Finder", systemImage: "folder")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.glass)
 
             if !entry.isDirectory {
                 Button {
@@ -233,7 +233,7 @@ struct DetailPanelView: View {
                     Label("Open Quick Look", systemImage: "eye")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .tint(AppTheme.theme.accentColor)
             }
         }

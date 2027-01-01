@@ -40,7 +40,7 @@ struct InfoContactSettingsSection: View {
                             systemImage: "arrow.up.forward.app.fill"
                         )
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .tint(AppTheme.theme.accentColor)
                 }
 

@@ -4,7 +4,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/Schrotty74/FileAtlas?include_prereleases)](https://github.com/Schrotty74/FileAtlas/releases)
 [![Downloads](https://img.shields.io/github/downloads/Schrotty74/FileAtlas/total)](https://github.com/Schrotty74/FileAtlas/releases)
 
-![macOS 26+](https://img.shields.io/badge/macOS-26%2B-blue) ![Swift 6](https://img.shields.io/badge/Swift-6-orange) ![License: GPLv3](https://img.shields.io/badge/License-GPLv3-green) ![Security: Clean](https://img.shields.io/badge/Security-Clean-brightgreen) [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/Zy93AaYFaj)
+![macOS 26+](https://img.shields.io/badge/macOS-26%2B-blue) ![Swift 6](https://img.shields.io/badge/Swift-6-orange) ![License: GPLv3](https://img.shields.io/badge/License-GPLv3-green) ![Security: Clean](https://img.shields.io/badge/Security-Clean-brightgreen)
 
 <p align="center">
   <img src="FileAtlas/Assets.xcassets/AppIcon.appiconset/icon_512x512.png" width="150" alt="FileAtlas App Icon">
@@ -20,9 +20,11 @@ FileAtlas is a native, privacy-focused macOS file indexer, duplicate finder and 
 
 > **Security:** No private data, API keys, or certificates have been published in this repository. FileAtlas stores scan data locally. If update checks are enabled, the app only contacts GitHub Releases to look for a newer version. See [SECURITY.md](SECURITY.md) for the full audit.
 
-## First-Launch Help
+## Help in the App
 
-When FileAtlas has no saved locations or indexed entries yet, a start screen offers a local folder picker, the manual, and optional help from ChatGPT, Google Gemini, or Claude. Selecting a service copies a general, privacy-safe question with the public manual link to the clipboard and then opens that service; FileAtlas never sends local file data or other user data automatically. See [AI help and privacy notes](AI_HELP.md).
+When FileAtlas has no saved locations or indexed entries yet, a start screen offers a local folder picker, the manual, and optional help from ChatGPT, Google Gemini, or Claude. Selecting a service copies a general, privacy-safe question with the public manual link to the clipboard and then opens that service; FileAtlas never sends local file data or other user data automatically.
+
+The manual and the three AI services stay available after that: click the AI symbol (sparkles) at the top left of the window or open the **Help** menu. See [AI help and privacy notes](AI_HELP.md).
 
 ## Features
 
@@ -33,7 +35,7 @@ When FileAtlas has no saved locations or indexed entries yet, a start screen off
 - Flexible backups: index, full, incremental, or selected-item ZIP backups with optional AES-256 encryption, SHA-256 verification, archive inspection, selective restore, schedules, and retention.
 - Exports to Excel, PDF, and CSV.
 - English and German interface, light/dark/system appearance, six themes, Reduce Motion, and configurable tooltips.
-- First-launch help and optional update checks are privacy-conscious; an available release opens only after a click. FileAtlas uses no external dependencies.
+- Help with the manual and AI services is always available. Help and optional update checks are privacy-conscious; an available release opens only after a click. FileAtlas uses no external dependencies.
 - The last cached index can be restored immediately on launch, and active filter sets can optionally be restored after relaunch.
 - Several filter sets can be active at once, and those for the same folder add to each other.
 - Back up all settings or only your filter sets to a file and import them again.
@@ -68,10 +70,6 @@ FileAtlas is not signed with an Apple Developer certificate. On first launch mac
 4. Confirm the warning with **Open** and authenticate if macOS asks you to.
 
 The **Open Anyway** option is shown only for a limited time after the blocked launch attempt. Use it only for a FileAtlas build obtained from the official GitHub release. This creates an exception for that specific app and does not disable Gatekeeper system-wide.
-
-## Community
-
-Questions, feedback and discussions are welcome on [Discord](https://discord.gg/Zy93AaYFaj).
 
 ## Repo activity
 

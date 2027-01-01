@@ -26,6 +26,8 @@ struct SidebarView: View {
             NativeSidebarContainer(theme: appearance.colorTheme, isGlowAnimated: isGlowAnimated) {
                 sidebarContent
             }
+            // Deckt auch den Streifen hinter der Titelleiste ab, den die Liste nicht erreicht.
+            .background { AppTheme.surfaceRaised.ignoresSafeArea(edges: .top) }
         }
     }
 
@@ -124,6 +126,7 @@ private struct NativeSidebarContainer<Content: View>: NSViewRepresentable {
 private final class NativeSidebarRootView<Content: View>: NSVisualEffectView {
     private var hostingView: NSHostingView<Content>?
     private var isReconfigureScheduled = false
+    private let tintLayer = CALayer()
     private let glowLayer = CAGradientLayer()
     private let particleLayer = CALayer()
     private var isGlowAnimated = false
@@ -146,6 +149,7 @@ private final class NativeSidebarRootView<Content: View>: NSVisualEffectView {
 
     override func layout() {
         super.layout()
+        layoutTintLayer()
         layoutGlowLayer()
         layoutParticleLayer()
         scheduleReconfigure()
@@ -189,6 +193,7 @@ private final class NativeSidebarRootView<Content: View>: NSVisualEffectView {
     func setTheme(_ theme: ColorTheme) {
         guard self.theme != theme else { return }
         self.theme = theme
+        configureTint()
         configureGlowColors()
         rebuildParticles()
     }
@@ -211,10 +216,14 @@ private final class NativeSidebarRootView<Content: View>: NSVisualEffectView {
         wantsLayer = true
         layer?.backgroundColor = NSColor.clear.cgColor
         layer?.masksToBounds = true
+        configureTint()
         configureGlowColors()
 
+        if tintLayer.superlayer == nil {
+            layer?.insertSublayer(tintLayer, at: 0)
+        }
         if glowLayer.superlayer == nil {
-            layer?.insertSublayer(glowLayer, at: 0)
+            layer?.insertSublayer(glowLayer, above: tintLayer)
         }
         if particleLayer.superlayer == nil {
             layer?.insertSublayer(particleLayer, above: glowLayer)
@@ -226,6 +235,23 @@ private final class NativeSidebarRootView<Content: View>: NSVisualEffectView {
 
         hostingView?.layer?.backgroundColor = NSColor.clear.cgColor
         clearHostedSwiftUIBackgrounds(in: self)
+    }
+
+    /// Färbt das durchscheinende Material mit der Themenfarbe, sonst wirkt die Leiste grau.
+    private func configureTint() {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            tintLayer.backgroundColor = NSColor(AppTheme.surfaceRaised).withAlphaComponent(0.82).cgColor
+            CATransaction.commit()
+        }
+    }
+
+    private func layoutTintLayer() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        tintLayer.frame = bounds
+        CATransaction.commit()
     }
 
     private func configureGlowColors() {

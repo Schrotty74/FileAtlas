@@ -94,6 +94,16 @@ struct DuplicateHashCacheTests {
         }
     }
 
+    /// Das Kennzeichen kann nur macOS selbst setzen, deshalb ohne echte iCloud-Datei.
+    @Test
+    func filesOnlyInCloudAreRecognized() async throws {
+        #expect(DuplicateDetector.isOnlyInCloud(flags: UInt32(SF_DATALESS) | UInt32(UF_HIDDEN)))
+        #expect(!DuplicateDetector.isOnlyInCloud(flags: UInt32(UF_HIDDEN)))
+        try await withFiles(["a.bin": "same-data"]) { _, entries in
+            #expect(!DuplicateDetector.isOnlyInCloud(path: entries[0].path.path(percentEncoded: false)))
+        }
+    }
+
     @Test
     func aDamagedCacheIsIgnored() async throws {
         try await withFiles(["a.bin": "same-data", "b.bin": "same-data"]) { folder, entries in

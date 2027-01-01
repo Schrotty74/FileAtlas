@@ -73,6 +73,7 @@ struct AlertRuleBanner: View {
                 .fileAtlasTooltip(text: Text(verbatim: "Dismiss"))
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(AppTheme.surfaceRaised.opacity(0.85), in: Capsule())
             .background(.regularMaterial, in: Capsule())
             .overlay(Capsule().stroke(AppTheme.stroke, lineWidth: 0.5))
             .padding(.bottom, 12)
@@ -110,6 +111,7 @@ struct ScanChangeSummaryBanner: View {
                 .fileAtlasTooltip("Dismiss")
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(AppTheme.surfaceRaised.opacity(0.85), in: Capsule())
             .background(.regularMaterial, in: Capsule())
             .overlay(Capsule().stroke(AppTheme.stroke, lineWidth: 0.5))
             .padding(.bottom, 12)
@@ -133,6 +135,7 @@ struct AutoRescanBanner: View {
                     .foregroundStyle(AppTheme.theme.textSecondary)
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(AppTheme.surfaceRaised.opacity(0.85), in: Capsule())
             .background(.regularMaterial, in: Capsule())
             .overlay(Capsule().stroke(AppTheme.stroke, lineWidth: 0.5))
             .padding(.bottom, 12)
@@ -186,6 +189,7 @@ struct BackupProgressBanner: View {
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(AppTheme.surfaceRaised.opacity(0.85), in: Capsule())
             .background(.regularMaterial, in: Capsule())
             .overlay(Capsule().stroke(AppTheme.stroke, lineWidth: 0.5))
                 .padding(.bottom, 12)
@@ -217,6 +221,7 @@ struct BackupProgressBanner: View {
                     .foregroundStyle(AppTheme.theme.textSecondary)
             }
             .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(AppTheme.surfaceRaised.opacity(0.85), in: Capsule())
             .background(.regularMaterial, in: Capsule())
             .overlay(Capsule().stroke(AppTheme.stroke, lineWidth: 0.5))
                 .padding(.bottom, 12)

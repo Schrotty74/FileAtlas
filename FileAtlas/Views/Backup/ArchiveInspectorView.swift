@@ -101,7 +101,7 @@ struct ArchiveInspectorView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(width: 620, height: 620)
+        .resizableSheetFrame(width: 620, height: 740)
         .confirmationDialog(
             text("Vorhandene Dateien ersetzen?", "Replace existing files?"),
             isPresented: $showsOverwriteQuestion,

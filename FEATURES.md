@@ -47,6 +47,8 @@ This page lists the stable features in detail. For installation and everyday use
 - Shows app bundle metadata including name, version, developer, and bundle identifier in the detail panel.
 - Offers independent Light, Dark, and System appearance modes, plus Midnight Teal, Retro, Graphite Lime, Autumn, Winter, and Glass themes.
 - The Glass theme uses a full-window translucent AppKit background; the sidebar does not add a separate material layer.
+- A Transparency slider for the Glass theme (Settings > Appearance) ranges from clear to opaque and shows the value as a percentage. It has no effect while Reduce transparency is on in macOS.
+- Buttons use the system's glass style in every theme, with the additional effects of macOS 27 and later.
 - Provides optional tooltips, a Reduce Motion preference that respects macOS accessibility settings, and an optional scan on app launch.
 - Uses the system language by default and offers English and German. The DACH language rule selects German for `de_AT`, `de_DE`, and `de_CH`.
 - Includes a Settings window with sidebar navigation, appearance controls, cache clearing, generic-icon fallback, and an Info & Contact section.
@@ -68,5 +70,6 @@ This page lists the stable features in detail. For installation and everyday use
 - Optional startup update checks can be enabled for Final-only or Beta-and-Final GitHub Releases; a visible in-app notice opens an available release only after a click.
 - When a filter set is active, location rows show matching files out of the complete indexed total and identify the applied filter.
 - Restore last cached folders immediately shows the most recently saved local index on launch without an automatic rescan. Active filter sets can optionally be restored after relaunch too.
-- Shows first-launch help only when no saved locations, recents, or indexed entries exist. Its AI-help buttons copy a fixed, data-minimal prompt with a public manual link and open the selected service only after a click; local file data is never sent automatically.
+- Offers the manual and AI help at any time through the AI symbol (sparkles) at the top left and the Help menu.
+- Shows the start screen only when no saved locations, recents, or indexed entries exist. The AI-help buttons copy a fixed, data-minimal prompt with a public manual link and open the selected service only after a click; local file data is never sent automatically.
 - Does not publish or require private data, API keys, certificates, accounts, analytics, or cloud sync.

@@ -6,10 +6,10 @@
 
 | Version | Supported |
 | --- | --- |
-| 1.11.x | Yes |
-| 1.10.x and earlier | No |
+| 1.12.x | Yes |
+| 1.11.x and earlier | No |
 
-The current stable release is 1.11.0.
+The current stable release is 1.12.0.
 
 ## Security Model
 

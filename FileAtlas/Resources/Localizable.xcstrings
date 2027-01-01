@@ -4476,22 +4476,6 @@
         }
       }
     },
-    "FileAtlas-Community auf Discord" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FileAtlas-Community auf Discord"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FileAtlas community on Discord"
-          }
-        }
-      }
-    },
     "Typ" : {
       "extractionState" : "manual",
       "localizations" : {

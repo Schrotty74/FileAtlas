@@ -214,7 +214,7 @@ struct BackupSettingsView: View {
                         Label("Back up now", systemImage: "arrow.down.doc")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .tint(AppTheme.theme.accentColor)
                     .disabled(!hasDestination || backup.isBackingUp
                               || (includesFull && passwordEnabled && password.isEmpty && !backup.hasPassword(for: location)))
@@ -222,7 +222,7 @@ struct BackupSettingsView: View {
             }
             .formStyle(.grouped)
         }
-        .frame(width: 460, height: 600)
+        .resizableSheetFrame(width: 460, height: 840)
         .onAppear(perform: load)
         .task {
             refreshEstimate()
@@ -234,6 +234,7 @@ struct BackupSettingsView: View {
             if let archiveURL = inspectedArchive {
                 ArchiveInspectorView(archiveURL: archiveURL)
                     .usesAppLanguage()
+                    .themedWindowBackground()
             }
         }
     }

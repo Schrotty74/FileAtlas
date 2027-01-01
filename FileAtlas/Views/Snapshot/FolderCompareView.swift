@@ -35,7 +35,6 @@ struct FolderCompareView: View {
                 if isComparing { ProgressView().controlSize(.small) }
                 Button("Vergleichen") { compare() }
                     .disabled(folderA == nil || folderB == nil || isComparing)
-                    .buttonStyle(MotionButtonStyle())
             }
             .padding()
 
@@ -53,6 +52,7 @@ struct FolderCompareView: View {
                 }
                 .width(100)
             }
+            .alternatingRowBackgrounds(.disabled)
             .animation(isMotionEnabled ? FileAtlasMotion.standard : nil, value: rows.map(\.relativePath))
         }
         .frame(width: 760, height: 520)
@@ -68,7 +68,7 @@ struct FolderCompareView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(MotionButtonStyle())
+        .buttonBorderShape(.roundedRectangle(radius: 10))
     }
 
     private func chooseFolder() -> URL? {

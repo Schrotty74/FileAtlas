@@ -173,9 +173,9 @@ struct FileListView: View {
             .disabledCustomizationBehavior(.visibility)
         }
         .scrollContentBackground(.hidden)
-        .alternatingRowBackgrounds(AppTheme.usesWindowGlass ? .disabled : .enabled)
+        .alternatingRowBackgrounds(.disabled)
         .background(GlassTableRowBackgroundConfiguration(
-            isEnabled: AppTheme.usesWindowGlass,
+            isEnabled: true,
             listID: vm.displayedListID,
             revision: vm.displayedEntriesRevision,
             selectedRows: selectedRows,
@@ -419,6 +419,7 @@ struct FileListView: View {
             set: { isPresented in if !isPresented { tagPickerEntry = nil } }
         )) {
             TagPickerPopover(entry: entry, newTagName: $newTagName)
+                .themedWindowBackground()
                 .environment(vm)
                 .environment(\.locale, language.locale)
         }
@@ -478,7 +479,7 @@ struct FileListView: View {
                     Label("Add Folder…", systemImage: "plus")
                         .padding(.horizontal, 8)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .tint(AppTheme.theme.accentColor)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -503,7 +504,7 @@ struct FileListView: View {
                     Label("Scan", systemImage: "arrow.clockwise")
                         .padding(.horizontal, 8)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .tint(AppTheme.theme.accentColor)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -547,6 +548,7 @@ struct FileListView: View {
         .foregroundStyle(AppTheme.theme.textSecondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
+        .background(AppTheme.surfaceRaised.opacity(0.85))
         .background(.thinMaterial)
     }
 
@@ -645,6 +647,7 @@ private struct ScanStatusBar: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+        .background(AppTheme.surfaceRaised.opacity(0.85))
         .background(.thinMaterial)
         .transition(.move(edge: .top).combined(with: .opacity))
     }

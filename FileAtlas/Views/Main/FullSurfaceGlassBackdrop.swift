@@ -10,15 +10,18 @@ import SwiftUI
 
 struct FullSurfaceGlassBackdrop: NSViewRepresentable {
     let isGlowAnimated: Bool
+    var materialOpacity: Double = 1
 
     func makeNSView(context: Context) -> FullSurfaceGlassBackdropView {
         let view = FullSurfaceGlassBackdropView()
         view.setGlowAnimated(isGlowAnimated)
+        view.setMaterialOpacity(materialOpacity)
         return view
     }
 
     func updateNSView(_ view: FullSurfaceGlassBackdropView, context: Context) {
         view.setGlowAnimated(isGlowAnimated)
+        view.setMaterialOpacity(materialOpacity)
     }
 }
 
@@ -26,6 +29,7 @@ final class FullSurfaceGlassBackdropView: NSVisualEffectView {
     private let glowLayer = CAGradientLayer()
     private let sparkLayer = CALayer()
     private var isGlowAnimated = false
+    private var originalWindowBackground: NSColor?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -59,6 +63,38 @@ final class FullSurfaceGlassBackdropView: NSVisualEffectView {
         isGlowAnimated = animated
         updateGlowAnimation()
         rebuildSparks()
+    }
+
+    func setMaterialOpacity(_ opacity: Double) {
+        guard alphaValue != opacity else { return }
+        alphaValue = opacity
+        updateWindowOpacity()
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow !== window { restoreWindow() }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        updateWindowOpacity()
+    }
+
+    /// Halb durchsichtiges Glas zeigt sonst nur das Grau des Fensters statt des Schreibtischs.
+    private func updateWindowOpacity() {
+        guard alphaValue < 1 else { return restoreWindow() }
+        guard let window, originalWindowBackground == nil else { return }
+        originalWindowBackground = window.backgroundColor
+        window.isOpaque = false
+        window.backgroundColor = .clear
+    }
+
+    private func restoreWindow() {
+        guard let window, let originalWindowBackground else { return }
+        window.backgroundColor = originalWindowBackground
+        window.isOpaque = true
+        self.originalWindowBackground = nil
     }
 
     private func configure() {

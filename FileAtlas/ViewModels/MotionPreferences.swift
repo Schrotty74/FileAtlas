@@ -70,19 +70,3 @@ enum FileAtlasMotion {
     static let emphasis = Animation.spring(response: 0.38, dampingFraction: 0.82)
     static let staged = Animation.spring(response: 0.48, dampingFraction: 0.78)
 }
-
-struct MotionButtonStyle: ButtonStyle {
-    @Environment(MotionPreferences.self) private var motion
-    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(isMotionEnabled && configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.82 : 1)
-            .animation(isMotionEnabled ? FileAtlasMotion.quick : nil, value: configuration.isPressed)
-    }
-
-    private var isMotionEnabled: Bool {
-        !motion.reduceMotion && !systemReduceMotion
-    }
-}

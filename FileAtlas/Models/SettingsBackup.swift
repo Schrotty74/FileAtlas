@@ -17,6 +17,7 @@ nonisolated struct SettingsBackup: Codable, Equatable, Sendable {
     struct Preferences: Codable, Equatable, Sendable {
         var appearanceMode: String?
         var colorTheme: String?
+        var glassOpacity: Double?
         var language: String?
         var rowDensity: String?
         var iconDisplayMode: String?
@@ -145,6 +146,7 @@ extension SettingsBackup {
             preferences: Preferences(
                 appearanceMode: appearance.mode.rawValue,
                 colorTheme: appearance.colorTheme.rawValue,
+                glassOpacity: appearance.glassOpacity,
                 language: language.language.rawValue,
                 rowDensity: vm.rowDensity.rawValue,
                 iconDisplayMode: vm.iconDisplayMode.rawValue,
@@ -192,6 +194,7 @@ extension SettingsBackup {
         guard let preferences else { return report }
         if let value = preferences.appearanceMode.flatMap(AppearanceMode.init(rawValue:)) { appearance.mode = value }
         if let value = preferences.colorTheme.flatMap(ColorTheme.init(rawValue:)) { appearance.colorTheme = value }
+        if let value = preferences.glassOpacity { appearance.glassOpacity = min(max(value, 0), 1) }
         if let value = preferences.language.flatMap(AppLanguage.init(rawValue:)) { language.language = value }
         if let value = preferences.rowDensity.flatMap(FileRowDensity.init(rawValue:)) { vm.rowDensity = value }
         if let value = preferences.iconDisplayMode.flatMap(IconDisplayMode.init(rawValue:)) { vm.iconDisplayMode = value }

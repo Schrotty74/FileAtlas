@@ -63,6 +63,8 @@ struct FileAtlasApp: App {
 
         WindowGroup("Storage Analysis", id: "storage-analysis") {
             StorageAnalysisView()
+                .themedWindowBackground(isRaised: false)
+                .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
                 .navigationTitle(language.text("Speicheranalyse", "Storage Analysis"))
                 .environment(vm)
                 .environment(appearance)
@@ -78,6 +80,10 @@ struct FileAtlasApp: App {
 
         Settings {
             MainSettingsPanel()
+                // Der Fenstertitel ragte sonst über die Kante der Seitenleiste in den dunkleren Bereich.
+                // Der gewählte Bereich steht bereits als Überschrift im Inhalt.
+                .toolbar(removing: .title)
+                .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
                 .environment(vm)
                 .environment(appearance)
                 .environment(language)
@@ -198,6 +204,11 @@ struct FileAtlasCommands: Commands {
                 ui.isSidebarVisible.toggle()
             }
             .keyboardShortcut("s", modifiers: [.command, .control])
+        }
+
+        // „Hilfe"-Menü
+        CommandGroup(replacing: .help) {
+            HelpMenuItems(language: language.effectiveLanguage)
         }
     }
 }

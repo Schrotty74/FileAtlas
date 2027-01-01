@@ -8,7 +8,7 @@
 import AppKit
 import SwiftUI
 
-/// Applies the Glass-theme alternation to native row views so it spans the full table width,
+/// Applies the theme's alternation to native row views so it spans the full table width,
 /// and a fixed row height so the table does not measure every new row while scrolling.
 @MainActor
 struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
@@ -45,6 +45,10 @@ final class GlassTableRowBackgroundProbe: NSView {
     /// SwiftUI legt oben und unten je 4 Punkte um den Zelleninhalt.
     static let verticalCellPadding: CGFloat = 8
     private static let glassColors = [NSColor.clear, NSColor(red: 0.025, green: 0.06, blue: 0.11, alpha: 0.46)]
+    /// Einmal je Ansicht: Ein Themenwechsel baut die Liste neu auf, und gleiche Objekte ersparen das Neuzeichnen.
+    private lazy var themeColors = AppTheme.usesWindowGlass
+        ? Self.glassColors
+        : [NSColor.clear, NSColor(AppTheme.surfaceRaised.opacity(0.5))]
 
     private var drawObserver: CFRunLoopObserver?
     private(set) lazy var headerClicks = HeaderClickHelper { [weak self] in self?.tableView }
@@ -133,7 +137,7 @@ final class GlassTableRowBackgroundProbe: NSView {
             tableView.usesAlternatingRowBackgroundColors = !isEnabled
         }
 
-        let colors = isEnabled ? Self.glassColors : NSColor.alternatingContentBackgroundColors
+        let colors = isEnabled ? themeColors : NSColor.alternatingContentBackgroundColors
         tableView.enumerateAvailableRowViews { rowView, row in
             guard row >= 0 else { return }
             let color = colors[row % colors.count]

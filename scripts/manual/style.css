@@ -1,0 +1,48 @@
+@page { size: 210mm 297mm; margin: 0 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+body { background: #0b111c; color: #cfd8e3; font: 400 14px/1.5 "Avenir Next", sans-serif; counter-reset: page }
+section { width: 210mm; height: 297mm; padding: 38px 52px 58px; position: relative; overflow: hidden; break-after: page;
+  display: flex; flex-direction: column; counter-increment: page;
+  background: radial-gradient(900px 480px at 100% 0, #12303a 0, transparent 70%), linear-gradient(#0e1625, #0a0f19) }
+section:last-of-type { break-after: auto }
+section::before { content: attr(data-k); color: #2cc5b2; font-weight: 700; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase }
+section::after { content: attr(data-f) "  ·  " counter(page); position: absolute; left: 52px; right: 52px; bottom: 24px; padding-top: 9px;
+  border-top: 1px solid #1f2d40; color: #7488a0; font-size: 10.5px; text-align: right; white-space: pre }
+h1 { color: #fff; font-size: 31px; line-height: 1.15; font-weight: 700; margin: 5px 0 7px }
+.lead { font-size: 15.5px; line-height: 1.45; color: #a9b8ca; margin-bottom: 16px; text-wrap: balance }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 15px; justify-content: space-between }
+h2 { color: #fff; font-size: 1.18em; line-height: 1.25; font-weight: 700; margin-bottom: 5px }
+p + p, p + ul, p + ol, ul + p, ol + p { margin-top: 7px }
+b { color: #fff; font-weight: 600 }
+ul, ol { list-style: none }
+li { position: relative; padding-left: 17px; margin-bottom: 4px }
+li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 3px; background: #2cc5b2 }
+ol { counter-reset: s }
+ol > li { counter-increment: s; padding-left: 32px; margin-bottom: 9px; min-height: 22px }
+ol > li::before { content: counter(s); left: 0; top: 0; width: 22px; height: 22px; border-radius: 11px; background: #17404a; color: #5fe3d2; font: 700 12px/22px "Avenir Next"; text-align: center }
+img { display: block; width: 100%; border-radius: 10px; border: 1px solid #2a3a50 }
+figcaption { color: #8396ad; font-size: 11.5px; line-height: 1.4; margin-top: 7px }
+.cols { display: flex; gap: 24px; align-items: flex-start }
+.cols > * { flex: 1; min-width: 0 }
+.cols > .w55 { flex: none; width: 380px } .cols > .w50 { flex: none; width: 345px } .cols > .w45 { flex: none; width: 310px } .cols > .w38 { flex: none; width: 262px }
+.stack > * + * { margin-top: 15px }
+.card { background: #131e2f; border: 1px solid #22324a; border-radius: 12px; padding: 13px 16px }
+.tip { background: #0f2b31; border: 1px solid #1d5a5c; border-radius: 12px; padding: 12px 16px }
+.warn { background: #2c2413; border: 1px solid #6a5220; border-radius: 12px; padding: 12px 16px }
+.tip h2 { color: #6be6d6 } .warn h2 { color: #f0c463 }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px } .grid.three { grid-template-columns: 1fr 1fr 1fr }
+table { width: 100%; border-collapse: collapse; font-size: .97em; line-height: 1.42 }
+td, th { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid #1f2d40 }
+th { color: #2cc5b2; font-size: 11.5px; letter-spacing: .5px } td:first-child { color: #fff; font-weight: 600; width: 34% } tr:last-child td { border-bottom: 0 }
+kbd, code { font: 500 12px Menlo, monospace; color: #dff7f3; background: #1a2a3d; border: 1px solid #2d425c; border-radius: 5px; padding: 1px 6px; white-space: nowrap }
+.mark { position: relative } .mark i, .n { position: absolute; width: 23px; height: 23px; margin: -11px 0 0 -11px; border-radius: 12px; background: #ffb938; color: #17120a; font: 700 12.5px/23px "Avenir Next"; text-align: center; box-shadow: 0 0 0 2.5px #0b111c }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 24px } .legend div { position: relative; padding-left: 34px; font-size: .97em; line-height: 1.42 } .legend .n { left: 11px; top: 12px }
+.toc { columns: 2; column-gap: 34px } .toc a { display: flex; justify-content: space-between; break-inside: avoid; color: #e4ebf3; text-decoration: none; padding: .5em 0; border-bottom: 1px solid #1f2d40; font-size: 1em } .toc a span { color: #2cc5b2; font-weight: 700 }
+.cover { padding-top: 96px } .cover::before, .cover::after { display: none }
+.cover .logo { width: 92px; height: 92px; border: 0; border-radius: 21px; margin-bottom: 22px } .cover h1 { font-size: 66px; margin: 0 0 6px; letter-spacing: -1px } .cover .sub { font-size: 25px; color: #5fe3d2; font-weight: 600 }
+.cover .lead { font-size: 18px; margin: 16px 0 40px; max-width: 560px } .cover .shot { width: 820px } .cover .foot { margin-top: auto; display: flex; justify-content: space-between; color: #a9b8ca; font-size: 14px; border-top: 1px solid #2a3a50; padding-top: 15px }
+.pane img { border-radius: 8px }
+.themes img { height: 125px; object-fit: cover; object-position: top }
+img.top { object-fit: cover; object-position: top }
+img.tags { border-radius: 20px }

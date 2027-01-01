@@ -20,10 +20,11 @@ struct ContentView: View {
 
         ZStack {
             if AppTheme.usesWindowGlass {
-                FullSurfaceGlassBackdrop(isGlowAnimated: motionEnabled && !vm.isScanning)
-                    .allowsHitTesting(false)
+                GlassThemeBackdrop(isGlowAnimated: motionEnabled && !vm.isScanning)
+                    .ignoresSafeArea()
             } else {
                 AppTheme.windowBackground
+                    .ignoresSafeArea()
             }
 
             Group {
@@ -44,6 +45,7 @@ struct ContentView: View {
                     FirstLaunchHelpView()
                 }
             }
+            .fileAtlasGlassButtons()
         }
         .id(appearance.colorTheme)
         .animation(motionEnabled ? FileAtlasMotion.standard : nil, value: vm.hasUserContent)
@@ -54,34 +56,42 @@ struct ContentView: View {
         .sheet(isPresented: $ui.showFilterPanel) {
             FilterPanel()
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.isPresentingPresetEditor) {
             PresetEditorView(original: ui.editingPreset)
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.isPresentingSmartCollectionEditor) {
             SmartCollectionEditorView(original: ui.editingSmartCollection)
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.showSnapshotPicker) {
             SnapshotPickerView()
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.showDiff) {
             SnapshotDiffView()
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.showFolderCompare) {
             FolderCompareView()
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.showCleanupQueue) {
             CleanupQueueView()
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.showAlertRuleResults) {
             AlertRuleResultsView()
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.showSettingsPanel) {
             MainSettingsPanel()
@@ -91,25 +101,30 @@ struct ContentView: View {
             if let location = ui.backupLocation {
                 BackupSettingsView(location: location)
                     .usesAppLanguage()
+                    .themedWindowBackground()
             }
         }
         .sheet(isPresented: $ui.showSelectionBackup) {
             SelectionBackupView(entries: ui.selectionBackupEntries)
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.showArchiveInspector) {
             if let archiveURL = ui.archiveURL {
                 ArchiveInspectorView(archiveURL: archiveURL)
                     .usesAppLanguage()
+                    .themedWindowBackground()
             }
         }
         .sheet(isPresented: $ui.showSimilarImages) {
             SimilarImagesView()
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(isPresented: $ui.showBatchRename) {
             BatchRenameView(entries: ui.batchRenameEntries)
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .overlay(alignment: .bottom) {
             VStack(spacing: 8) {

@@ -62,6 +62,7 @@ nonisolated struct ChannelTransfer: Sendable {
         static let recentScanRoots = "FileAtlas.recentScanRoots"
         static let appearanceMode = "FileAtlas.appearanceMode"
         static let colorTheme = "FileAtlas.colorTheme"
+        static let glassOpacity = "FileAtlas.glassOpacity"
         static let language = "FileAtlas.language"
         static let rowDensity = "FileAtlas.rowDensity"
         static let iconDisplayMode = "FileAtlas.iconDisplayMode"
@@ -116,6 +117,7 @@ nonisolated struct ChannelTransfer: Sendable {
             preferences: SettingsBackup.Preferences(
                 appearanceMode: defaults.string(forKey: Key.appearanceMode),
                 colorTheme: defaults.string(forKey: Key.colorTheme),
+                glassOpacity: defaults.object(forKey: Key.glassOpacity) as? Double,
                 language: defaults.string(forKey: Key.language),
                 rowDensity: defaults.string(forKey: Key.rowDensity),
                 iconDisplayMode: defaults.string(forKey: Key.iconDisplayMode),

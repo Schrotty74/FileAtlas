@@ -9,6 +9,7 @@ struct MainSettingsPanel: View {
     @Environment(IndexViewModel.self) private var vm
     @Environment(LanguageManager.self) private var language
     @Environment(BackupManager.self) private var backup
+    @Environment(AppearanceManager.self) private var appearance
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedSection: SettingsSection? = .appearance
@@ -40,7 +41,10 @@ struct MainSettingsPanel: View {
                 }
             }
             .listStyle(.sidebar)
-            .frame(width: 210)
+            // Die Liste behält sonst beim Themenwechsel die alte Farbe der Markierung.
+            .id(appearance.colorTheme)
+            .frame(width: 226)
+            .background { sidebarBackground.ignoresSafeArea() }
 
             Divider()
 
@@ -60,22 +64,33 @@ struct MainSettingsPanel: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(minWidth: 720, idealWidth: 760, minHeight: 500, idealHeight: 540)
+        .resizableSheetFrame(width: 760, height: 780)
+        .themedWindowBackground(isRaised: false)
         // `item` übergibt den Inhalt direkt. Mit `isPresented` und getrenntem Zustand
         // blieben die Sheets beim ersten Öffnen leer.
         .sheet(item: $backupSettingsTarget) { target in
             BackupSettingsView(location: target.location)
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(item: $presetEditorTarget) { target in
             PresetEditorView(original: target.original)
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .sheet(item: $alertRuleEditorTarget) { target in
             AlertRuleEditorView(original: target.original)
                 .usesAppLanguage()
+                .themedWindowBackground()
         }
         .onAppear { filterByDate = vm.dateFrom != nil || vm.dateTo != nil }
+    }
+
+    @ViewBuilder
+    private var sidebarBackground: some View {
+        if appearance.colorTheme != .glass {
+            AppTheme.surfaceRaised
+        }
     }
 
     @ViewBuilder
