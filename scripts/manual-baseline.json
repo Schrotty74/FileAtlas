@@ -63,7 +63,7 @@
         "width" : 594.95996
       },
       {
-        "digest" : "f863f218eb21d8ec8b9bf37e2a368a35432de631e79333b3f1fa539f1e26128d",
+        "digest" : "cf45705e9b8f90bc62d26d543fec43badb3de0f2d2b29899e39def6152d8724e",
         "fonts" : [
           "Avenir Next",
           "Helvetica"
@@ -283,7 +283,7 @@
         "width" : 594.95996
       },
       {
-        "digest" : "8c6235c1159c4a8c97ad6a63e5da1e814a97615c040976100698b8f15d2b867c",
+        "digest" : "533cdd6ce9b5146ff7792b3332c9bf92cfc8d66c81eaad26f17b01ed01ba562b",
         "fonts" : [
           "Avenir Next",
           "Helvetica"
@@ -443,7 +443,7 @@
   },
   "schema" : 1,
   "sources" : {
-    "FileAtlas-Handbuch.pdf" : "bcc5bb1ca202cd4356b4a13090060e1a52f15fb90b14591ab57c0372b419ff84",
-    "FileAtlas-Manual-EN.pdf" : "87616a6e921761ae204600e5ae6373775eea310269a688b8dc83d7f430e3b523"
+    "FileAtlas-Handbuch.pdf" : "ef4ca832ba34dc98d4fddd0157ff6c923af0b92d1f9eb64ee585124ea987cae5",
+    "FileAtlas-Manual-EN.pdf" : "ca87b216080ad017445061ab7b93e5b4104dc7c99e3fdb82b30b9b37e6fda7ed"
   }
 }
