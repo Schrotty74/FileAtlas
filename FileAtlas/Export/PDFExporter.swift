@@ -19,9 +19,9 @@ nonisolated struct PDFExporter {
     static func makeData(for entries: [FileEntry], roots: [URL]) -> Data {
         let columns = [
             Column(title: appText("Dateiname"), width: 150),
-            Column(title: appText("Pfad"), width: 200),
+            Column(title: appText("Pfad"), width: 180),
             Column(title: appText("Größe"), width: 60),
-            Column(title: appText("Modified"), width: 70),
+            Column(title: appText("Modified"), width: 90),
             Column(title: appText("Typ"), width: 52),
         ]
         let rows: [[String]] = entries.map { e in
@@ -36,9 +36,9 @@ nonisolated struct PDFExporter {
         let columns = [
             Column(title: "Status", width: 60),
             Column(title: appText("Dateiname"), width: 140),
-            Column(title: appText("Pfad"), width: 200),
+            Column(title: appText("Pfad"), width: 182),
             Column(title: appText("Größe"), width: 60),
-            Column(title: appText("Modified"), width: 72),
+            Column(title: appText("Modified"), width: 90),
         ]
         let rows: [[String]] = diff.all.map { change in
             let e = change.entry
@@ -75,7 +75,7 @@ nonisolated struct PDFExporter {
             var y = pageSize.height - margin - 70
             drawRow(columns.map { $0.title }, columns: columns, y: y, bold: true)
             y -= rowHeight
-            drawSeparator(y: y + rowHeight - 4)
+            drawSeparator(y: y + rowHeight + 3)
 
             var drawn = 0
             while rowIndex < rows.count && drawn < rowsPerPage {

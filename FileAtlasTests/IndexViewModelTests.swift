@@ -51,6 +51,34 @@ struct IndexViewModelTests {
     }
 
     @Test
+    func collectionCountsFilesOfAllLocations() async throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        try Data(count: 1).write(to: first.appendingPathComponent("a.mp4"))
+        try Data(count: 1).write(to: first.appendingPathComponent("b.txt"))
+        try Data(count: 1).write(to: second.appendingPathComponent("c.mp4"))
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        let collection = SmartCollection(name: "Videos", extensions: ["mp4"])
+        vm.smartCollections = [collection]
+
+        try await scan(first, with: vm)
+        try await scan(second, with: vm)
+        #expect(vm.fileCount == 1)
+        vm.activeSmartCollectionID = collection.id
+        vm.recomputeDisplayedEntries()
+        #expect(vm.matchCount == 2)
+        #expect(vm.fileCount == 3)
+        vm.activeSmartCollectionID = nil
+        vm.recomputeDisplayedEntries()
+        #expect(vm.fileCount == 1)
+    }
+
+    @Test
     func removedLocationIsNoLongerMonitored() async throws {
         let kept = try temporaryDirectory()
         let removed = try temporaryDirectory()

@@ -52,6 +52,8 @@ final class IndexViewModel {
     /// Während eines Scans gefundene Treffer, die erst am Ende als Zeilen erscheinen.
     private(set) var withheldScanCount = 0
     private(set) var withheldFileCount = 0
+    /// Alle Dateien, aus denen die Liste ausgewählt wurde, wenn sie über alle Orte geht.
+    private var allLocationsFileCount: Int?
     private(set) var withheldScanSize: Int64 = 0
     var displaysLargeList: Bool { displayedEntries.count > Self.largeListThreshold }
     /// Mittelgroße Listen behalten beim Sortieren ihre Tabelle, das spart etwa die halbe Zeit je Klick.
@@ -473,7 +475,9 @@ final class IndexViewModel {
     ///   Das Sortieren einer sortierten Liste kostet kaum Zeit.
     func recomputeDisplayedEntries(presorted: [FileEntry]? = nil) {
         displayedSourceCount = entries.count
-        let source = displaysAllIndexedRoots ? entriesAcrossIndexedRoots() : presorted ?? entries
+        let coversAllLocations = displaysAllIndexedRoots
+        let source = coversAllLocations ? entriesAcrossIndexedRoots() : presorted ?? entries
+        allLocationsFileCount = coversAllLocations ? source.count { !$0.isDirectory } : nil
         showEntries(displayFiltered(source)
             .sorted(by: Self.comparator(for: sortField, direction: sortDirection)))
     }
@@ -705,7 +709,7 @@ final class IndexViewModel {
     // MARK: - Statistik
 
     /// Dateien im Index. Ordner stehen als eigene Zeilen in der Liste, zählen hier aber nicht mit.
-    var fileCount: Int { entries.count { !$0.isDirectory } }
+    var fileCount: Int { allLocationsFileCount ?? entries.count { !$0.isDirectory } }
     var matchCount: Int { displayedEntries.count { !$0.isDirectory } + withheldFileCount }
     var totalSize: Int64 { displayedEntries.reduce(withheldScanSize) { $0 + $1.size } }
     var duplicateCount: Int { entries.filter { $0.isDuplicate }.count }
@@ -867,6 +871,7 @@ final class IndexViewModel {
             recomputeDisplayedEntries()
             return
         }
+        allLocationsFileCount = nil
         displayedSourceCount = entries.count
         showSortedInBackground(shown)
     }

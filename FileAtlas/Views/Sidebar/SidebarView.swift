@@ -52,29 +52,32 @@ private struct SidebarContent: View {
     var body: some View {
         @Bindable var vm = vm
 
-        List {
-            header
+        // Untereinander statt überlagert: Die Leiste hat keinen eigenen Hintergrund.
+        VStack(spacing: 0) {
+            List {
+                header
 
-            RecentLocationsSection()
-            SavedLocationsSection()
-            PresetsSection()
-            SmartCollectionsSection()
+                RecentLocationsSection()
+                SavedLocationsSection()
+                PresetsSection()
+                SmartCollectionsSection()
 
-            if vm.duplicateCount > 0 {
-                Section {
-                    Toggle(isOn: $vm.showOnlyDuplicates) {
-                        Label("Only duplicates", systemImage: "doc.on.doc")
+                if vm.duplicateCount > 0 {
+                    Section {
+                        Toggle(isOn: $vm.showOnlyDuplicates) {
+                            Label("Only duplicates", systemImage: "doc.on.doc")
+                        }
+                        .toggleStyle(.switch)
+                        .tint(AppTheme.theme.accentColor)
+                    } header: {
+                        Text("Duplicates")
                     }
-                    .toggleStyle(.switch)
-                    .tint(AppTheme.theme.accentColor)
-                } header: {
-                    Text("Duplicates")
                 }
             }
-        }
-        .listStyle(.sidebar)
-        .scrollContentBackground(.hidden)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
+            .clipped()
+
             AppearanceToggle()
         }
         .tint(AppTheme.theme.accentColor)
