@@ -36,12 +36,13 @@ nonisolated struct SizeQuery: Sendable {
               let value = Double(numStr) else { return nil }
 
         let unit = (group(3) ?? "B").uppercased()
+        // Wie die Größen in der Liste: 1 KB sind 1000 Byte.
         let multiplier: Double
         switch unit {
-        case "KB": multiplier = 1024
-        case "MB": multiplier = 1024 * 1024
-        case "GB": multiplier = 1024 * 1024 * 1024
-        case "TB": multiplier = 1024 * 1024 * 1024 * 1024
+        case "KB": multiplier = 1e3
+        case "MB": multiplier = 1e6
+        case "GB": multiplier = 1e9
+        case "TB": multiplier = 1e12
         default:   multiplier = 1
         }
 

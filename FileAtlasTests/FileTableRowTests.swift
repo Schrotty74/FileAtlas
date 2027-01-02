@@ -26,6 +26,16 @@ struct FileTableRowTests {
         }
     }
 
+    /// Dunkle Streifen machen die dunkle Schrift im hellen Glas-Thema unlesbar.
+    @Test(arguments: [(NSAppearance.Name.aqua, true), (.darkAqua, false)])
+    func glassStripesFollowTheAppearance(name: NSAppearance.Name, isLight: Bool) throws {
+        var stripe: NSColor?
+        try #require(NSAppearance(named: name)).performAsCurrentDrawingAppearance {
+            stripe = GlassTableRowBackgroundProbe.glassColors[1].usingColorSpace(.sRGB)
+        }
+        #expect((try #require(stripe).brightnessComponent > 0.5) == isLight)
+    }
+
     @Test
     func rowsWithASecondLineKeepTheirAutomaticHeight() async throws {
         let window = makeWindow(rowHeight: 60, contentHeight: nil)

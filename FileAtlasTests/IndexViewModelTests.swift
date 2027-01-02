@@ -9,7 +9,10 @@ struct IndexViewModelTests {
     func hugeSizeSearchDoesNotOverflow() {
         #expect(SizeQuery.parse("> 99999999 TB")?.bytes == .max)
         #expect(SizeQuery.parse("< " + String(repeating: "9", count: 400))?.bytes == .max)
-        #expect(SizeQuery.parse("> 1,5 KB")?.bytes == 1536)
+        #expect(SizeQuery.parse("> 1,5 KB")?.bytes == 1500)
+        // Die Liste zeigt diese Datei mit 21 MB.
+        #expect(SizeQuery.parse("> 20 MB")?.matches(20_971_520) == true)
+        #expect(SizeQuery.parse("< 1 GB")?.matches(1_000_000_000) == false)
     }
 
     @Test

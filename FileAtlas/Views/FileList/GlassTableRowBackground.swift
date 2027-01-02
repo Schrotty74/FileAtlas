@@ -50,7 +50,10 @@ final class GlassTableRowBackgroundProbe: NSView {
     private var contentHeight: CGFloat?
     /// SwiftUI legt oben und unten je 4 Punkte um den Zelleninhalt.
     static let verticalCellPadding: CGFloat = 8
-    private static let glassColors = [NSColor.clear, NSColor(red: 0.025, green: 0.06, blue: 0.11, alpha: 0.46)]
+    static let glassColors = [NSColor.clear, NSColor(Color(
+        light: .white.opacity(0.45),
+        dark: Color(red: 0.025, green: 0.06, blue: 0.11).opacity(0.46)
+    ))]
     /// Einmal je Ansicht: Ein Themenwechsel baut die Liste neu auf, und gleiche Objekte ersparen das Neuzeichnen.
     private lazy var themeColors = AppTheme.usesWindowGlass
         ? Self.glassColors
