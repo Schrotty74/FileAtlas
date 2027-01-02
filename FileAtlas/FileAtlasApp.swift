@@ -34,7 +34,8 @@ struct FileAtlasApp: App {
     @State private var backup = BackupManager()
 
     var body: some Scene {
-        WindowGroup {
+        // Ein einzelnes Fenster mit Kennung: Das Menü „Fenster“ kann es nach dem Schließen wieder öffnen.
+        Window("FileAtlas", id: "main") {
             ContentView()
                 .environment(vm)
                 .environment(appearance)
@@ -56,6 +57,8 @@ struct FileAtlasApp: App {
                 }
         }
         .defaultSize(width: 1180, height: 760)
+        // Auch dann beim Start zeigen, wenn zuletzt nur die Speicheranalyse offen war.
+        .defaultLaunchBehavior(.presented)
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             FileAtlasCommands(vm: vm, ui: ui, appearance: appearance, language: language)
