@@ -97,9 +97,7 @@ struct DetailPanelView: View {
     }
 
     private func folderHeader(_ entry: FileEntry) -> some View {
-        let contained = vm.entries.filter {
-            $0.id != entry.id && $0.pathKey.hasPrefix(entry.pathKey + "/")
-        }
+        let contained = vm.contents(of: entry)
         let total = contained.reduce(Int64(0)) { $0 + $1.size }
         return VStack(spacing: 10) {
             Image(systemName: "folder.fill")

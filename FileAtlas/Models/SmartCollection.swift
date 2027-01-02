@@ -83,7 +83,7 @@ nonisolated struct SmartCollection: Identifiable, Codable, Hashable, Sendable {
             guard tagTitles.contains(where: { entryTags.contains($0.lowercased()) }) else { return false }
         }
         if !scopedFolderPaths.isEmpty,
-           !scopedFolderPaths.contains(where: { entry.pathKey == $0 || entry.pathKey.hasPrefix($0 + "/") }) { return false }
+           !scopedFolderPaths.contains(where: { entry.pathKey.hasPrefix($0.hasSuffix("/") ? $0 : $0 + "/") }) { return false }
         return true
     }
 }

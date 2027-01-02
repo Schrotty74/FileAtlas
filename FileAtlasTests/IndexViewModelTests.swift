@@ -51,6 +51,52 @@ struct IndexViewModelTests {
     }
 
     @Test
+    func folderContentsAreFoundInEveryLocation() async throws {
+        let first = try temporaryDirectory()
+        let second = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        let sub = first.appendingPathComponent("Fotos/RAW", isDirectory: true)
+        try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+        try Data(count: 10).write(to: first.appendingPathComponent("Fotos/a.jpg"))
+        try Data(count: 5).write(to: sub.appendingPathComponent("b.dng"))
+        // Gleicher Namensanfang, aber nicht im Ordner.
+        try Data(count: 1).write(to: first.appendingPathComponent("Fotos.zip"))
+        try Data(count: 1).write(to: second.appendingPathComponent("c.txt"))
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+
+        try await scan(first, with: vm)
+        let folder = try #require(vm.entries.first { $0.name == "Fotos" })
+        #expect(Set(vm.contents(of: folder).map(\.name)) == ["a.jpg", "RAW", "b.dng"])
+
+        try await scan(second, with: vm)
+        #expect(!vm.entries.contains { $0.id == folder.id })
+        #expect(vm.contents(of: folder).reduce(0) { $0 + $1.size } == 15)
+    }
+
+    @Test
+    func filesInsideASelectedFolderAreLeftOut() async throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sub = root.appendingPathComponent("Fotos/RAW", isDirectory: true)
+        try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+        try Data(count: 1).write(to: sub.appendingPathComponent("b.dng"))
+        try Data(count: 1).write(to: root.appendingPathComponent("Fotos.zip"))
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+
+        try await scan(root, with: vm)
+        vm.selection = Set(vm.entries.map(\.id))
+        let folder = try #require(vm.entries.first { $0.name == "Fotos" })
+        #expect(Set(vm.backupEntries(fallback: folder).map(\.name)) == ["Fotos", "Fotos.zip"])
+        #expect(Set(vm.batchRenameEntries(fallback: folder).map(\.name)) == ["Fotos", "Fotos.zip"])
+        #expect(Set(vm.selectedBatchRenameEntries.map(\.name)) == ["Fotos", "Fotos.zip"])
+    }
+
+    @Test
     func collectionCountsFilesOfAllLocations() async throws {
         let first = try temporaryDirectory()
         let second = try temporaryDirectory()
@@ -195,6 +241,75 @@ struct IndexViewModelTests {
         try await finishScan(vm)
         #expect(vm.selectedScanRoot == nil)
         #expect(Set(vm.displayedEntries.map(\.name)) == ["again.bin", "second.bin", "later.bin"])
+    }
+
+    @Test
+    func renameInAnUnsavedLocationShowsTheNewName() async throws {
+        let saved = try temporaryDirectory()
+        let quickAccess = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: saved)
+            try? FileManager.default.removeItem(at: quickAccess)
+        }
+        try Data(count: 1).write(to: saved.appendingPathComponent("saved.bin"))
+        let file = quickAccess.appendingPathComponent("old.bin")
+        try Data(count: 1).write(to: file)
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        vm.scanRoots = [saved]
+        try await scan(saved, with: vm)
+        try await scan(quickAccess, with: vm)
+
+        _ = await vm.applyBatchRename(
+            [BatchRenamePlan(source: file, destination: quickAccess.appendingPathComponent("new.bin"))])
+        try await finishScan(vm)
+        #expect(vm.selectedScanRoot == quickAccess)
+        #expect(vm.displayedEntries.map(\.name) == ["new.bin"])
+
+        // Aus einem anderen Ort heraus, z. B. nach einer Suche in allen Ordnern.
+        vm.selectOrScanRoot(saved)
+        _ = await vm.applyBatchRename([BatchRenamePlan(
+            source: quickAccess.appendingPathComponent("new.bin"),
+            destination: quickAccess.appendingPathComponent("newer.bin")
+        )])
+        try await finishScan(vm)
+        #expect(vm.selectedScanRoot == saved)
+        #expect(Set(vm.entries.map(\.name)) == ["newer.bin", "saved.bin"])
+    }
+
+    @Test
+    func renameInAnOpenedSubfolderLeavesNoOldName() async throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sub = root.appendingPathComponent("Sub", isDirectory: true)
+        try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+        let file = sub.appendingPathComponent("old.bin")
+        try Data(count: 1).write(to: file)
+        let vm = IndexViewModel()
+        vm.setActivePresets([])
+        vm.scanRoots = [root]
+        vm.startScan()
+        try await finishScan(vm)
+        vm.selectOrScanRoot(sub)
+
+        _ = await vm.applyBatchRename(
+            [BatchRenamePlan(source: file, destination: sub.appendingPathComponent("new.bin"))])
+        try await finishScan(vm)
+        #expect(vm.selectedScanRoot == sub)
+        #expect(Set(vm.entriesAcrossIndexedRoots().map(\.name)) == ["Sub", "new.bin"])
+    }
+
+    @Test(arguments: ["/Demo/Filme", "/Demo/Filme/"])
+    func collectionFindsFilesInItsLocation(path: String) {
+        func file(_ path: String) -> FileEntry {
+            let url = URL(fileURLWithPath: path)
+            return FileEntry(
+                name: url.lastPathComponent, path: url, size: 1, created: .distantPast,
+                modified: .distantPast, fileExtension: url.pathExtension, isDirectory: false)
+        }
+        let collection = SmartCollection(name: "Filme", scopedFolderPaths: [path])
+        #expect(collection.contains(file("/Demo/Filme/Sub/a.mp4")))
+        #expect(!collection.contains(file("/Demo/Filme 2/a.mp4")))
     }
 
     @Test

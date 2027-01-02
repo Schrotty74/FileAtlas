@@ -313,21 +313,35 @@ final class IndexViewModel {
         return result
     }
 
-    /// Nur die Orte, in denen umbenannt wird. Der Duplikatvergleich über alle Orte braucht alle.
+    /// Nur die Orte, in denen umbenannt wird. Der Duplikatvergleich über alle Orte braucht alle gespeicherten.
     private func rootsToRescan(afterRenaming plans: [BatchRenamePlan]) -> [URL] {
-        guard !compareDuplicatesAcrossLocations else { return scanRoots }
-        let affected = scanRoots.filter { root in
+        func isAffected(_ root: URL) -> Bool {
             plans.contains { Self.isPath($0.source, inside: root) || Self.isPath(root, inside: $0.source) }
         }
-        return affected.isEmpty ? scanRoots : affected
+        var roots = compareDuplicatesAcrossLocations ? scanRoots : scanRoots.filter(isAffected)
+        // Schnellzugriff und geöffnete Unterordner haben einen eigenen Stand mit den alten Namen.
+        // Kurze Pfade zuerst: Was in einem neu gescannten Ort liegt, ergibt sich aus diesem.
+        for path in indexedEntriesByRootPath.keys.sorted(by: { $0.count < $1.count }) {
+            let root = urlForStoredRootPath(path)
+            guard !isSavedLocation(root), isAffected(root) else { continue }
+            if roots.contains(where: { Self.isPath(root, inside: $0) }) {
+                indexedEntriesByRootPath.removeValue(forKey: path)
+            } else {
+                roots.append(root)
+            }
+        }
+        return roots.isEmpty ? scanRoots : roots
+    }
+
+    private func isSavedLocation(_ root: URL) -> Bool {
+        scanRoots.contains { sameFilePath($0, root) }
     }
 
     private func removingNestedBackupEntries(from entries: [FileEntry]) -> [FileEntry] {
-        let selectedFolders = entries.filter(\.isDirectory).map(\.pathKey)
+        let selectedFolders = Set(entries.filter(\.isDirectory).map(\.pathKey))
         return entries.filter { entry in
-            !selectedFolders.contains { folderPath in
-                folderPath != entry.pathKey && entry.pathKey.hasPrefix(folderPath + "/")
-            }
+            let parent = entry.path.deletingLastPathComponent().path(percentEncoded: false)
+            return !Self.isPath(parent, coveredBy: selectedFolders)
         }
     }
 
@@ -955,6 +969,11 @@ final class IndexViewModel {
         return Self.entries(entries, inside: [root])
     }
 
+    /// Alles in einem Ordner der Liste, auch wenn er zu einem anderen als dem gewählten Ort gehört.
+    func contents(of folder: FileEntry) -> [FileEntry] {
+        indexedEntries(for: folder.path).filter { $0.id != folder.id }
+    }
+
     private func indexedEntriesFromCoveringRoot(for root: URL, normalizedPath rootPath: String) -> [FileEntry]? {
         let displayRootPath = Self.displayPath(for: root)
         let coveringCaches = indexedEntriesByRootPath
@@ -1142,7 +1161,8 @@ final class IndexViewModel {
         stopScan()
         scanningRoots = roots
         // Beim Scan einzelner Orte bleibt auch die Ansicht aller oder eines anderen Orts erhalten.
-        let keepsOtherLocations = keepsSelectedLocation && roots.count < scanRoots.count
+        let keepsOtherLocations = keepsSelectedLocation
+            && (roots.count < scanRoots.count || !roots.allSatisfy(isSavedLocation))
         displayOrderBeforeScan = displayedEntries.map(\.id)
         // Erst nach dem Leeren neu berechnen, sonst wird die alte Liste noch einmal sortiert.
         isUpdatingSelectionEntries = true
