@@ -9,7 +9,7 @@
 | 1.12.x | Ja |
 | 1.11.x und älter | Nein |
 
-Die aktuelle stabile Version ist 1.12.0.
+Die aktuelle stabile Version ist 1.12.1.
 
 ## Sicherheitsmodell
 

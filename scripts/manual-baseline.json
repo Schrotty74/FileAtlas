@@ -2,7 +2,7 @@
   "documents" : {
     "FileAtlas-Handbuch.pdf" : [
       {
-        "digest" : "8f00e7c8c8bee5ef12bf936ef2a815e0f0be0e308f3eee0830f352f4fbe8b0d1",
+        "digest" : "c07173fc89380b1ce280705a5f578d5f69769d3686faca96f38b564ac2b610b9",
         "fonts" : [
           "Avenir Next"
         ],
@@ -222,7 +222,7 @@
     ],
     "FileAtlas-Manual-EN.pdf" : [
       {
-        "digest" : "de3087816ee4756ca4b840f8f90d7e9883e1f07feb082658ec4509aad7328296",
+        "digest" : "08e6ef2ca8855a5cb1c1b025e0fb769b3508188404bcfe24935b3b3343c77850",
         "fonts" : [
           "Avenir Next"
         ],
@@ -443,7 +443,7 @@
   },
   "schema" : 1,
   "sources" : {
-    "FileAtlas-Handbuch.pdf" : "65454a88839f80ebd363d9fbebe96f2b6817b0da38504673c2e48e13235c7b1f",
-    "FileAtlas-Manual-EN.pdf" : "d6c6b379153480693bc1822abd3ec223778f85a052709128a1d39d239c1a5c4f"
+    "FileAtlas-Handbuch.pdf" : "7b96585a26682fb563a33d75a0fab1420188a363ae2179eff00098c52d3f4a8e",
+    "FileAtlas-Manual-EN.pdf" : "f3e25847d49d90853474f6ce9361f9116681473e5739e843beeedcde758a96e9"
   }
 }
