@@ -10,7 +10,7 @@
         "width" : 594.95996
       },
       {
-        "digest" : "18bc5c3c7a19a5a375744223e3581b5ae18df6c0d173dece147c1ad13b9b69cc",
+        "digest" : "e382c23dbb46dacd6285cee6a7ac9e04ec5ad69da2262b980b5684cc735376be",
         "fonts" : [
           "Avenir Next",
           "Helvetica"
@@ -54,7 +54,7 @@
         "width" : 594.95996
       },
       {
-        "digest" : "595cfef6b688e911f27c68bbcd8dde1ef8fb2edcedca5059015788b2881c9433",
+        "digest" : "ef06479609a5fbb7acd0a9f27a5438333e1a190c2580a10b803bdc449136ae3d",
         "fonts" : [
           "Avenir Next",
           "Helvetica"
@@ -194,7 +194,7 @@
         "width" : 594.95996
       },
       {
-        "digest" : "e33c8f1e0ab0ef844e39dae1d9303e99bdcdf7bdf821603cc4edc8244b8fb982",
+        "digest" : "2ed17bc178bc3c619388113d46860873ccd75bb39a252ea5eb1940e0021c3876",
         "fonts" : [
           "Avenir Next",
           "Helvetica"
@@ -230,7 +230,7 @@
         "width" : 594.95996
       },
       {
-        "digest" : "283d241c23c3222f08909a5c301f3a7b5efb35d53b61bf03dab6bf69ce00204c",
+        "digest" : "a38a7747aadacadce29271c42c76f43f602683825d8170ee42dc0e1a2b978f0c",
         "fonts" : [
           "Avenir Next",
           "Helvetica"
@@ -274,7 +274,7 @@
         "width" : 594.95996
       },
       {
-        "digest" : "acce954bf230631bb388fe10e2578701ca3c3561d1966c07227b98da2f826c7a",
+        "digest" : "41b36388dd2896726dd39e561993ac6f67bcf5d77d0c852a4c3bae5ede193438",
         "fonts" : [
           "Avenir Next",
           "Helvetica"
@@ -414,7 +414,7 @@
         "width" : 594.95996
       },
       {
-        "digest" : "b45304c86efe1f61dc7c37b03a88e7aaa680b00ebbe8c6573b74b74fc3abdc9b",
+        "digest" : "209c0f1d231c137e6db55fe2191e8b5f3be46db80ad10cd518752895467f562c",
         "fonts" : [
           "Avenir Next",
           "Helvetica"
@@ -443,7 +443,7 @@
   },
   "schema" : 1,
   "sources" : {
-    "FileAtlas-Handbuch.pdf" : "ef4ca832ba34dc98d4fddd0157ff6c923af0b92d1f9eb64ee585124ea987cae5",
-    "FileAtlas-Manual-EN.pdf" : "ca87b216080ad017445061ab7b93e5b4104dc7c99e3fdb82b30b9b37e6fda7ed"
+    "FileAtlas-Handbuch.pdf" : "65454a88839f80ebd363d9fbebe96f2b6817b0da38504673c2e48e13235c7b1f",
+    "FileAtlas-Manual-EN.pdf" : "d6c6b379153480693bc1822abd3ec223778f85a052709128a1d39d239c1a5c4f"
   }
 }
