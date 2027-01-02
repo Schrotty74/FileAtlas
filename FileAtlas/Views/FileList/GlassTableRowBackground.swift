@@ -36,7 +36,13 @@ struct GlassTableRowBackgroundConfiguration: NSViewRepresentable {
 
 @MainActor
 final class GlassTableRowBackgroundProbe: NSView {
-    private(set) weak var tableView: NSTableView?
+    private(set) weak var tableView: NSTableView? {
+        didSet {
+            if tableView !== oldValue { observeStyle() }
+        }
+    }
+    private var styleObservations: [NSKeyValueObservation] = []
+    private var isRestoringStyle = false
     private var isEnabled = false
     private var isPlainList = false
     private var listID: Int?
@@ -109,6 +115,32 @@ final class GlassTableRowBackgroundProbe: NSView {
         applyRowHeight()
         // Sonst entstehen neue Zeilen erst beim Zeichnen und wären ein Bild lang ohne Farbe.
         tableView?.layoutSubtreeIfNeeded()
+        applyRowBackgrounds()
+    }
+
+    /// Öffnet sich ein Sheet, setzt SwiftUI Höhe, Streifen und Stil der Tabelle zurück. Bis zum nächsten
+    /// `beforeWaiting` vergeht dann die ganze Einblendung, und die Liste springt sichtbar. Deshalb sofort.
+    private func observeStyle() {
+        guard let tableView else {
+            styleObservations = []
+            return
+        }
+        func observe<Value>(_ keyPath: KeyPath<NSTableView, Value>) -> NSKeyValueObservation {
+            tableView.observe(keyPath) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.restoreStyle() }
+            }
+        }
+        styleObservations = [
+            observe(\.rowHeight), observe(\.usesAutomaticRowHeights),
+            observe(\.style), observe(\.usesAlternatingRowBackgroundColors)
+        ]
+    }
+
+    private func restoreStyle() {
+        guard window != nil, !isRestoringStyle else { return }
+        isRestoringStyle = true
+        defer { isRestoringStyle = false }
+        applyRowHeight()
         applyRowBackgrounds()
     }
 

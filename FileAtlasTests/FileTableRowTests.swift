@@ -45,6 +45,59 @@ struct FileTableRowTests {
         #expect(table.rect(ofRow: 0).height == 24)
     }
 
+    /// Öffnet sich ein Sheet, setzt SwiftUI diese Werte zurück. Ohne sofortige Korrektur springt die Liste.
+    @Test(arguments: [false, true])
+    func aResetStyleIsRestoredAtOnce(isPlainList: Bool) async throws {
+        let window = makeWindow(rowHeight: 24, contentHeight: 24, isPlainList: isPlainList)
+        let table = try #require(await connectedTable(in: window))
+        for _ in 0..<60 where table.rowHeight != 32 { try await Task.sleep(for: .milliseconds(50)) }
+        let style = table.style
+
+        // Ohne `await` dazwischen: Die Korrektur darf nicht erst beim nächsten Zeichnen kommen.
+        table.rowHeight = 24
+        #expect(table.rowHeight == 32)
+        table.usesAutomaticRowHeights = true
+        #expect(!table.usesAutomaticRowHeights)
+        if isPlainList {
+            table.style = .inset
+            #expect(table.style == .plain)
+        } else {
+            table.usesAlternatingRowBackgroundColors = true
+            #expect(!table.usesAlternatingRowBackgroundColors)
+            #expect(rowsWithWrongStripe(in: table) == 0)
+            #expect(table.style == style)
+        }
+    }
+
+    /// Die sofortige Korrektur darf eine neu gewählte Zeilenhöhe nicht aufhalten.
+    @Test
+    func aNewRowHeightIsApplied() async throws {
+        let model = RowHeightModel()
+        let window = makeWindow(rootView: RowHeightView(model: model))
+        let table = try #require(await connectedTable(in: window))
+        for height in [44, 24] as [CGFloat] {
+            model.height = height
+            for _ in 0..<60 where table.rect(ofRow: 0).height != height + 8 {
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            #expect(table.rect(ofRow: 0).height == height + 8)
+        }
+    }
+
+    @Observable
+    final class RowHeightModel { var height: CGFloat = 32 }
+
+    private struct RowHeightView: View {
+        let model: RowHeightModel
+
+        var body: some View {
+            Table((0..<100).map(Row.init)) {
+                TableColumn("Name") { row in Text("\(row.id)").frame(minHeight: model.height) }
+            }
+            .background(GlassTableRowBackgroundConfiguration(isEnabled: true, contentHeight: model.height))
+        }
+    }
+
     /// Neue Ergebnisse ersetzen die Tabelle, während die alte noch ausgeblendet wird.
     @Test
     func aReplacedTableIsStyledAgain() async throws {
